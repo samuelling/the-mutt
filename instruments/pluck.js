@@ -20,6 +20,8 @@ const PARAMS = [
   { id: 'vib', name: 'Vibrato', min: 0, max: 1, def: 0 },
   { id: 'drive', name: 'Drive', min: 0, max: 1, def: 0 },
   { id: 'cab', name: 'Speaker', min: 0, max: 1, def: 0 },
+  { id: 'slide', name: 'Slide (a ringing string glides to the next note)', min: 0, max: 0.4, def: 0, unit: 's' },
+  { id: 'swell', name: 'Volume swell', min: 0, max: 1.5, def: 0, unit: 's' },
   { id: 'level', name: 'Level', min: 0, max: 1, def: 0.7, cc: 7 },
 ];
 const P = (o) => ({ ...Object.fromEntries(PARAMS.map((p) => [p.id, p.def])), ...o });
@@ -56,6 +58,20 @@ const PRESETS = {
   tanpura: P({ bright: 0.8, sustain: 8, pick: 0.1, release: 2, buzz: 1, body: 0.4, bodyF: 200, level: 0.55 }),
   dantranh: P({ bright: 0.75, sustain: 3, pick: 0.1, release: 0.5, body: 0.35, bodyF: 500, vib: 0.8, level: 0.7 }),
   rawap: P({ bright: 0.9, sustain: 1.8, pick: 0.07, release: 0.2, body: 0.7, bodyF: 650, buzz: 0.3, thump: 0.2, oct: 0.3, level: 0.65 }),
+  // clavinet: a tangent strikes a short, bright string near its end; yarn damps it the moment the key lifts
+  clav: P({ bright: 1, sustain: 1.6, pick: 0.035, release: 0.012, body: 0, thump: 0.1, drive: 0.15, cab: 0.2, level: 0.7 }),
+  clavwah: P({ bright: 0.85, sustain: 1.2, pick: 0.05, release: 0.012, body: 0.6, bodyF: 1100, thump: 0.1, drive: 0.3, cab: 0.4, level: 0.65 }),
+  // more strings: mandolin, ukulele, twelve-string, the Cuban tres and Venezuelan cuatro, the Mande kora
+  mandolin: P({ bright: 0.9, sustain: 1.1, pick: 0.09, release: 0.08, body: 0.6, bodyF: 420, oct: 0.12, level: 0.7 }),
+  ukulele: P({ bright: 0.45, sustain: 1.2, pick: 0.22, release: 0.1, body: 0.6, bodyF: 380, level: 0.85 }),
+  twelve: P({ bright: 0.75, sustain: 3, pick: 0.14, release: 0.12, body: 0.4, bodyF: 220, oct: 0.6, level: 0.65 }),
+  tres: P({ bright: 0.85, sustain: 1.6, pick: 0.1, release: 0.1, body: 0.55, bodyF: 300, oct: 0.45, level: 0.7 }),
+  cuatro: P({ bright: 0.6, sustain: 1.4, pick: 0.15, release: 0.1, body: 0.6, bodyF: 340, level: 0.8 }),
+  kora: P({ bright: 0.65, sustain: 3.5, pick: 0.3, release: 0.8, body: 0.75, bodyF: 150, buzz: 0.12, level: 0.8 }),
+  // slide strings: pedal steel (swells and glides), lap steel, the resonator guitar
+  pedalsteel: P({ bright: 0.6, sustain: 9, pick: 0.2, release: 0.5, body: 0.1, bodyF: 500, vib: 0.25, slide: 0.15, swell: 0.22, drive: 0.05, cab: 0.4, level: 0.6 }),
+  lapsteel: P({ bright: 0.7, sustain: 6, pick: 0.15, release: 0.3, body: 0.15, bodyF: 600, vib: 0.5, slide: 0.1, swell: 0.04, level: 0.6 }),
+  dobro: P({ bright: 0.8, sustain: 3.5, pick: 0.12, release: 0.25, body: 0.8, bodyF: 750, vib: 0.4, slide: 0.08, level: 0.6 }),
   dombra: P({ bright: 0.6, sustain: 1.2, pick: 0.15, release: 0.12, body: 0.6, bodyF: 300, level: 0.8 }),
 };
 
@@ -80,6 +96,13 @@ class Pluck extends AudioWorkletProcessor {
   rnd(v) { let t = (v.seed = (v.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2147483648 - 1; }
   start(note, vel) {
     const p = this.p;
+    // slide: the last string still ringing glides to the new pitch instead of being plucked again (steel, dobro)
+    if (p.slide > 0.005 && this.last && this.last.on && this.last.gate && Math.abs(note - this.last.note) <= 7) {
+      const v = this.last, f = 440 * Math.pow(2, (note - 69) / 12), period = sampleRate / f;
+      v.Dt = Math.max(4, Math.min(MAXLEN - 4, period - v.a / (1 - v.a) - 0.5)); v.note = note; v.f = f;
+      v.g = Math.pow(10, -3 / (f * Math.max(0.08, p.sustain * Math.pow(220 / f, 0.4))));
+      return;
+    }
     let v = this.v.find((x) => x.on && x.note === note) || this.v.find((x) => !x.on);
     if (!v) { v = this.v[0]; for (const x of this.v) if (x.age > v.age) v = x; }
     const f = 440 * Math.pow(2, (note - 69) / 12), k = vel / 127;
@@ -108,10 +131,11 @@ class Pluck extends AudioWorkletProcessor {
     if (p.oct > 0) for (let i = 0; i < Math.ceil(v.D2) + 2; i++) v.buf2[i] = v.buf[(i * 2) % L] * p.oct * 0.6;
     v.w = L; v.w2 = Math.ceil(v.D2) + 2; v.lp = 0; v.lp2 = 0; v.on = true; v.note = note; v.gate = true; v.age = 0; v.ph = 0; v.f = f;
     v.thump = p.thump * (0.4 + 0.6 * k); v.tph = 0; v.tf = Math.min(160, f * 0.9);
+    v.Dt = v.D; v.sw = p.swell > 0.005 ? 0 : 1; this.last = v;
   }
   process(_, outputs) {
     const out = outputs[0], L = out[0], R = out[1] || out[0], n = L.length, p = this.p, sr = sampleRate;
-    const vibRate = 2 * Math.PI * 5.3 / sr;
+    const vibRate = 2 * Math.PI * 5.3 / sr, slideK = p.slide > 0.005 ? 1 - Math.exp(-1 / (p.slide * sr * 0.35)) : 1, swK = p.swell > 0.005 ? 1 - Math.exp(-1 / (p.swell * sr * 0.4)) : 1;
     // body resonances and speaker filter coefficients
     const bf = (f, q) => { const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q); const a0 = 1 + al; return [al / a0, -2 * Math.cos(w) / a0, (1 - al) / a0]; };
     const B1 = bf(p.bodyF, 3), B2 = bf(p.bodyF * 2.1, 4);
@@ -130,6 +154,7 @@ class Pluck extends AudioWorkletProcessor {
       for (const v of this.v) {
         if (!v.on) continue;
         v.age++;
+        if (v.Dt !== undefined && v.Dt !== v.D) { v.D += (v.Dt - v.D) * slideK; v.D2 = Math.max(4, v.D / 2); if (Math.abs(v.Dt - v.D) < 1e-4) v.D = v.Dt; }
         let D = v.D;
         if (p.vib > 0 && v.age > sr * 0.18) { v.ph += vibRate; D *= 1 + 0.0035 * p.vib * Math.min(1, (v.age - sr * 0.18) / (sr * 0.3)) * Math.sin(v.ph); }
         const buf = v.buf, w = v.w & (MAXLEN - 1);
@@ -146,6 +171,7 @@ class Pluck extends AudioWorkletProcessor {
           v.lp2 += (1 - v.a * 0.7) * (y - v.lp2); b2[w2] = v.lp2 * (v.gate ? v.g : v.gRel); v.w2++; o += y;
         }
         if (v.thump > 0.001) { v.tph += 2 * Math.PI * v.tf / sr; o += v.thump * 0.5 * Math.sin(v.tph); v.thump *= 0.9988; v.tf *= 0.99992; }
+        if (v.sw < 1) { v.sw += (1 - v.sw) * swK; o *= v.sw * v.sw; }
         sum += o;
         if (v.age > sr * 0.05 && (v.age & 255) === 0) { let e = 0; for (let k2 = 0; k2 < 64; k2++) e += Math.abs(buf[(v.w - k2) & (MAXLEN - 1)]); if (e < 0.002 && v.thump < 0.002) v.on = false; }
       }

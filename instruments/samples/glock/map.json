@@ -1,0 +1,75 @@
+{
+ "title": "Glockenspiel",
+ "source": "VCSL, Versilian Studios and contributors, CC0",
+ "license": "CC0 1.0",
+ "kind": "pitched",
+ "release": 0.8,
+ "zones": [
+  {
+   "root": 67,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "67_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "72_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 79,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "79_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 84,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "84_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 92,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "92_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 96,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "96_127_0.mp3"
+     ]
+    }
+   ]
+  }
+ ]
+}

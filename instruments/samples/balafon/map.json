@@ -1,0 +1,111 @@
+{
+ "title": "Balafon",
+ "source": "VCSL, Versilian Studios and contributors, CC0",
+ "license": "CC0 1.0",
+ "kind": "pitched",
+ "release": 0.5,
+ "zones": [
+  {
+   "root": 61,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "61_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "61_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 65,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "65_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "65_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "72_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "72_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 77,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "77_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "77_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 84,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "84_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "84_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 89,
+   "layers": [
+    {
+     "top": 70,
+     "files": [
+      "89_70_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "89_127_0.mp3"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -176,6 +176,10 @@ export const PERC = {
   kulintang: { low: ['skins:sea', 79, 64], mid: ['skins:sea', 80, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 76, 56], bell: ['skins:sea', 76, 56], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 76, 56] },
   carnatic: { low: ['skins:carnatic', 60, 64], mid: ['skins:carnatic', 61, 63], high: ['skins:carnatic', 62, 60], slap: ['skins:carnatic', 63, 62], time: ['skins:carnatic', 64, 76], time2: ['skins:carnatic', 73, 77], bell: ['skins:carnatic', 65, 81], tick: ['skins:carnatic', 67, 80], tamb: ['skins:carnatic', 70, 54], shake: ['skins:carnatic', 69, 54] },
   tibet: { low: ['skins:tibet', 60, 64], mid: ['skins:tibet', 61, 63], high: ['skins:tibet', 62, 60], slap: ['skins:tibet', 63, 62], time: ['skins:tibet', 64, 81], bell: ['skins:tibet', 65, 81], gong: ['skins:tibet', 66, 35], tick: ['skins:tibet', 67, 80], cym: ['skins:tibet', 68, 55] },
+  // West African: talking drum, dundun, shekere and bell (synthesized), with the recorded hand drums for chatter
+  talking: { low: ['skins:afro', 60, 64], mid: ['skins:afro', 61, 63], high: ['skins:afro', 62, 60], slap: ['skins:afro', 63, 62], time: ['skins:afro', 64, 67], time2: ['skins:afro', 73, 68], bell: ['skins:afro', 65, 67], shake: ['skins:afro', 69, 69], shake2: ['skins:afro', 70, 69], tamb: ['skins:afro', 70, 69] },
+  // the salsa band: recorded congas, synthesized timbales on the backbeats and paila on the clave, cowbell
+  timbales: { low: ['hands', 36, 64], mid: ['hands', 37, 63], high: ['hands', 41, 60], slap: ['skins:salsa', 63, 65], time: ['skins:salsa', 64, 75], bell: ['skins:salsa', 65, 56], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['skins:salsa', 61, 66], scrape: ['shakers', 42, 73], cym: ['skins:salsa', 68, 49] },
   shaker: { time: ['shakers', 45, 76], shake: ['shakers', 43, 74], shake2: ['shakers', 42, 73], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56], scrape: ['shakers', 42, 73] },
 };
 

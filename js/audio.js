@@ -19,10 +19,10 @@ const DLY_SEND = { drums: 0.06, perc: 0.2, bass: 0, comp: 0.45, lead: 0.85, pad:
 function loadDef(id) {
   if (!defs.has(id)) {
     defs.set(id, (async () => {
-      if (id === 'acoustic') {
-        const base = BASE + 'instruments/acoustic/';
-        const mod = await import(base + 'megajam/acoustic.js');
-        return { id, ...(await mod.default('guitar', { base })) };
+      if (EXTERNAL[id]) {
+        const base = BASE + 'instruments/' + id + '/';
+        const mod = await import(base + 'megajam/' + id + '.js');
+        return { id, ...(await mod.default(EXTERNAL[id].arg, { base })) };
       }
       const mod = await import(`${BASE}instruments/${id}.js`);
       return mod.default;
@@ -31,10 +31,17 @@ function loadDef(id) {
   return defs.get(id);
 }
 
+// Sam's own physically modelled instruments, run through their MEGAjam adapters. Their hands (strumming, rolling)
+// run on a live clock, so an offline render substitutes the plucked-string model.
+const EXTERNAL = {
+  acoustic: { arg: 'guitar', preset: (p) => ACOUSTIC[p] || 'strum', extra: { sync: 0, reverb: 0.35, humanize: 0.5 }, offline: (p) => ['pluck', p === 'classical' ? 'nylon' : 'clean'] },
+  banjo: { arg: 'banjo', preset: (p) => p, extra: { sync: 1, reverb: 0.3 }, offline: () => ['pluck', 'banjo'] },
+};
 function paramsFor(def, id, preset) {
-  if (id === 'acoustic') return { ...def.presets[ACOUSTIC[preset] || 'strum'], sync: 0, reverb: 0.35, humanize: 0.5 };
+  if (EXTERNAL[id]) { const d = {}; for (const q of def.params || []) d[q.id] = q.def; return { ...d, ...(def.presets[EXTERNAL[id].preset(preset)] || {}), ...EXTERNAL[id].extra }; }
   const p = def.presets || {}, out = {};
   for (const q of def.params || []) out[q.id] = q.def;
+  if (!p[preset] && Object.keys(p).length) console.warn('unknown preset', id + ':' + preset);
   return { ...out, ...(p[preset] || p[Object.keys(p)[0]] || {}) };
 }
 
@@ -108,7 +115,7 @@ export class Rig {
     let done = 0;
     await Promise.all(want.map(async (t) => {
       let [id, preset] = t.role === 'perc' && !t.inst.includes(':') ? ['pads', t.inst] : t.inst.split(':');
-      if (id === 'acoustic' && this.offline) { id = 'pluck'; preset = preset === 'classical' ? 'nylon' : 'clean'; }   // the guitar's hand runs on a live clock
+      if (EXTERNAL[id] && this.offline) [id, preset] = EXTERNAL[id].offline(preset);   // their hands run on a live clock
       let def, inst = null;
       try {
         def = await loadDef(id);

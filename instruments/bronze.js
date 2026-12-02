@@ -38,6 +38,10 @@ const PRESETS = {
   khong: P({ ratios: POT, amps: [1, 0.2, 0.45, 0.2, 0.12, 0.06], decs: [1, 0.5, 0.6, 0.3, 0.25, 0.2], sustain: 1.8, release: 0.35, beat: 0.6, hard: 0.45, strike: 0.3 }),
   // wood
   ranat: P({ ratios: [1, 3.01, 6.2], amps: [1, 0.3, 0.1], decs: [1, 0.25, 0.12], sustain: 0.35, release: 0, hard: 0.9, strike: 0.8 }),
+  // the Trinidad steel pan: each note area is tuned so its overtones land on the octave and the twelfth, which is
+  // why a pan sings rather than clanks; struck with a rubber-tipped stick
+  pan: P({ ratios: [1, 2, 3, 4.02], amps: [1, 0.75, 0.3, 0.12], decs: [1, 0.7, 0.45, 0.3], sustain: 1.4, release: 0.6, beat: 0.6, hard: 0.35, strike: 0.08, attack: 0.002 }),
+  basspan: P({ ratios: [1, 2, 3, 4.02], amps: [1, 0.9, 0.5, 0.2], decs: [1, 0.75, 0.5, 0.3], sustain: 1.1, release: 0.4, beat: 0.3, hard: 0.25, strike: 0.05, attack: 0.004, level: 0.85 }),
   // bowls and bells
   bowl: P({ ratios: [1, 2.72, 5, 7.8], amps: [1, 0.6, 0.3, 0.12], decs: [1, 0.7, 0.4, 0.2], sustain: 9, release: 0, beat: 1.2, hard: 0.4, strike: 0.2 }),
 };

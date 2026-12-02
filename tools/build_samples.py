@@ -159,7 +159,7 @@ NOTE = {'c': 0, 'c#': 1, 'db': 1, 'd': 2, 'd#': 3, 'eb': 3, 'e': 4, 'f': 5, 'f#'
 
 def named(path: str) -> int:
     m = re.search(r'(?:^|[/_])([A-Ga-g](?:#|b)?)(-?\d)[_.]', path)
-    return 12 * (int(m.group(2)) + 1) + NOTE[m.group(1).lower()]
+    return 12 * (int(m.group(2)) + 1) + NOTE[m.group(1).lower()] if m else None
 
 
 def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int, release: float, title: str, src: str, lo: float = 0, hi: float = 127) -> dict:
@@ -170,11 +170,12 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
     for p, top in pick:
         x = load(repo, p)
         xs.append((p, top, x, named(p), midi_of(f0(x))))
-    shift = 12 * int(np.median([round((d - n) / 12) for _, _, _, n, d in xs]))
-    bad = sum(1 for _, _, _, n, d in xs if abs(d - (n + shift)) > 0.6)
-    print(f'{name}: library octave {"+" if shift >= 0 else ""}{shift // 12}, {bad} of {len(xs)} samples measured off their name (kept by name)')
-    for p, top, x, n, _ in xs:
-        root = n + shift
+    nm = [(n, d) for _, _, _, n, d in xs if n is not None]
+    shift = 12 * int(np.median([round((d - n) / 12) for n, d in nm])) if nm else 0
+    bad = sum(1 for n, d in nm if abs(d - (n + shift)) > 0.6)
+    print(f'{name}: library octave {"+" if shift >= 0 else ""}{shift // 12}, {bad} of {len(nm)} named samples measured off their name (kept by name); {len(xs) - len(nm)} unnamed, placed by measured pitch')
+    for p, top, x, n, d in xs:
+        root = n + shift if n is not None else int(round(d))
         if root < lo or root > hi:
             continue
         ml = maxlen(root) if callable(maxlen) else maxlen
@@ -233,6 +234,37 @@ def saxes() -> None:
     pitched('tenorsax', 'VCSL', pick, 5.0, 96, 0.12, 'Tenor saxophone', 'VCSL, Versilian Studios and contributors, CC0')
     pick = [(p, {'2': 80, '4': 127}[m.group(1)]) for p in tree('k-bear-sax') if (m := re.match(r'Samples/[a-g]b?\d_vl([24])_rr1\.wav$', p))]
     pitched('barisax', 'k-bear-sax', pick, 4.0, 96, 0.12, 'Baritone saxophone (1926 Conn)', 'Bear Sax by Karoryfer Lecolds, CC0')
+
+
+def orchestral() -> None:
+    V = 'Membranophones/Struck Membranophones/Timpani 2/Hit/'
+    pick = [(p, {'2': 70, '5': 127}[m.group(1)]) for p in tree('VCSL') if p.startswith(V) and (m := re.search(r'_hit_v([25])_rr1_main\.wav$', p))]
+    pitched('timpani', 'VCSL', pick, 4.0, 96, 0.6, 'Timpani', 'VCSL, Versilian Studios and contributors, CC0', lo=33, hi=62)
+    T = 'Idiophones/Struck Idiophones/Tubular Bells 1/'
+    pick = [(p, {'pp': 60, 'f': 110, 'ff': 127}.get(m.group(1), 90)) for p in tree('VCSL') if p.startswith(T) and (m := re.search(r'_(pp|p|mf|f|ff)_rr1\.wav$', p))]
+    pitched('chimes', 'VCSL', pick, 5.0, 96, 1.2, 'Tubular bells', 'VCSL, Versilian Studios and contributors, CC0')
+    G = 'Idiophones/Struck Idiophones/Glockenspiel/'
+    pick = [(p, 127) for p in tree('VCSL') if p.startswith(G) and re.search(r'glock_loud_[A-G]#?\d_01\.wav$', p)]
+    pitched('glock', 'VCSL', pick, 3.0, 96, 0.8, 'Glockenspiel', 'VCSL, Versilian Studios and contributors, CC0')
+
+
+def african() -> None:
+    M = 'Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/'
+    seen, pick = set(), []
+    for p in sorted(x for x in tree('VCSL') if x.startswith(M) and x.endswith('.wav')):
+        if named(p) not in seen: seen.add(named(p)); pick.append((p, 127))
+    pitched('mbira', 'VCSL', pick, 3.0, 96, 1.0, 'Mbira dzaVadzimu (Zimbabwe)', 'VCSL, Versilian Studios and contributors, CC0')
+    K = 'Idiophones/Plucked Idiophones/Kalimba, Tanzania/'
+    pick = [(p, 127) for p in tree('VCSL') if p.startswith(K) and p.endswith('.wav')]
+    seen, uniq = set(), []
+    for p, t in pick:
+        n = named(p)
+        if n not in seen: seen.add(n); uniq.append((p, t))
+    pitched('kalimba', 'VCSL', uniq, 3.0, 96, 1.0, 'Kalimba (Tanzania)', 'VCSL, Versilian Studios and contributors, CC0')
+    B = 'Idiophones/Struck Idiophones/Balafon/Traditional Mallet/'
+    pick = [(p, {'1': 70, '3': 127}.get(m.group(1), 100)) for p in tree('VCSL') if p.startswith(B) and (m := re.search(r'_vl([13])_rr1_', p))]
+    pick = pick or [(p, 110) for p in tree('VCSL') if p.startswith(B) and p.endswith('.wav')]
+    pitched('balafon', 'VCSL', pick, 2.0, 96, 0.5, 'Balafon', 'VCSL, Versilian Studios and contributors, CC0')
 
 
 def harmonica() -> None:
@@ -391,9 +423,13 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['saxes', 'harmonica', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     want = set(sys.argv[1:]) or set(ALL)
+    if 'orchestral' in want:
+        orchestral()
+    if 'african' in want:
+        african()
     if 'saxes' in want:
         saxes()
     if 'harmonica' in want:

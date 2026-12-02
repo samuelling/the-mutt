@@ -28,12 +28,13 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
       g += Math.log(TARGET[role] / r.rms); n++; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
     }
     const gain = n ? Math.max(0.12, Math.min(6, Math.exp(g / n))) : 1;
-    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key);
-    if (!key.startsWith('acoustic:')) levels[id] = +gain.toFixed(3);
+    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key.startsWith('banjo:') ? 'pluck:banjo' : key);
+    if (!key.startsWith('acoustic:') && !key.startsWith('banjo:')) levels[id] = +gain.toFixed(3);
     rows.push(`${key.padEnd(22)} x${gain.toFixed(2)} ${note}`);
   }
   // Acoustic's hand runs on a live clock, so it can't be measured offline: a fixed trim from its nominal level
   for (const k of ['dreadnought', 'parlor', 'classical']) levels['acoustic:' + k] = 1.6;
+  for (const k of ['scruggs', 'foggy', 'pinches', 'clawhammer', 'frailing', 'backup', 'melodic']) levels['banjo:' + k] = 6;
   console.log(rows.join('\n'));
   const file = path.join(__dirname, '..', 'js', 'levels.js');
   const head = fs.readFileSync(file, 'utf8').split('export const')[0];

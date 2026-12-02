@@ -6,7 +6,7 @@ Live at https://linglab.org/the-mutt/. To run it locally, serve the folder (`nod
 
 ## What is procedural here
 
-- **A style is a genome**, not a pattern library: about 150 rule settings ("kick on every beat", "roots fall by fifths", "lead stays pentatonic") in eight groups: feel, drums, bass, harmony, comp, melody, timbre, form. `js/genes.js` lists every gene; `js/genres.js` holds the 178 styles, each written as its differences from one of 19 families.
+- **A style is a genome**, not a pattern library: about 150 rule settings ("kick on every beat", "roots fall by fifths", "lead stays pentatonic") in eight groups: feel, drums, bass, harmony, comp, melody, timbre, form. `js/genes.js` lists every gene; `js/genres.js` holds the 185 styles, each written as its differences from one of 19 families.
 - **One composer reads any genome** (`js/compose.js` and the modules beside it): form grammar, chord progressions grown from the scale by root-motion preferences, per-step hit odds for drums, bass and comping, motif-based lead lines.
 - **The matrix blends genomes column by column** (`js/blend.js`). Pins in a column share a fixed total. Numbers are averaged (tempo on a log scale that treats 87 and 174 as neighbours), choices such as instrument or meter are drawn by weight, and the scale is blended as a 12-number pitch-class profile.
 - **Named random numbers.** No decision draws from a running generator; each asks for a number by name (seed + theme + position). A hit sounds when its fixed number is under the odds its genome gives it, so moving a pin switches hits on and off one at a time and the song is a continuous function of the matrix.
@@ -16,7 +16,7 @@ The only stored musical facts are some timelines (son and rumba clave, tresillo,
 
 ### Instruments by style
 
-Live-band styles use recorded instruments: a Jazz Bass (fingers, muted) and an upright for the bass, a Steinway for piano styles, and kits matched to the style (a big rock room, a tight funk and soul kit, brushes, an 80s gated room, and the same drums through early PCM drum machines for new wave, R&B and boom-bap). Electronic styles use the machines of their scenes: 808, 909, 606 and CR-78 voicings in Boxes, and the analog and virtual-analog polys in VA Poly (brass, strings, stabs, string machine, supersaw, trance pluck, hoover). The Acoustic guitar strums in folk, country, bossa, reggae, soul and indie styles. Horn lines use Horns, additive brass built on Risset's finding that a trumpet's upper partials grow faster than its fundamental as it gets louder (trumpet, cornet, flugelhorn, trombone, French horn, tuba, harmon and cup mutes, sections); sax solos use recorded alto, tenor and baritone saxes, blues and country a recorded harmonica, and baroque and waltz an oboe and bassoon on the reed model.
+Live-band styles use recorded instruments: a Jazz Bass (fingers, muted) and an upright for the bass, a Steinway for piano styles, and kits matched to the style (a big rock room, a tight funk and soul kit, brushes, an 80s gated room, and the same drums through early PCM drum machines for new wave, R&B and boom-bap). Electronic styles use the machines of their scenes: 808, 909, 606 and CR-78 voicings in Boxes, and the analog and virtual-analog polys in VA Poly (brass, strings, stabs, string machine, supersaw, trance pluck, hoover). The Acoustic guitar strums in folk, country, bossa, reggae, soul and indie styles. Horn lines use Horns, additive brass built on Risset's finding that a trumpet's upper partials grow faster than its fundamental as it gets louder (trumpet, cornet, flugelhorn, trombone, French horn, tuba, harmon and cup mutes, sections); sax solos use recorded alto, tenor and baritone saxes, blues and country a recorded harmonica, and baroque and waltz an oboe and bassoon on the reed model. Bowed sections (several players a note, each a little out of tune and time) carry the orchestral styles; a fiddle with an open-string drone and your BanJo the bluegrass and old-time; accordion, bandoneon and concertina the tango, zydeco, norteño, polka and musette; an 808 bass that slides the trap and drill; a clavinet the funk; steel pans, pedal and lap steel, mandolin, ukulele, tres, kora, mbira, talking drum and timbales the styles that use them.
 
 ### Traditional Asian styles
 
@@ -34,7 +34,7 @@ New instruments for them, all synthesized: **Bronze** (modal gamelan metallophon
 
 | Path | What |
 | --- | --- |
-| `js/genes.js`, `js/genres.js` | the genome and the 178 styles |
+| `js/genes.js`, `js/genres.js` | the genome and the 185 styles |
 | `js/blend.js` | matrix, modulation, blending, share links |
 | `js/form.js`, `harmony.js`, `rhythm.js`, `lines.js`, `compose.js` | the composer |
 | `js/audio.js`, `js/levels.js` | instrument host, mixer, player, offline render, loudness trims |

@@ -695,6 +695,26 @@ g('muqam', 'Uyghur muqam', 'centralasia', { tempo: 118, scale: 'hijaz', tuning: 
 g('kazakh', 'Kazakh dombra (küy)', 'centralasia', { tempo: 132, meter: '6/8', scale: 'dorian', tuning: 'equal', iPerc: 'none', bPres: 0, cHet: 0, iComp: 'pluck:dombra', c8: 1, c16: 0.4, cAnt: 0.5, cLen: 0.35,
   cStrum: 0.6, hDrone: 0.5, hChords: 2, hPower: 1, iLead: 'pluck:dombra', mDens: 0.85, mRep: 0.4, mOrn: 0.3, mSeq: 0.6, fArch: 'song|jam' });
 
+// a few more styles the newer instruments open up
+g('kora', 'Mande kora', 'african', { tempo: 104, meter: '12/8', sw8: 0.5, dPres: 0, iPerc: 'talking', pHand: 0.3, pShaker: 0.4, pEuc: 0.5, timeline: 'bell68', pConga: 0,
+  bPres: 0.6, iBass: 'pluck:kora', bDown: 1, bFifth: 0.5, bLen: 0.6, b16: 0, bAnt: 0.2, scale: 'major', hChords: 2, hPerBar: 0.5, hDrone: 0.3, h7: 0, mStep: 0.4, mPlagal: 0.7,
+  iComp: 'pluck:kora', cArp: 1, c8: 1, c16: 0, cAnt: 0.4, cLen: 0.6, cPres: 1, cPad: 0, iLead: 'pluck:kora|bigmacro:voice', mDens: 0.6, mOrn: 0.5, mPenta: 0.5, mSeq: 0.5, fArch: 'jam|through', fLayer: 0.6 });
+g('mbira', 'Shona mbira', 'african', { tempo: 120, meter: '12/8', sw8: 0.5, dPres: 0, iPerc: 'shaker', pShaker: 1, pEuc: 0, pConga: 0, pHand: 0, vPerc: 0.6,
+  bPres: 0.6, iBass: 'sampler:mbira', bDown: 1, bLen: 0.5, b16: 0, bFifth: 0.5, scale: 'mixo', hChords: 3, hPerBar: 0.5, hLoop: 4, hDrone: 0, h7: 0, mStep: 0.5, mPlagal: 0.6,
+  iComp: 'sampler:mbira', cArp: 1, c8: 1, c16: 0, cAnt: 0.6, cLen: 0.5, cPres: 1, cPad: 0, iLead: 'sampler:mbira|sampler:kalimba|bigmacro:voice', mDens: 0.55, mMotif: 0.95, mRep: 0.4, mPenta: 0.6,
+  fArch: 'jam', fLayer: 0.8, fMinutes: 3 });
+g('steelband', 'Steelband (calypso)', 'latin', { tempo: 112, kDown: 1, kFour: 0.6, kEuc: 0, sBack: 0.6, sEuc: 0.4, timeline: 'son32', hDens: 0.66, pBell: 0.8, pShaker: 0.6, pConga: 0.3, pEuc: 0,
+  iDrums: 'sampler:funk', iPerc: 'latin', dPres: 0.8, iBass: 'bronze:basspan', bDown: 1, bEuc: 0.5, bAnt: 0.4, bRest1: 0, scale: 'major', hChords: 3, hPerBar: 1, hLoop: 4, mPlagal: 0.7, hDom: 0.8,
+  iComp: 'bronze:pan', cArp: 0.6, c8: 0.8, c16: 0.4, cAnt: 0.5, cEuc: 0, cPad: 0, iLead: 'bronze:pan', mDens: 0.7, mRep: 0.3, mOrn: 0.3, mSync: 0.5, fArch: 'song' });
+g('son', 'Son cubano', 'latin', { tempo: 96, timeline: 'son23', dPres: 0, iPerc: 'latin', pConga: 0.6, pBell: 0.6, pEuc: 1, pShaker: 0.6, iBass: 'sampler:upright', bEuc: 1, bAnt: 0.7, bRest1: 0.8,
+  iComp: 'pluck:tres', cEuc: 0.8, c8: 0.6, cArp: 0.6, cLen: 0.3, iLead: 'horns:trumpetlead|bigmacro:voice|pluck:tres', scale: 'major', hDom: 0.9, hChords: 3, hPerBar: 1, mDens: 0.55, fArch: 'song' });
+g('hawaiian', 'Hawaiian steel guitar', 'country', { tempo: 84, sw8: 0.62, dPres: 0.4, iDrums: 'sampler:brushes', kThree: 0.4, sRim: 0.7, hDens: 0.3, iBass: 'sampler:upright', bFour: 0.4,
+  iComp: 'pluck:ukulele*2|acoustic:parlor', cArp: 0.4, cBack: 0.6, c8: 0.4, iLead: 'pluck:lapsteel*2|pluck:pedalsteel', mLong: 0.6, mOrn: 0.5, mBlue: 0.2, scale: 'major', h7: 0.5, hSecDom: 0.6, mFifth: 0.9, fArch: 'song' });
+g('pipeband', 'Pipe band', 'country', { tempo: 96, meter: '6/8', sw8: 0.5, human: 0.15, dPres: 1, iDrums: 'studio:sticks|sampler:rock', kDown: 1, kThree: 0.6, kFour: 0.5, sBack: 0.4, sFour: 0.6, sGhost: 0.9, sAnt: 0.6, hDens: 0, dFill: 0.7, dTom: 0.6,
+  bPres: 0, cPres: 0, iPad: 'silk:pipedrones', cPad: 1, vPad: 0.6, hDrone: 1, hChords: 1, hPower: 1, scale: 'mixo', iLead: 'silk:bagpipe', mDens: 0.85, mOrn: 1, mStepw: 0.7, mRest: 0.05, mMotif: 0.8, mBlue: 0, fArch: 'song', fLayer: 0.4 });
+g('musette', 'Bal-musette waltz', 'country', { tempo: 168, meter: '3/4', sw8: 0.5, dPres: 0.3, iDrums: 'sampler:brushes', kThree: 0, sBack: 0.5, hDens: 0.3, iBass: 'sampler:upright', bLen: 0.4, bFifth: 0.6, bKick: 0,
+  cBack: 1, cDown: 0, cLen: 0.2, iComp: 'silk:accordion|acoustic:parlor', iLead: 'silk:accordion*2', scale: 'harmonic', h7: 0.5, hSecDom: 0.4, hDom: 0.9, hChords: 4, hPerBar: 1, mDens: 0.7, mOrn: 0.6, mArp: 0.3, fArch: 'song' });
+
 // =====================================================================================================
 // Instruments, second pass: the recorded basses, piano and kits (Sampler), the analog drum machines (Boxes) and the
 // analog and virtual-analog polys (VA Poly), and the Acoustic guitar wherever the style strums one. Applied over the
@@ -885,6 +905,60 @@ const WINDS = {
   honkytonk: { iLead: 'pluck:clean|ensemble:violins|sampler:harmonica' },
 };
 for (const id in WINDS) RETIMBRE[id] = { ...(RETIMBRE[id] || {}), ...WINDS[id] };
+// squeezeboxes, fiddles and banjos, string sections, the 808 bass, clavinet, steel pan, steel guitars, timbales and talking drums
+const MORE = {
+  tango: { iBass: 'sampler:upright', iComp: 'sampler:piano*2|silk:bandoneon', iLead: 'silk:bandoneon*2|silk:violins', iPad: 'silk:strings' },
+  zydeco: { iComp: 'silk:accordion|acoustic:dreadnought', iLead: 'silk:accordion*2|silk:fiddle' },
+  norteno: { iComp: 'pluck:twelve|acoustic:dreadnought', iLead: 'silk:accordion*2' },
+  polka: { iComp: 'silk:accordion|hammerwork:honky', iLead: 'silk:accordion|blown:clarinet|horns:trumpetlead' },
+  cumbia: { iLead: 'silk:accordion|blown:clarinet|sampler:altosax' },
+  celtic: { iComp: 'acoustic:dreadnought*2|pluck:harp|pluck:mandolin', iLead: 'silk:fiddle*2|silk:tinwhistle|silk:uilleann|silk:accordion' },
+  klezmer: { iComp: 'silk:accordion|hammerwork:upright', iLead: 'blown:clarinet*2|silk:fiddle' },
+  shanty: { iComp: 'silk:concertina|acoustic:parlor' },
+  oldtime: { iComp: 'banjo:clawhammer*2|banjo:frailing|acoustic:parlor', iLead: 'silk:fiddle*2' },
+  bluegrass: { iComp: 'banjo:scruggs*2|banjo:foggy|acoustic:dreadnought|pluck:mandolin', iLead: 'silk:fiddle*2|pluck:mandolin|pluck:dobro|banjo:melodic' },
+  westernswing: { iLead: 'silk:fiddle*2|pluck:lapsteel|pluck:jazz' },
+  honkytonk: { iComp: 'acoustic:dreadnought*2|sampler:piano', iLead: 'pluck:pedalsteel*2|silk:fiddle|pluck:clean|sampler:harmonica' },
+  popcountry: { iLead: 'pluck:pedalsteel|pluck:clean|silk:fiddle' },
+  outlaw: { iLead: 'pluck:clean|pluck:pedalsteel|sampler:harmonica' },
+  delta: { iLead: 'pluck:dobro|sampler:harmonica' },
+  filmscore: { iBass: 'silk:basses*2|sampler:timpani', iComp: 'silk:celli*2|silk:strings', iPad: 'silk:strings*2|ensemble:lush' },
+  baroque: { iBass: 'silk:celli|silk:bassoon', iLead: 'silk:violins|silk:oboe|blown:flute' },
+  waltz: { iBass: 'silk:basses|sampler:upright', iComp: 'silk:strings|sampler:piano', iLead: 'silk:violins*2|silk:oboe' },
+  bolero: { iPad: 'silk:strings', iLead: 'pluck:nylon|silk:violins' },
+  filmi: { iPad: 'silk:strings|silk:violins', iLead: 'silk:violins|blown:flute|pluck:sitar' },
+  motown: { iPad: 'silk:strings|ensemble:strings', iLead: 'silk:violins|sampler:tenorsax|horns:section' },
+  disco: { iPad: 'silk:strings|vapoly:solina', iLead: 'silk:violins|vapoly:brass' },
+  girlgroup: { iPad: 'silk:strings|tapestry:strings' },
+  march: { iLead: 'horns:trumpetlead|blown:flute|sampler:glock' },
+  ambient: { iLead: 'tine:bell|tapestry:flute|sampler:chimes|bigmacro:bell' },
+  trap: { iBass: 'bass808:808*2|bass808:long' },
+  drill: { iBass: 'bass808:dist|bass808:long' },
+  rnb: { iBass: 'bass808:808|vapoly:bass' },
+  crunk: { iBass: 'bass808:808|poly:bass' },
+  footwork: { iBass: 'bass808:short' },
+  kpop: { iBass: 'bass808:808|vapoly:bass|pluck:slap' },
+  hyperpop: { iBass: 'bass808:dist|wobbler:classic' },
+  dancehall: { iBass: 'bass808:short|tine:bass' },
+  reggaeton: { iBass: 'bass808:808|monolith:bass' },
+  afrobeats: { iBass: 'bass808:808|vapoly:bass', iPerc: 'talking|afro' },
+  jbfunk: { iComp: 'pluck:funk|pluck:clav' },
+  pfunk: { iComp: 'pluck:clav*2|tine:keys|vapoly:brass' },
+  neosoul: { iComp: 'tine:keys*2|pluck:clav|sampler:pianosoft' },
+  gogo: { iComp: 'pluck:clav|tine:keys' },
+  fusion: { iComp: 'tine:keys|pluck:clav|vapoly:brass' },
+  citypop: { iComp: 'tine:keys|pluck:funk|pluck:clav' },
+  soca: { iComp: 'bronze:pan|vapoly:stab', iLead: 'bronze:pan*2|horns:section' },
+  salsa: { iPerc: 'timbales*2|latin' },
+  mambo: { iPerc: 'timbales*2|latin' },
+  chacha: { iPerc: 'timbales|latin' },
+  merengue: { iPerc: 'timbales|latin' },
+  latinjazz: { iPerc: 'timbales|latin' },
+  afrobeat: { iPerc: 'talking|afro' },
+  highlife: { iPerc: 'talking|afro' },
+  soukous: { iPerc: 'talking|afro' },
+};
+for (const id in MORE) RETIMBRE[id] = { ...(RETIMBRE[id] || {}), ...MORE[id] };
 for (const x of GENRES) {
   const r = RETIMBRE[x.id]; if (!r) continue;
   for (const k in r) { x.genome[k] = catOf(r[k]); if (!x.own.includes(k)) x.own.push(k); }

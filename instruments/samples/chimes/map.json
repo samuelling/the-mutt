@@ -1,0 +1,103 @@
+{
+ "title": "Tubular bells",
+ "source": "VCSL, Versilian Studios and contributors, CC0",
+ "license": "CC0 1.0",
+ "kind": "pitched",
+ "release": 1.2,
+ "zones": [
+  {
+   "root": 48,
+   "layers": [
+    {
+     "top": 110,
+     "files": [
+      "48_110_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 50,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "50_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 52,
+   "layers": [
+    {
+     "top": 60,
+     "files": [
+      "52_60_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 54,
+   "layers": [
+    {
+     "top": 90,
+     "files": [
+      "54_90_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 56,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "56_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 58,
+   "layers": [
+    {
+     "top": 60,
+     "files": [
+      "58_60_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "58_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 60,
+   "layers": [
+    {
+     "top": 90,
+     "files": [
+      "60_90_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 62,
+   "layers": [
+    {
+     "top": 90,
+     "files": [
+      "62_90_0.mp3"
+     ]
+    }
+   ]
+  }
+ ]
+}

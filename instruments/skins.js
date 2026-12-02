@@ -113,7 +113,26 @@ const TIBET = kit(
   { kick: nga(62, 1.2), snare: damaru, rim: { ...damaru, f: 460 }, clap: tingsha(0.05, 1), chh: tingsha(0.05, 1), ohh: tingsha(3, 1), phh: drilbu, tomL: nga(55, 1), tomM: nga(75, 1), tomH: nga(95, 0.9), crash: rolmo, ride: drilbu },
   { low: nga(62, 1.1), mid: nga(80, 0.9), high: damaru, slap: { ...damaru, f: 460 }, time: drilbu, bell: tingsha(3, 1), gong: nga(55, 1.3), tick: tingsha(0.05, 1), cym: rolmo });
 
-const PRESETS = { taiko: { kit: TAIKO }, gagaku: { kit: GAGAKU }, samul: { kit: SAMUL }, luogu: { kit: LUOGU }, sea: { kit: SEA }, carnatic: { kit: CARNATIC }, tibet: { kit: TIBET } };
+// ---- West Africa: the talking drum (its pitch bent by squeezing the cords: up on a squeeze, down as it lets go),
+// the dundun bass, the shekere's beaded gourd, the double bell
+const talk = (f, b, d = 0.35) => mem(f, d, { r: [1, 1.5, 1.98, 2.44], a: [1, 0.35, 0.18, 0.1], b, bt: 0.12, n: 0.25, nf: f * 5, nd: 0.02, g: 1.1 });
+const dundun = mem(78, 0.5, { b: 2, bt: 0.05, n: 0.35, nf: 300, nd: 0.03, g: 1.2 });
+const shekere = cym(6000, 0.12, { r: [1], a: [0.02], n: 1.3, nf: 5200, nq: 0.6, nd: 0.09, g: 0.6 });
+const gankogui = (f) => gng(f, 0.4, { r: [1, 2.38, 3.9], a: [1, 0.5, 0.25], n: 0.35, nf: 4000, nd: 0.01, g: 0.6 });
+const AFRO = kit(
+  { kick: dundun, snare: talk(260, 3, 0.2), rim: clk(1400), clap: shekere, chh: shekere, ohh: { ...shekere, nd: 0.25 }, phh: gankogui(1300), tomL: talk(120, -4), tomM: talk(170, -5), tomH: talk(230, 4), crash: cym(1800, 1.2), ride: gankogui(880) },
+  { low: dundun, mid: talk(150, -6), high: talk(210, 5), slap: talk(300, 2, 0.12), time: gankogui(880), time2: gankogui(1320), bell: gankogui(880), shake: shekere, shake2: { ...shekere, nd: 0.05 }, tamb: shekere, tick: clk(1400) });
+
+// ---- the salsa band's timbales: two metal-shelled single heads that ring, the shell (paila) played as a pattern,
+// and the cowbell and block mounted on the stand
+const timbal = (f) => mem(f, 0.55, { r: [1, 1.59, 2.14, 2.65, 3.5], a: [1, 0.6, 0.45, 0.3, 0.25], dk: 0.7, b: 1, bt: 0.02, n: 0.6, nf: f * 8, nq: 1.5, nd: 0.03, g: 0.9 });
+const paila = wood(1700, 0.04, { r: [1, 2.3, 3.9], a: [1, 0.6, 0.3], n: 0.9, nf: 3500, nd: 0.008, g: 0.7 });
+const cencerro = gng(820, 0.25, { r: [1, 1.48, 2.24], a: [1, 0.6, 0.3], dk: 0.6, n: 0.3, nf: 3000, nd: 0.008, g: 0.7 });
+const SALSA = kit(
+  { kick: mem(70, 0.4, { b: 2, n: 0.3, nf: 300, g: 1.1 }), snare: timbal(330), rim: paila, clap: paila, chh: paila, ohh: cencerro, phh: paila, tomL: timbal(250), tomM: timbal(290), tomH: timbal(340), crash: cym(1500, 1.4), ride: cencerro },
+  { low: timbal(250), mid: timbal(330), high: timbal(360), slap: { ...timbal(330), n: 1.2, d: 0.15 }, time: paila, bell: cencerro, tick: wood(1100, 0.05, { n: 0.8 }), cym: cym(1500, 1.4) });
+
+const PRESETS = { afro: { kit: AFRO }, salsa: { kit: SALSA }, taiko: { kit: TAIKO }, gagaku: { kit: GAGAKU }, samul: { kit: SAMUL }, luogu: { kit: LUOGU }, sea: { kit: SEA }, carnatic: { kit: CARNATIC }, tibet: { kit: TIBET } };
 
 const PROCESSOR = `
 const VOICES = 16, MAXP = 6, TAU = Math.PI * 2;

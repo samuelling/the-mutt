@@ -28,6 +28,9 @@ const PRESETS = {
   altosax: P('altosax', { mono: 1 }), tenorsax: P('tenorsax', { mono: 1 }), barisax: P('barisax', { mono: 1 }),
   saxsection: P('tenorsax'), altosection: P('altosax'), barisection: P('barisax'),
   harmonica: P('harmonica', { mono: 1 }), harmonicachords: P('harmonica'),
+  // orchestral percussion and African tuned idiophones
+  timpani: P('timpani', { release: 2 }), chimes: P('chimes', { release: 3 }), glock: P('glock', { release: 2 }),
+  mbira: P('mbira', { release: 2 }), kalimba: P('kalimba', { release: 2 }), balafon: P('balafon'),
   // drum kits
   rock: P('rock'), brushes: P('brushes'), funk: P('funk'), gated: P('gated'), linn: P('linn'), sp: P('sp', { tone: 11000 }),
 };

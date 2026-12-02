@@ -316,5 +316,29 @@ export function leadSection(S) {
       } else notes.push({ a, len, note, vel });
     });
   }
+  return fitChords(notes, chords, CI, key, sk, chordPcs);
+}
+
+// The lead walks the scale, but a borrowed chord or a secondary dominant brings tones the scale lacks (a flat VII in
+// a major key, the raised leading tone of V in minor). A scale note one semitone from such a tone grinds against the
+// chord, so the melody takes the chord's tone instead, as a player would. A held note that would grind against the
+// next chord ends where that chord begins.
+function fitChords(notes, chords, CI, key, sk, chordPcs) {
+  const grind = (pc, pcs) => pcs.some((t) => t !== pc && (mod12(t - pc) === 1 || mod12(pc - t) === 1));
+  for (const o of notes) {
+    if (o.grace) continue;
+    const ch = chords[CI.at(o.a)].c, pcs = chordPcs(ch), pc = mod12(o.note);
+    if (pcs.includes(pc)) continue;
+    const odd = pcs.filter((t) => !sk.scale.includes(mod12(t - key)));
+    const hit = odd.find((t) => mod12(t - pc) === 1 || mod12(pc - t) === 1);
+    if (hit !== undefined) o.note += mod12(hit - pc) === 1 ? 1 : -1;
+  }
+  for (const o of notes) {
+    const nx = CI.nextChange(o.a);
+    if (nx < o.a + o.len && nx - o.a >= 0.5) {
+      const ch = chords[CI.at(nx)].c, pcs = chordPcs(ch), pc = mod12(o.note);
+      if (!pcs.includes(pc) && grind(pc, pcs)) o.len = nx - o.a;
+    }
+  }
   return notes;
 }

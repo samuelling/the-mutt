@@ -2,6 +2,7 @@
 // (a folder of short MP3s and a map.json). Two kinds of set:
 //   pitched: zones with a root note and velocity layers; a note plays the nearest root, re-pitched, and its
 //            release fades it. The basses are one voice, as a bass player mutes the last note with the next.
+//            a layer may carry cents, one per file: how far each recording sits off its root, taken out at playback
 //   kit:     General MIDI drum notes to voices with velocity layers and round robins; hi-hats choke each other.
 // Sets: ebass, ebassmute (a Jazz Bass, fingers, Growlybass), upright (Meatbass pizzicato), piano (VCSL Steinway B),
 // and the kits rock, brushes (Big Rusty Drums), funk (Unruly Drums), gated, linn and sp (those treated in the build).
@@ -105,10 +106,11 @@ export default {
         const z = S.zones; let zi = 0;
         for (let i = 1; i < z.length; i++) if (Math.abs(z[i].root - note) < Math.abs(z[zi].root - note)) zi = i;
         const zone = z[zi], layer = zone.layers.find((l) => k <= l.top) || zone.layers[zone.layers.length - 1];
-        const buf = S.bufs.get(layer.files[rr++ % layer.files.length]); if (!buf) return;
+        const fi = rr++ % layer.files.length, buf = S.bufs.get(layer.files[fi]); if (!buf) return;
+        const off = layer.cents ? layer.cents[fi] / 100 : 0;
         if (p.mono >= 0.5 && last) { stop(last, t, 0.012); last = null; }
         const prev = byNote.get(note); if (prev) stop(prev, t, 0.02);
-        const v = play(buf, Math.pow(2, (note + p.tune - zone.root) / 12), Math.pow(k / layer.top, 0.55), t);
+        const v = play(buf, Math.pow(2, (note + p.tune - zone.root - off) / 12), Math.pow(k / layer.top, 0.55), t);
         byNote.set(note, v); last = v;
       },
       noteOff(note, t) {

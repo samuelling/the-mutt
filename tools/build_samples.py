@@ -195,6 +195,77 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
     return m
 
 
+# Sets whose recordings sit off equal temperament: a recorded bari sax that plays sharp, single-take bass notes, and
+# kalimba and mbira tines tuned the African way. Each file gets its measured offset in cents, and the sampler plays it
+# back by that much lower, so every note lands on the song's pitch. comb: harmonic sounds, fitted on eight partials;
+# peak: tines and bars, whose overtones are not harmonic, so only the fundamental counts. Piano stays as recorded
+# (its top octaves are stretched on purpose), and timpani and bells have no single partial to trust.
+RETUNE = {'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
+
+
+def decoded(path: Path) -> np.ndarray:
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).astype(np.float64)
+
+
+def cents_off(x: np.ndarray, root: int, how: str) -> float:
+    """How far a sample sits from its root, in cents (positive = sharp)."""
+    a = int(0.05 * SR)
+    seg = x[a:a + int(0.8 * SR)]
+    if len(seg) < 8192:
+        seg = x[:int(0.8 * SR)]
+    seg = (seg - seg.mean()) * np.hanning(len(seg))
+    n = 1 << 19
+    mag = np.abs(np.fft.rfft(seg, n))
+    f0r = 440 * 2 ** ((root - 69) / 12)
+    if how == 'peak':
+        f = np.fft.rfftfreq(n, 1 / SR)
+        m = (f > f0r * 2 ** (-1.1 / 12)) & (f < f0r * 2 ** (1.1 / 12))
+        i = int(np.argmax(np.where(m, mag, 0)))
+        la, lb, lc = np.log(mag[i - 1:i + 2] + 1e-12)
+        return float(1200 * np.log2((i + 0.5 * (la - lc) / (la - 2 * lb + lc)) * SR / n / f0r))
+    lg = np.log(mag + 1e-9)
+
+    def fit(c: float) -> float:
+        f = f0r * 2 ** (c / 1200)
+        ks = [k for k in range(1, 9) if k * f < 5000]
+        w = [k ** -0.3 for k in ks]
+        return sum(wk * lg[int(round(k * f * n / SR))] for k, wk in zip(ks, w)) / sum(w)
+    c = max(np.arange(-100, 100.5, 1.0), key=fit)
+    c = float(max(np.arange(c - 1, c + 1.01, 0.1), key=fit))
+    # trust the fit only when the partials agree with it: a short muted thud has no steady pitch to correct
+    hz = np.fft.rfftfreq(n, 1 / SR)
+    devs = []
+    for k in range(1, 9):
+        if k * f0r > 5000:
+            break
+        m = (hz > k * f0r * 2 ** (-1 / 12)) & (hz < k * f0r * 2 ** (1 / 12))
+        i = int(np.argmax(np.where(m, mag, 0)))
+        if mag[i] > 3 * np.median(mag[m]):
+            devs.append(1200 * np.log2(hz[i] / (k * f0r)))
+    if len(devs) < 3:
+        return float('nan')
+    md = float(np.median(devs))
+    return c if np.median(np.abs(np.array(devs) - md)) < 15 and abs(c - md) < 15 else float('nan')
+
+
+def retune(name: str) -> None:
+    """Each file is measured on its own: velocity layers and round robins of one note were separate takes."""
+    out = OUT / name
+    m = json.loads((out / 'map.json').read_text())
+    for z in m['zones']:
+        z.pop('cents', None)
+        for lay in z['layers']:
+            cs = [cents_off(decoded(out / f), z['root'], RETUNE[name]) for f in lay['files']]
+            cs = [0 if c != c else round(c) for c in cs]               # nan: no steady pitch, left as recorded
+            if any(abs(c) >= 5 for c in cs):
+                lay['cents'] = [c if abs(c) >= 5 else 0 for c in cs]
+            else:
+                lay.pop('cents', None)
+    (out / 'map.json').write_text(json.dumps(m, indent=1))
+    print(f'{name}: retuned', {z['root']: [c for lay in z['layers'] for c in lay.get('cents', [0] * len(lay['files']))] for z in m['zones']})
+
+
 def ebass() -> None:
     fs = [p for p in tree('k-growlybass') if p.startswith('sustain/') and p.endswith('_rr1.wav')]
     vel = {'pp': 48, 'p': 80, 'f': 108, 'ff': 127}
@@ -425,6 +496,10 @@ def kits(which: set[str]) -> None:
 
 ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['retune']:                          # measure and record tuning only, from the built MP3s
+        for nm in sys.argv[2:] or RETUNE:
+            retune(nm)
+        sys.exit()
     want = set(sys.argv[1:]) or set(ALL)
     if 'orchestral' in want:
         orchestral()
@@ -441,3 +516,6 @@ if __name__ == '__main__':
     if 'piano' in want:
         piano()
     kits(want)
+    for nm in RETUNE:                                       # every build ends by recording what it measured
+        if (OUT / nm / 'map.json').exists():
+            retune(nm)

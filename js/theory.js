@@ -138,7 +138,8 @@ export function chordOn(root, sk, opt = {}) {
   if (opt.dom) sev = 10;
   const ninth = has(2) ? 2 : has(1) && fifth !== 7 ? 1 : 2;
   const sus = !third ? (has(5) ? 5 : has(2) ? 2 : 0) : 0;
-  return { root: ((root % 12) + 12) % 12, third, fifth, sev, ninth, sus, dim: fifth === 6 };
+  // which extensions the scale actually holds: a seventh or ninth from outside it would put the chord out of key
+  return { root: ((root % 12) + 12) % 12, third, fifth, sev, ninth, sus, dim: fifth === 6, sevIn: has(sev), ninthIn: has(ninth) };
 }
 
 const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];

@@ -13,8 +13,8 @@ function colour(c, G, seed, k) {
   else if (!c.third || G.hSus > r('sus') * 1.3 + 0.05) { use.sus = true; if (!c.sus) c.sus = 5; }
   if (!use.power) {
     if (G.hDom7 > r('dom') && c.third === 4) { c.sev = 10; use.sev = true; }
-    if (G.h7 > r('sev')) use.sev = true;
-    if (G.h9 > r('nine') && use.sev) use.nine = true;
+    if (G.h7 > r('sev') && (c.sevIn !== false || use.sev)) use.sev = true;          // only sevenths the scale holds (a forced dominant seventh already set use.sev)
+    if (G.h9 > r('nine') && use.sev && c.ninthIn !== false) use.nine = true;
   }
   c.use = use;
   return c;

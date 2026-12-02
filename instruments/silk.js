@@ -76,14 +76,15 @@ const PRESETS = {
   rebab: P({ kind: 0, bright: 0.6, noise: 0.2, f1: 500, f2: 1200, f3: 2500, fq: 6, fmix: 0.7, vib: 20, vibRate: 5.3, scoop: 70, glide: 0.12 }),
   // the Vietnamese monochord: one harmonic, bent far by the flexible neck
   danbau: P({ kind: 2, bright: 0.3, noise: 0.02, f1: 600, f2: 1400, f3: 3000, fmix: 0.4, vib: 40, vibRate: 5, vibDelay: 0.2, scoop: 200, scoopT: 0.25, glide: 0.25, attack: 0.008, release: 0.6, drift: 6 }),
-  // fiddles: a bowed string with grit, a quick vibrato and slides, played with an open string droning beside the note
-  fiddle: P({ kind: 0, mono: 0, bright: 0.8, noise: 0.22, f1: 320, f2: 1100, f3: 2700, fq: 3.5, fmix: 0.6, vib: 22, vibRate: 6, vibDelay: 0.15, scoop: 70, scoopT: 0.06, glide: 0.05, attack: 0.025, drone: 0.45 }),
+  // fiddles: a bowed string with grit, a quick vibrato and slides (the open-string drone stays off: the strings are
+  // tuned G D A E whatever key the song is in, so in most keys the drone would sit outside it)
+  fiddle: P({ kind: 0, mono: 0, bright: 0.8, noise: 0.22, f1: 320, f2: 1100, f3: 2700, fq: 3.5, fmix: 0.6, vib: 22, vibRate: 6, vibDelay: 0.15, scoop: 70, scoopT: 0.06, glide: 0.05, attack: 0.025 }),
   // sections: several players a note, each a little out of tune and out of time, each with its own vibrato
-  violins: P({ kind: 0, mono: 0, players: 5, spread: 9, loose: 0.025, bright: 0.65, noise: 0.08, f1: 300, f2: 1000, f3: 2600, fq: 3, fmix: 0.5, vib: 18, vibRate: 5.3, vibDelay: 0.1, scoop: 20, glide: 0, attack: 0.12, release: 0.35, level: 0.6 }),
-  violas: P({ kind: 0, mono: 0, players: 4, spread: 9, loose: 0.025, bright: 0.55, noise: 0.08, f1: 250, f2: 800, f3: 2200, fq: 3, fmix: 0.5, vib: 16, vibRate: 5.1, vibDelay: 0.1, scoop: 15, glide: 0, attack: 0.14, release: 0.4, level: 0.6 }),
-  celli: P({ kind: 0, mono: 0, players: 4, spread: 8, loose: 0.03, bright: 0.5, noise: 0.08, f1: 200, f2: 600, f3: 1800, fq: 3, fmix: 0.5, vib: 16, vibRate: 5, vibDelay: 0.12, scoop: 15, glide: 0, attack: 0.15, release: 0.45, level: 0.65 }),
+  violins: P({ kind: 0, mono: 0, players: 5, spread: 6, loose: 0.025, bright: 0.65, noise: 0.08, f1: 300, f2: 1000, f3: 2600, fq: 3, fmix: 0.5, vib: 18, vibRate: 5.3, vibDelay: 0.1, scoop: 20, glide: 0, attack: 0.12, release: 0.35, level: 0.6 }),
+  violas: P({ kind: 0, mono: 0, players: 4, spread: 6, loose: 0.025, bright: 0.55, noise: 0.08, f1: 250, f2: 800, f3: 2200, fq: 3, fmix: 0.5, vib: 16, vibRate: 5.1, vibDelay: 0.1, scoop: 15, glide: 0, attack: 0.14, release: 0.4, level: 0.6 }),
+  celli: P({ kind: 0, mono: 0, players: 4, spread: 6, loose: 0.03, bright: 0.5, noise: 0.08, f1: 200, f2: 600, f3: 1800, fq: 3, fmix: 0.5, vib: 16, vibRate: 5, vibDelay: 0.12, scoop: 15, glide: 0, attack: 0.15, release: 0.45, level: 0.65 }),
   basses: P({ kind: 0, mono: 0, players: 3, spread: 7, loose: 0.03, bright: 0.4, noise: 0.08, f1: 120, f2: 400, f3: 1200, fq: 3, fmix: 0.5, vib: 10, vibRate: 4.8, vibDelay: 0.15, scoop: 10, glide: 0, attack: 0.16, release: 0.4, level: 0.7 }),
-  strings: P({ kind: 0, mono: 0, players: 5, spread: 10, loose: 0.03, bright: 0.55, noise: 0.07, f1: 260, f2: 900, f3: 2400, fq: 3, fmix: 0.5, vib: 15, vibRate: 5.2, vibDelay: 0.12, scoop: 15, glide: 0, attack: 0.25, release: 0.6, level: 0.55 }),
+  strings: P({ kind: 0, mono: 0, players: 5, spread: 6, loose: 0.03, bright: 0.55, noise: 0.07, f1: 260, f2: 900, f3: 2400, fq: 3, fmix: 0.5, vib: 15, vibRate: 5.2, vibDelay: 0.12, scoop: 15, glide: 0, attack: 0.25, release: 0.6, level: 0.55 }),
   // Celtic winds: the Highland pipes' hard chanter, the uilleann's sweeter one, the tin whistle
   bagpipe: P({ kind: 1, mono: 1, bright: 1, noise: 0.05, f1: 1300, f2: 2900, f3: 4200, fq: 4, fmix: 0.55, vib: 0, scoop: 0, glide: 0.006, drift: 1, attack: 0.008, release: 0.02, octave: 0 }),
   pipedrones: P({ kind: 1, mono: 0, bright: 0.85, noise: 0.03, f1: 700, f2: 2000, f3: 3500, fq: 4, fmix: 0.5, vib: 0, scoop: 0, glide: 0, drift: 1, attack: 0.3, release: 0.4, level: 0.55 }),
@@ -187,7 +188,7 @@ class Silk extends AudioWorkletProcessor {
           let fq = f * P.mul;
           if (P.cents || (vibAmt && v.np > 1)) {
             let c = P.cents;
-            if (vibAmt && v.np > 1 && P.vm > 0) { P.lph += vr * P.vm; c += vibAmt * (Math.sin(P.lph) - Math.sin(v.lph)) * 0.6; }   // each player's own vibrato
+            if (vibAmt && v.np > 1 && P.vm > 0) { P.lph += vr * P.vm; c += vibAmt * (Math.sin(P.lph) - Math.sin(v.lph)) * 0.35; }   // each player's own vibrato
             fq *= Math.pow(2, c / 1200);
           }
           const dt = Math.min(0.45, fq / sr);

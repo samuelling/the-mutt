@@ -112,9 +112,11 @@ export function compose(patch) {
   }
   events.sort((a, b) => a.t - b.t);
   // free time: the whole band leans on one slowly breathing clock, so parts stay together while the beat stretches.
-  // The warp's slope stays well above -1, so notes never change order.
-  if (base.rubato > 0.02) {
-    const A = base.rubato * 0.6, p1 = u(seed, 'rub', 1) * 6.28, p2 = u(seed, 'rub', 2) * 6.28;
+  // The warp's slope stays well above -1, so notes never change order. Only where nothing keeps strict time: a drum
+  // kit in the blend holds the beat steady, so its share fades the warp out.
+  const freeTime = base.rubato * Math.max(0, 1 - 1.6 * (base.dPres || 0));
+  if (freeTime > 0.02) {
+    const A = freeTime * 0.6, p1 = u(seed, 'rub', 1) * 6.28, p2 = u(seed, 'rub', 2) * 6.28;
     const w = (t) => A * (0.6 * Math.sin((6.2832 * t) / 9 + p1) + 0.4 * Math.sin((6.2832 * t) / 14 + p2)) - A * (0.6 * Math.sin(p1) + 0.4 * Math.sin(p2));
     for (const e of events) { const t1 = e.t + w(e.t), t2 = e.t + e.d + w(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
   }
@@ -122,8 +124,13 @@ export function compose(patch) {
   // on the new note
   { const lastOf = new Map(); for (const e of events) { const k = e.tr + '|' + e.n, p = lastOf.get(k); if (p && p.t + p.d > e.t - 0.01) p.d = Math.max(0.02, e.t - 0.01 - p.t); lastOf.set(k, e); } }
 
-  // a tuning that is not twelve equal steps, as cents per absolute pitch class
-  const tuneName = pickMap(seed, ['tuning'], base.tuning) || 'equal', rel = TUNINGS[tuneName] || TUNINGS.equal;
+  // a tuning that is not twelve equal steps, as cents per absolute pitch class. It retunes every instrument that takes
+  // it, so a blend only switches it on when the styles that use it hold most of the Harmony column; a minority share
+  // keeps equal temperament.
+  const tw = base.tuning || {}, tTot = Object.values(tw).reduce((a, b) => a + b, 0) || 1;
+  let tuneName = 'equal';
+  for (const [k, w] of Object.entries(tw)) if (k !== 'equal' && w / tTot >= 0.6) tuneName = k;
+  const rel = TUNINGS[tuneName] || TUNINGS.equal;
   const tuning = tuneName === 'equal' ? null : { name: tuneName, cents: Array.from({ length: 12 }, (_, pc) => rel[((pc - key) % 12 + 12) % 12]) };
   const names = nameSong(seed);
   const share = patch.rows.map((r, i) => ({ genre: r.genre, name: GENRE[r.genre].name, w: GROUP_IDS.reduce((s, g) => s + rest.W[i][g], 0) / GROUP_IDS.length })).sort((a, b) => b.w - a.w);

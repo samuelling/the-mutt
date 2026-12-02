@@ -111,6 +111,9 @@ export function compose(patch) {
     if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
   }
   events.sort((a, b) => a.t - b.t);
+  // a note ends before the same instrument strikes the same pitch again, so the old note's release can never land
+  // on the new note
+  { const lastOf = new Map(); for (const e of events) { const k = e.tr + '|' + e.n, p = lastOf.get(k); if (p && p.t + p.d > e.t - 0.01) p.d = Math.max(0.02, e.t - 0.01 - p.t); lastOf.set(k, e); } }
 
   const names = nameSong(seed);
   const share = patch.rows.map((r, i) => ({ genre: r.genre, name: GENRE[r.genre].name, w: GROUP_IDS.reduce((s, g) => s + rest.W[i][g], 0) / GROUP_IDS.length })).sort((a, b) => b.w - a.w);

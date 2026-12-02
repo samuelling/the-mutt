@@ -5,6 +5,7 @@ import { LEVELS } from './levels.js';
 import { mulberry } from './rng.js';
 
 export const SR = 48000;
+const LOOKAHEAD = 0.32;                                       // seconds of notes handed to the instruments ahead of time
 const BASE = new URL('../', import.meta.url).href;            // site root (instruments/ sits beside js/)
 const defs = new Map();                                        // instrument id -> Promise<definition>
 const inited = new WeakMap();                                  // ctx -> Map(key -> Promise)
@@ -132,15 +133,19 @@ export class Rig {
   }
 
   // one note. when = AudioContext time of beat 0
-  play(e, when) {
-    const tr = this.tracks.get(e.tr); if (!tr) return;
+  // deferOff: hand the note's end back to the caller instead of posting it now. The live player posts ends
+  // only as they come due, so stopping leaves no far-future note-offs behind to cut the next run's notes.
+  play(e, when, deferOff = false) {
+    const tr = this.tracks.get(e.tr); if (!tr) return null;
     const spb = 60 / this.bpm, t = when + e.t * spb;
     tr.inst.noteOn(e.n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000);
-    if (!tr.drums) tr.inst.noteOff(e.n, t + Math.max(0.03, e.d * spb), (t + e.d * spb) * 1000);
+    let off = null;
+    if (!tr.drums) { const tOff = t + Math.max(0.03, e.d * spb); if (deferOff) off = { inst: tr.inst, n: e.n, t: tOff }; else tr.inst.noteOff(e.n, tOff, tOff * 1000); }
     if (tr.role === 'drums' && e.n === 36 && this.pumpDepth > 0.02) {
       const p = this.pump.gain, d = this.pumpDepth;
       p.setValueAtTime(1, t); p.linearRampToValueAtTime(1 - d, t + 0.012); p.setTargetAtTime(1, t + 0.03, 0.09 * Math.min(1.5, 120 / this.bpm));
     }
+    return off;
   }
 
   // a section's mix and effects, glided in at time t
@@ -164,13 +169,13 @@ export class Rig {
     this.pumpDepth = f.pump * 0.7;
   }
 
-  allOff(t) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); }
+  allOff(t, later = false) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } if (!later) { this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); } }
   dispose() { for (const tr of this.tracks.values()) { try { tr.inst.dispose(); } catch (e) { /* ignore */ } } this.tracks.clear(); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
 }
 
 // ---- live player with a look-ahead scheduler
 export class Player {
-  constructor() { this.ctx = null; this.rig = null; this.song = null; this.playing = false; this.idx = 0; this.t0 = 0; this.secIdx = -1; this.onTick = null; this.onEnd = null; this.onLoad = null; }
+  constructor() { this.ctx = null; this.rig = null; this.song = null; this.playing = false; this.idx = 0; this.t0 = 0; this.secIdx = -1; this.onTick = null; this.onEnd = null; this.onLoad = null; this.offs = []; this.quietUntil = 0; }
   async ready() {
     if (!this.ctx) { // 48 kHz on purpose: it is the rate the borrowed instruments are tested at (Tapestry's flute and vibes go silent at 44.1 kHz)
       this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback', sampleRate: SR }); this.rig = new Rig(this.ctx); }
@@ -185,9 +190,9 @@ export class Player {
     if (wasPlaying) {
       // swap the song under the playhead: keep the position (in beats), drop what was queued, carry on
       const b = Math.min(at, song.beats - 0.01);
-      if (tempoChanged) { this.rig.allOff(); this.t0 = this.ctx.currentTime - b * 60 / song.bpm; }
+      if (tempoChanged) { const start = this.hush() + 0.03; this.unhush(start); this.t0 = start - b * 60 / song.bpm; this.rig.t0 = this.t0; }
       this.rig.bpm = song.bpm;
-      const horizon = b + (this.ctx.currentTime + 0.32 - this.ctx.currentTime) * song.bpm / 60;
+      const horizon = b + (LOOKAHEAD) * song.bpm / 60;
       this.idx = song.events.findIndex((e) => e.t >= (tempoChanged ? b : horizon)); if (this.idx < 0) this.idx = song.events.length;
       this.secIdx = -1;
     }
@@ -197,7 +202,10 @@ export class Player {
     await this.ready();
     this.stop(true);
     const s = this.song, spb = 60 / s.bpm;
-    this.t0 = this.ctx.currentTime + 0.12 - fromBeat * spb;
+    // never start inside the quiet window a stop leaves behind, or its closing all-notes-off would cut the new notes
+    const start = Math.max(this.ctx.currentTime + 0.12, this.quietUntil + 0.03);
+    this.unhush(start);
+    this.t0 = start - fromBeat * spb;
     this.rig.t0 = this.t0;
     this.idx = s.events.findIndex((e) => e.t >= fromBeat - 1e-6); if (this.idx < 0) this.idx = s.events.length;
     this.secIdx = -1; this.playing = true;
@@ -205,23 +213,37 @@ export class Player {
   }
   pump() {
     if (!this.playing) return;
-    const s = this.song, spb = 60 / s.bpm, now = this.ctx.currentTime, until = (now + 0.32 - this.t0) / spb;
+    const s = this.song, spb = 60 / s.bpm, now = this.ctx.currentTime, until = (now + LOOKAHEAD - this.t0) / spb;
     // section mix
     const b = (now - this.t0) / spb;
     let si = 0; for (let i = 0; i < s.sections.length; i++) if (s.sections[i].beat0 <= b + 0.3) si = i;
     if (si !== this.secIdx) { this.rig.section(s.sections[si], this.t0 + s.sections[si].beat0 * spb, this.secIdx < 0); this.secIdx = si; }
     while (this.idx < s.events.length && s.events[this.idx].t < until) {
       const e = s.events[this.idx++];
-      if (this.t0 + e.t * spb >= now - 0.02) this.rig.play(e, this.t0);
+      if (this.t0 + e.t * spb >= now - 0.02) { const off = this.rig.play(e, this.t0, true); if (off) this.offs.push(off); }
     }
+    // note ends, posted only as they come due
+    if (this.offs.length) this.offs = this.offs.filter((o) => { if (o.t >= now + LOOKAHEAD) return true; o.inst.noteOff(o.n, o.t, o.t * 1000); return false; });
     this.onTick && this.onTick(b, si);
     if (b > s.beats + 3 * (s.bpm / 60)) { this.stop(); this.onEnd && this.onEnd(); }
   }
+  // Silence everything, including notes already handed to the instruments for the next LOOKAHEAD seconds: close
+  // the output, release what sounds now, and release again once those queued notes have started. Returns the time
+  // the quiet window ends.
+  hush() {
+    const now = this.ctx.currentTime, g = this.rig.master.gain;
+    this.offs = [];
+    g.cancelScheduledValues(now); g.setTargetAtTime(0, now, 0.02);
+    this.rig.allOff(now);
+    if (this.playing || this.quietUntil > now) { this.quietUntil = Math.max(this.quietUntil, now + LOOKAHEAD + 0.05); this.rig.allOff(this.quietUntil, true); }
+    return Math.max(now, this.quietUntil);
+  }
+  unhush(at) { const g = this.rig.master.gain; g.setTargetAtTime(0.95, Math.max(this.ctx.currentTime, at - 0.02), 0.008); }
   stop(silent) {
     if (this.timer) clearInterval(this.timer); this.timer = null;
+    if (this.rig) this.hush();
     if (this.playing) this.pausedBeat = 0;
     this.playing = false;
-    if (this.rig) this.rig.allOff();
     if (!silent && this.onTick) this.onTick(0, 0);
   }
 }

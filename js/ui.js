@@ -8,7 +8,7 @@ import { Player, renderSong, wavBlob } from './audio.js';
 import { midiFile } from './midi.js';
 import { hex8, clamp, u } from './rng.js';
 
-const APP = 'MusicMutt';
+const APP = 'The Mutt';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'style') e.style.cssText = attrs[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]); } for (const c of kids.flat()) if (c != null) e.append(c); return e; };
 const MAX_ROWS = 8, AUDITION_SEED = 0x1A2B3C4D;

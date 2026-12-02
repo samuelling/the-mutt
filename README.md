@@ -1,8 +1,8 @@
-# MusicMutt
+# The Mutt
 
 A pin matrix for breeding genres. Rows are musical styles, columns are the layers of a song, and each pin feeds one style's rules into one layer. One 32-bit seed then writes the whole song in the browser. Same idea as Demoseed and Orders of Magnitude: nothing is stored, everything is computed.
 
-Live at https://linglab.org/musicmutt/. To run it locally, serve the folder (`node tools/serve.mjs`, then http://localhost:8787/).
+Live at https://linglab.org/the-mutt/. To run it locally, serve the folder (`node tools/serve.mjs`, then http://localhost:8787/).
 
 ## What is procedural here
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicMutt: a pin matrix for breeding genres</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2d2a'/%3E%3Ccircle cx='10' cy='10' r='4' fill='%23f2c230'/%3E%3Ccircle cx='22' cy='10' r='2' fill='%23687a74'/%3E%3Ccircle cx='10' cy='22' r='2' fill='%23687a74'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23e86a4a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="appName">MusicMutt</h1>
+    <p>Patch genres into a pin matrix. One seed writes the whole song from rules.</p>
+  </div>
+  <nav class="views" aria-label="View">
+    <button data-view="guided" class="on">Guided</button>
+    <button data-view="workshop">Workshop</button>
+    <button data-view="audition">Audition</button>
+    <button id="howBtn" class="plain">How it works</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================== guided + workshop share these panels ============================== -->
+  <section class="step" id="step1" data-views="guided workshop">
+    <h2><span class="num">1</span> Pick your styles</h2>
+    <p class="hint">Two to eight. Each one becomes a row of the matrix.</p>
+    <div class="families" id="families"></div>
+    <div class="genres" id="genres"></div>
+    <div class="chosen">
+      <div id="chosen"></div>
+      <button id="surprise">Surprise me</button>
+    </div>
+  </section>
+
+  <section class="step" id="step2" data-views="guided workshop">
+    <h2><span class="num">2</span> Patch the matrix</h2>
+    <p class="hint" id="matrixHint">Each column is one layer of the song. A pin feeds that style's rules into that layer; click a hole to push the pin in further. The bar under each column shows who ends up driving it.</p>
+    <div class="boardWrap"><div class="board" id="board"></div></div>
+    <div class="quick" id="quick">
+      <button data-q="equal">Everything from everyone</button>
+      <button data-q="split">Rhythm from one, notes from another</button>
+      <button data-q="one">One style per layer</button>
+    </div>
+    <div class="ws" data-views="workshop">
+      <label>How columns combine
+        <select id="mode"><option value="morph">Morph: average the rules</option><option value="splice">Splice: each section, each layer picks one parent</option></select>
+      </label>
+      <label>Winner takes more <input type="range" id="sharp" min="0.5" max="5" step="0.1" value="1"><output id="sharpOut"></output></label>
+    </div>
+  </section>
+
+  <section class="step" id="step3" data-views="guided workshop">
+    <h2><span class="num">3</span> Add motion</h2>
+    <p class="hint">Move pins while the song plays. The matrix then changes bar by bar.</p>
+    <div class="motion">
+      <div class="seg" id="motionType">
+        <button data-m="still" class="on">Hold still</button>
+        <button data-m="drift">Drift across the song</button>
+        <button data-m="trade">Trade places</button>
+        <button data-m="wave">Sway</button>
+        <button data-m="wander">Wander</button>
+        <button data-m="knob">By hand</button>
+      </div>
+      <div class="motionOpts" id="motionOpts"></div>
+    </div>
+    <div class="ws" data-views="workshop" id="modTable"></div>
+  </section>
+
+  <section class="step" id="step4" data-views="guided workshop">
+    <h2><span class="num">4</span> Listen</h2>
+    <div class="deck">
+      <button id="play" class="play" aria-label="Play">Play</button>
+      <div class="titles">
+        <div class="title" id="title">Pick two styles to start</div>
+        <div class="sub" id="sub"></div>
+      </div>
+      <div class="seedBox">
+        <label>Seed <input id="seed" size="8" maxlength="8" spellcheck="false" autocomplete="off"></label>
+        <button id="reroll">New seed</button>
+      </div>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="now" id="now"></div>
+    <div class="exports">
+      <button id="midi">Download MIDI</button>
+      <button id="wav">Download WAV</button>
+      <button id="link">Copy link to this song</button>
+    </div>
+  </section>
+
+  <section class="step" id="genePanel" data-views="workshop">
+    <h2>Behind the matrix</h2>
+    <p class="hint">Every rule setting the composer is reading right now: each style's value as a tick, the blend as a bar. Drag a bar to override it; double-click to give it back to the matrix.</p>
+    <div class="seg" id="geneTabs"></div>
+    <div id="geneTable"></div>
+  </section>
+
+  <!-- ============================== audition ============================== -->
+  <section class="step" id="audition" data-views="audition" hidden>
+    <h2>Audition every style</h2>
+    <p class="hint">Each style on its own, same seed. Flag the ones that sound wrong so they can be retuned.</p>
+    <div class="exports"><button id="copyFlags">Copy flagged list</button><span id="flagCount"></span></div>
+    <div id="auditionList"></div>
+  </section>
+</main>
+
+<dialog id="how">
+  <h2>How it works</h2>
+  <p>Nothing here is a stored pattern, loop or chord chart. Each of the 145 styles is a genome: about 140 rule settings such as "kick on every beat", "roots fall by fifths" or "lead stays pentatonic". A shared composer reads the settings and a 32-bit seed and writes the song: form, chords, drums, bass, comping, lead.</p>
+  <p>The matrix decides whose settings each layer reads. Pins in a column share a fixed total, so adding a third style takes weight from the other two. Numbers are averaged; choices such as instruments or meter are drawn by weight.</p>
+  <p>Every decision asks for a random number by name, so the same decision always gets the same number. A drum hit sounds when its number is under the odds the genome gives it. Slide a pin and hits switch on and off one at a time; nothing reshuffles.</p>
+  <p>Instruments are the MEGAjam library and Acoustic, plus Pluck, a plucked-string model written for this. Drum and percussion samples are CC0 (Versilian Studios, Sample Pi, Meadowlark); details are in the repo.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

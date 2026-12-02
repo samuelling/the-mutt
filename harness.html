@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>harness</title><link rel="icon" href="data:,">
+<!-- development only: tests/audio.cjs and tools/calibrate.cjs drive this page in headless Chrome -->
+<script type="module">
+import { newPatch, addRow, GROUP_IDS } from './js/blend.js';
+import { compose } from './js/compose.js';
+import { renderSong, wavBlob, Rig } from './js/audio.js';
+import { GENRES } from './js/genres.js';
+const b64 = async (blob) => { const a = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+function stats(buf) { let pk = 0, sq = 0, nan = 0; const n = buf.length; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) { const x = d[i]; if (x !== x) nan++; const a = Math.abs(x); if (a > pk) pk = a; sq += x * x; } } return { peak: pk, rms: Math.sqrt(sq / (n * buf.numberOfChannels)), nan }; }
+window.H = {
+  genres: GENRES.map((g) => g.id),
+  // render the first `seconds` of a song; returns stats (+ wav as base64 when asked)
+  async song(ids, seed, seconds, wantWav, from = 0) {
+    const p = newPatch(seed); ids.forEach((g) => addRow(p, g));
+    const s = compose(p);
+    let song = s;
+    if (from > 0) { const b0 = s.sections[Math.min(from, s.sections.length - 1)].beat0; song = { ...s, events: s.events.filter((e) => e.t >= b0).map((e) => ({ ...e, t: e.t - b0 })), sections: s.sections.filter((x) => x.beat0 >= b0).map((x) => ({ ...x, beat0: x.beat0 - b0 })) }; }
+    const failed = [];
+    const t = performance.now();
+    const buf = await renderSong(song, { seconds: Math.min(seconds, song.seconds) });
+    const st = stats(buf);
+    return { title: s.title, bpm: s.bpm, tracks: Object.keys(s.tracks), ms: Math.round(performance.now() - t), ...st, wav: wantWav ? await b64(wavBlob(buf)) : null };
+  },
+  // one instrument preset on a standard phrase -> loudness
+  async preset(key, role) {
+    const sr = 48000, ctx = new OfflineAudioContext(2, sr * 4, sr), rig = new Rig(ctx, { offline: true });
+    const tr = { id: role + '|' + key, role, inst: key };
+    await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
+    const T = rig.tracks.get(tr.id); if (T.failed) return { failed: true };
+    T.g.disconnect(); const tap = ctx.createGain(); T.g.gain.value = 1; T.g.connect(tap); tap.connect(ctx.destination);
+    const notes = role === 'drums' ? [36, 42, 38, 42, 36, 36, 38, 46] : role === 'perc' ? [36, 37, 38, 40, 41, 44, 46, 48] : role === 'bass' ? [36, 36, 43, 36, 41, 36, 43, 48] : role === 'pad' ? [[48, 55, 60, 64]] : role === 'comp' ? [[52, 55, 60], [53, 57, 60], [55, 59, 62], [52, 55, 60]] : [67, 69, 72, 71, 67, 64, 65, 67];
+    const step = 3.2 / notes.length;
+    notes.forEach((nn, i) => { for (const x of [].concat(nn)) { T.inst.noteOn(x, 100, 0.1 + i * step, (0.1 + i * step) * 1000); if (!T.drums) T.inst.noteOff(x, 0.1 + (i + 0.85) * step, 0); } });
+    const hold = ctx.suspend(256 / sr).then(async () => { await new Promise((r) => setTimeout(r, 80)); ctx.resume(); });
+    const buf = await ctx.startRendering(); await hold;
+    return stats(buf);
+  },
+};
+document.title = 'ready';
+</script>

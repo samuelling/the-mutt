@@ -1,0 +1,136 @@
+// Harmony: chord progressions grown from the scale by root-motion preferences, not picked from a list.
+// The same theme always asks for the same named random numbers, so a progression only changes where the
+// genome's preferences actually tip a choice.
+import { u, pick, clamp } from './rng.js';
+import { chordOn } from './theory.js';
+
+const snap = (x, opts) => opts.reduce((a, b) => (Math.abs(Math.log(b / x)) < Math.abs(Math.log(a / x)) ? b : a));
+
+function colour(c, G, seed, k) {
+  const use = {};
+  const r = (name) => u(seed, 'col', name, ...k);
+  if (G.hPower > r('pow')) use.power = true;
+  else if (!c.third || G.hSus > r('sus') * 1.3 + 0.05) { use.sus = true; if (!c.sus) c.sus = 5; }
+  if (!use.power) {
+    if (G.hDom7 > r('dom') && c.third === 4) { c.sev = 10; use.sev = true; }
+    if (G.h7 > r('sev')) use.sev = true;
+    if (G.h9 > r('nine') && use.sev) use.nine = true;
+  }
+  c.use = use;
+  return c;
+}
+
+export function tonesOf(c) {
+  const t = c.use || {};
+  if (t.power) return [0, 7];
+  const a = [0, t.sus ? c.sus : c.third || 7, c.fifth];
+  if (t.sev) a.push(c.sev);
+  if (t.nine) a.push(c.ninth + 12);
+  return [...new Set(a)];
+}
+
+// one loop of chords for a theme: [{root,...}] with one entry per slot
+function loopFor(G, sk, seed, theme, nSlots) {
+  const k = ['harm', theme];
+  if (G.hDrone > 0.2 + 0.6 * u(seed, ...k, 'drone')) return new Array(nSlots).fill(0).map((_, i) => colour(chordOn(0, sk), G, seed, [theme, 0]));
+  // candidate roots: scale degrees, plus borrowed ones
+  const cands = sk.scale.map((r) => ({ c: chordOn(r, sk), w: 1 }));
+  for (const x of cands) { if (x.c.dim) x.w = G.hPower > 0.5 ? 0 : 0.03; if (!x.c.third) x.w *= 0.7; }
+  const have = (r) => cands.some((x) => x.c.root === r);
+  if (G.hBorrow > 0.02) {
+    const b = sk.minor ? [[5, { major: true }], [1, { major: true }]] : [[10, { major: true }], [8, { major: true }], [3, { major: true }]];
+    for (const [r, o] of b) if (!have(r)) { const c = chordOn(r, sk, o); c.fifth = 7; c.borrowed = true; cands.push({ c, w: G.hBorrow * 0.9 }); }
+  }
+  if (!have(7)) { const c = chordOn(7, sk, { major: true }); c.fifth = 7; cands.push({ c, w: 0.5 * G.hDom }); }
+  // a real dominant in minor keys when the genome wants cadences
+  const dom = cands.find((x) => x.c.root === 7);
+  if (dom && sk.minor && G.hDom > 0.45 + 0.3 * u(seed, ...k, 'V')) { dom.c.third = 4; dom.c.sev = 10; dom.c.fifth = 7; }
+
+  const move = (a, b) => {
+    const d = (b - a + 12) % 12;
+    const w = d === 5 ? G.mFifth * 1.2 : d === 7 ? G.mPlagal : d === 1 || d === 2 || d === 10 || d === 11 ? G.mStep : d === 3 || d === 4 || d === 8 || d === 9 ? G.mThird : d === 0 ? 0.04 : 0.1 * G.mStep;
+    return w + 0.03;
+  };
+  const limit = clamp(Math.round(G.hChords + (u(seed, ...k, 'lim') - 0.5) * 0.8), 1, 7);
+  const contrast = theme === 'A' ? 0 : G.hContrast;
+  const out = [], used = new Set();
+  for (let i = 0; i < nSlots; i++) {
+    const prev = out[i - 1], last = i === nSlots - 1 && nSlots > 1;
+    const w = cands.map((x) => {
+      const r = x.c.root;
+      let v = x.w;
+      if (i === 0) v *= r === 0 ? (0.3 + 3 * G.hTonic) * (1 - 0.85 * contrast) : r === 5 || r === 9 || r === 8 || r === 3 ? 0.5 + contrast : 0.25;
+      else {
+        v *= move(prev.root, r);
+        if (r === 0) v *= 0.5 + G.hTonic * (i % 2 === 0 ? 1.2 : 0.5);
+      }
+      if (last) v *= move(r, out[0].root) * (r === 7 ? 1 + 3 * G.hDom : 1) * (r === out[0].root ? 0.05 : 1);
+      if (!used.has(r) && used.size >= limit) v *= 0.015;
+      return v;
+    });
+    const ch = pick(seed, [...k, i], cands.map((x) => x.c.root), w);
+    used.add(ch);
+    const src = cands.find((x) => x.c.root === ch).c;
+    out.push(colour({ ...src }, G, seed, [theme, ch]));
+  }
+  return out;
+}
+
+// chords for a whole section: [{step, len, c}] in steps from the section start
+export function progression(G, sk, seed, sec, m) {
+  const N = m.steps, theme = sec.theme, bars = sec.bars;
+  const ev = [];
+  const push = (step, len, c) => { if (len > 0) ev.push({ step, len, c }); };
+
+  if (G.hBlues > 0.5 && bars % 12 === 0 && !(G.hDrone > 0.8)) {
+    // twelve-bar blues: the form is the rule
+    const I = () => chordOn(0, sk), IV = () => chordOn(5, sk, { major: !sk.minor }), V = () => { const c = chordOn(7, sk, { major: true }); c.fifth = 7; return c; };
+    const quick = u(seed, 'blues', theme, 'quick') < 0.45, jazz = G.mFifth > 0.75;
+    for (let b = 0; b < bars; b++) {
+      const i = b % 12;
+      let c = [I, quick ? IV : I, I, I, IV, IV, I, I, jazz ? () => chordOn(2, sk) : V, jazz ? V : IV, I, b === bars - 1 && sec.end ? I : V][i]();
+      c = colour(c, G, seed, [theme, 'bl', c.root]);
+      if (G.hDom7 > 0.5 && c.third === 4) { c.sev = 10; c.use.sev = true; }
+      push(b * N, N, c);
+    }
+    return ev;
+  }
+
+  let perBar = snap(G.hPerBar, [0.125, 0.25, 0.5, 1, 2]);
+  if (m.ng < 2 && perBar > 1) perBar = 1;
+  const span = 1 / perBar;                                      // bars per chord
+  let loop = snap(G.hLoop, [1, 2, 4, 8, 16]);
+  loop = Math.max(loop, span); while (loop > bars && loop > span) loop /= 2;
+  loop = Math.max(loop, Math.min(bars, span));
+  const nSlots = Math.max(1, Math.round(loop * perBar));
+  const L = loopFor(G, sk, seed, theme, nSlots);
+  const slotSteps = (i) => {                                    // [start, len] of slot i within the loop, in steps
+    if (perBar <= 1) return [i * span * N, span * N];
+    const b = Math.floor(i / 2), h = m.mid > 0 ? m.mid : m.start[Math.ceil(m.ng / 2)];
+    return i % 2 === 0 ? [b * N, h] : [b * N + h, N - h];
+  };
+  const total = bars * N;
+  for (let base = 0, rep = 0; base < total; base += loop * N, rep++) {
+    for (let i = 0; i < nSlots; i++) {
+      const [st, len] = slotSteps(i);
+      if (base + st >= total) break;
+      let c = L[i];
+      const lastOfSection = base + st + len >= total;
+      // final chord of a closing section comes home
+      if (lastOfSection && sec.end && nSlots > 1) c = colour(chordOn(0, sk), G, seed, [theme, 0]);
+      // secondary dominant: the back half of this slot leans into the next chord
+      const next = L[(i + 1) % nSlots];
+      const sd = G.hSecDom > 0 && !lastOfSection && next.root !== c.root && next.root !== (c.root + 5) % 12 && u(seed, 'secdom', theme, i) < G.hSecDom * 0.6 && len >= m.groups[0] * 2;
+      const l2 = Math.min(len, total - base - st);
+      if (sd) {
+        const h = Math.floor(l2 / 2 / m.groups[0]) * m.groups[0] || Math.floor(l2 / 2);
+        const d = chordOn((next.root + 7) % 12, sk, { major: true }); d.fifth = 7; d.sev = 10; d.use = { sev: true, nine: G.h9 > 0.6 }; d.secdom = true;
+        push(base + st, l2 - h, c); push(base + st + l2 - h, h, d);
+      } else push(base + st, l2, c);
+    }
+  }
+  // merge repeats of the same chord object so a held chord is one event
+  const merged = [];
+  for (const e of ev) { const p = merged[merged.length - 1]; if (p && p.c.root === e.c.root && p.c.third === e.c.third && JSON.stringify(p.c.use) === JSON.stringify(e.c.use) && (p.step + p.len) % N !== 0) p.len += e.len; else merged.push(e); }
+  return merged;
+}

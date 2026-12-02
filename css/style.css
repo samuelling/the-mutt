@@ -1,0 +1,132 @@
+/* MusicMutt. The look: an enamel synth panel with a pin-matrix board. The board and its coloured pins are the
+   one loud thing; everything around it stays quiet. */
+:root {
+  --panel: #d6dbd2;        /* sage enamel */
+  --panel-2: #c6cdc2;
+  --sheet: #f3f5ef;        /* silk-screen white */
+  --board: #1f2d2a;        /* bottle-green matrix board */
+  --hole: #40524d;
+  --ink: #18211f;
+  --ink-2: #4c5a55;
+  --signal: #f2c230;       /* lamp yellow: playhead, active */
+  --line: #a9b3a8;
+  --head: Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
+  --body: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--panel); }
+body { margin: 0; color: var(--ink); font: 15px/1.5 var(--body); background: var(--panel); }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 0.3em 0.95em; }
+button:hover { background: #fff; }
+button:focus-visible, select:focus-visible, input:focus-visible, .pin:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+button.on { background: var(--ink); color: var(--sheet); }
+button.plain { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0.6rem; max-width: 1180px; margin: 0 auto; }
+.brand h1 { font: 500 clamp(2.6rem, 7vw, 4.2rem)/0.9 var(--head); letter-spacing: -0.02em; margin: 0; }
+.brand p { margin: 0.5rem 0 0; color: var(--ink-2); max-width: 34rem; }
+.views { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 0.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+.step { border-top: 1.5px solid var(--ink); padding: 1.1rem 0 1.5rem; }
+.step h2 { font: 500 1.35rem/1.2 var(--head); margin: 0 0 0.15rem; display: flex; align-items: center; gap: 0.6rem; }
+.num { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: 0.8em; }
+.hint { margin: 0 0 0.8rem; color: var(--ink-2); max-width: 46rem; }
+
+/* step 1 */
+.families, .genres, #chosen { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.families button { border-color: var(--line); background: none; }
+.families button.on { background: var(--ink); border-color: var(--ink); }
+.genres { margin: 0.7rem 0 1rem; min-height: 2.3rem; }
+.genres button { border-color: transparent; background: var(--sheet); display: inline-flex; align-items: center; gap: 0.45em; }
+.genres button[aria-pressed="true"] { border-color: var(--ink); }
+.dot { width: 0.72em; height: 0.72em; border-radius: 50%; background: var(--c); flex: none; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+.chosen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.45em; background: var(--board); color: var(--sheet); border-radius: 999px; padding: 0.3em 0.4em 0.3em 0.8em; }
+.chip button { border: 0; background: none; color: inherit; padding: 0 0.4em; font-size: 1.1em; line-height: 1; }
+.empty { color: var(--ink-2); }
+
+/* step 2: the board */
+.boardWrap { overflow-x: auto; margin: 0 calc(-1 * clamp(0rem, 2vw, 1rem)); padding: 0 clamp(0rem, 2vw, 1rem); }
+.board { --cols: 8; display: grid; grid-template-columns: minmax(8.5rem, 13rem) repeat(var(--cols), minmax(3.6rem, 1fr)); background: var(--board); color: var(--sheet); border-radius: 14px; padding: 0.9rem 1rem 1rem; min-width: 44rem; row-gap: 0.1rem;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 1.5px); background-size: 9px 9px; }
+.board .colHead { text-align: center; font: 500 0.95rem/1.1 var(--head); padding: 0.2rem 0 0.5rem; }
+.board .colHead small { display: block; font: 0.68rem/1.2 var(--body); color: #9db0a9; min-height: 2.5em; padding: 0.15rem 0.2rem 0; }
+.board .rowHead { display: flex; align-items: center; gap: 0.5em; padding-right: 0.6rem; min-width: 0; }
+.board .rowHead span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell { display: grid; place-items: center; height: 3rem; position: relative; }
+.pin { --a: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 0; padding: 0; background: none; position: relative; touch-action: none; }
+.pin::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--hole); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6); }
+.pin::after { content: ""; position: absolute; inset: 0; margin: auto; width: calc(0.55rem + var(--a) * 1.75rem); height: calc(0.55rem + var(--a) * 1.75rem); border-radius: 50%; background: var(--c); opacity: calc(min(1, var(--a) * 30)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 2px 4px rgba(0, 0, 0, 0.5); transition: width 0.12s, height 0.12s; }
+.pin.live::after { outline: 2px solid var(--signal); outline-offset: 2px; }
+.pin:hover::before { background: #5d726c; }
+.share { height: 0.6rem; margin: 0.5rem 0.45rem 0; border-radius: 999px; overflow: hidden; display: flex; background: var(--hole); }
+.share i { display: block; height: 100%; background: var(--c); transition: width 0.15s; }
+.shareLabel { font-size: 0.72rem; color: #9db0a9; align-self: center; }
+.quick, .exports { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; align-items: center; }
+.ws { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.9rem; align-items: center; }
+.ws label { display: inline-flex; align-items: center; gap: 0.5em; }
+select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); padding: 0.25em 0.5em; }
+
+/* step 3 */
+.seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.motionOpts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; align-items: center; margin-top: 0.8rem; min-height: 2.2rem; }
+.motionOpts label { display: inline-flex; align-items: center; gap: 0.45em; }
+.layers { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.layers button { padding: 0.15em 0.7em; font-size: 0.88rem; border-color: var(--line); }
+.layers button.on { border-color: var(--ink); }
+.knob { width: min(22rem, 70vw); accent-color: var(--ink); }
+#modTable { font-size: 0.86rem; color: var(--ink-2); }
+
+/* step 4 */
+.deck { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 0.6rem; }
+.play { width: 5.2rem; height: 5.2rem; border-radius: 50%; font: 500 1.05rem var(--head); background: var(--signal); border-width: 2px; }
+.play:hover { background: #ffd54a; }
+.play.on { background: var(--ink); color: var(--signal); }
+.titles { flex: 1 1 16rem; min-width: 0; }
+.title { font: 500 clamp(1.5rem, 3.6vw, 2.3rem)/1.05 var(--head); letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); margin-top: 0.25rem; }
+.seedBox { display: flex; align-items: center; gap: 0.5rem; }
+#seed { width: 7.2em; font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; }
+.status { min-height: 1.5em; color: var(--ink-2); font-size: 0.9rem; margin: 0.5rem 0 0.2rem; }
+.status.err { color: #9c2b12; }
+.timeline { display: flex; align-items: flex-end; gap: 2px; height: 5.2rem; margin-top: 0.3rem; position: relative; }
+.sec { flex: var(--bars) 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border: 0; padding: 0; background: none; border-radius: 4px; position: relative; }
+.sec .bar { height: calc(18% + var(--e) * 82%); display: flex; flex-direction: column; border-radius: 4px 4px 0 0; overflow: hidden; }
+.sec .bar i { display: block; flex: var(--w) 1 0; background: var(--c); }
+.sec .lab { font-size: 0.68rem; line-height: 1.3; height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); text-align: left; }
+.sec.cur .lab { color: var(--ink); font-weight: 600; }
+.sec.cur::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1.2em; height: 3px; background: var(--ink); }
+.head { position: absolute; top: 0; bottom: 0.9rem; width: 2px; background: var(--ink); left: 0; pointer-events: none; transform: translateX(var(--x, 0)); }
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.2rem 1.5rem; margin-top: 0.7rem; font-size: 0.9rem; }
+.now b { font-weight: 600; }
+.now span { color: var(--ink-2); }
+
+/* workshop: genes */
+#geneTable { margin-top: 0.8rem; display: grid; gap: 0.15rem; }
+.gene { display: grid; grid-template-columns: minmax(11rem, 22rem) 1fr 4.5rem; gap: 0.8rem; align-items: center; font-size: 0.88rem; }
+.gene .track { position: relative; height: 1.15rem; background: var(--panel-2); border-radius: 4px; cursor: ew-resize; touch-action: none; }
+.gene .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 4px; opacity: 0.85; }
+.gene.over .fill { background: #9c2b12; }
+.gene .tick { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: var(--c); border-radius: 2px; box-shadow: 0 0 0 1px var(--panel); }
+.gene .val { font-variant-numeric: tabular-nums; text-align: right; }
+.gene .cat { grid-column: 2 / 4; color: var(--ink-2); }
+
+/* audition */
+.fam { margin: 1rem 0 0.3rem; font: 500 1rem var(--head); }
+.aud { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.aud .a { display: inline-flex; align-items: center; background: var(--sheet); border-radius: 999px; }
+.aud .a button { border: 0; background: none; padding: 0.3em 0.7em; display: inline-flex; align-items: center; gap: 0.45em; }
+.aud .a.playing { background: var(--signal); }
+.aud .a.flag { box-shadow: inset 0 0 0 2px #9c2b12; }
+.aud .a .f { padding: 0.3em 0.7em 0.3em 0.2em; color: var(--ink-2); }
+.aud .a.flag .f { color: #9c2b12; }
+
+dialog { border: 1.5px solid var(--ink); border-radius: 14px; max-width: 38rem; background: var(--sheet); color: var(--ink); padding: 1.4rem 1.6rem; }
+dialog::backdrop { background: rgba(24, 33, 31, 0.5); }
+dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { .gene { grid-template-columns: 1fr 3.5rem; } .gene .track { grid-column: 1 / 3; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

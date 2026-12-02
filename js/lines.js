@@ -1,0 +1,255 @@
+// The pitched parts: bass, comping (chords), pad and lead. Same principle as the drums: a probability per
+// step from the genes, fixed random numbers per theme, stable choices for pitch.
+import { u, pick, clamp, lerp } from './rng.js';
+import { rec, swung } from './rhythm.js';
+import { tonesOf } from './harmony.js';
+
+const mod12 = (x) => ((x % 12) + 12) % 12;
+
+// chord lookup over a section
+function chordIndex(chords) {
+  return {
+    at(step) { let k = 0; for (let i = 0; i < chords.length; i++) if (chords[i].step <= step) k = i; return k; },
+    isChange(step) { return chords.some((c) => c.step === step); },
+    nextChange(step) { for (const c of chords) if (c.step > step) return c.step; return Infinity; },
+  };
+}
+
+// ============================================================================================ bass
+export function bassSection(S) {
+  const { seed, m, sec, key, chords, sk } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  const CI = chordIndex(chords), hits = [];
+  const G0 = S.G(0);
+  const floor = 28 + Math.round(G0.bReg * 10);
+  const rootMidi = (pc) => { let nn = floor + mod12(key + pc - floor); if (nn > floor + 9 && nn - 12 >= 26) nn -= 12; return nn; };
+  const pedal = G0.bPedal > 0.15 + 0.7 * u(seed, 'ped', T);
+  const E = sec.energy;
+  let prev = rootMidi(chords[0].c.root);
+  for (let a = 0; a < total; a++) {
+    const j = a % L2, s = a % N, lvl = m.lvl[s], cell = Math.floor(a / L2), G = S.G(cell * 2);
+    const kick = S.kick(cell), sw = swung(G);
+    const change = CI.isChange(a), nextCh = CI.nextChange(a), toChange = nextCh - a;
+    const dens = 0.6 + 0.5 * E;
+    // structural: one number per position in the bar; variable: one per position in the two-bar cell
+    let pS = 0, pV = 0, ant = false;
+    if (change) pS = Math.max(pS, G.bDown);
+    if (lvl <= 1) pS = Math.max(pS, G.bFour);
+    if (lvl <= 2) pS = Math.max(pS, 0.95 * rec(G.b8 * dens, lvl <= 1 ? 0.25 * u(seed, 'b8', T, s) : 0.05 + 0.5 * u(seed, 'b8', T, s)));
+    if (lvl === 2 && (m.len[s] !== 4 || m.pos[s] === 2)) pS = Math.max(pS, G.bOff8);
+    if (G.bEuc > 0) { const tum = N === 16 ? (s === 6 || s === 12) : m.pos[s] === 0 && m.grp[s] > 0; if (tum) pS = Math.max(pS, G.bEuc); }
+    pV = Math.max(pV, 0.9 * rec(G.b16 * dens, (lvl === 3 ? 0.1 : 0.3) + 0.6 * u(seed, 'b16', T, j)) * (lvl === 3 ? 1 - 0.9 * sw : 1));
+    if (kick.hit[j]) pV = Math.max(pV, G.bKick);
+    if (m.fine && nextCh < Infinity && (toChange === 2 || (toChange === 1 && sw < 0.5))) {
+      const pa = 0.9 * rec(G.bAnt * dens, (toChange === 2 ? 0.22 : 0.5) + 0.3 * u(seed, 'ba', T, j));
+      if (pa > pV) { pV = pa; ant = true; }
+    }
+    const k1 = s === 0 ? 1 - G.bRest1 * (change && a === 0 ? 0.5 : 1) : 1;
+    const hitS = u(seed, 'bss', T, s) < pS * k1, hitV = u(seed, 'bs', T, j) < pV * k1;
+    if (!hitS && !hitV) continue;
+    if (hitS) ant = false;
+
+    const ci = CI.at(a), ch = chords[ci].c, nx = chords[Math.min(chords.length - 1, ci + 1)].c;
+    // a tumbao note on the last beat already belongs to the next bar's chord
+    const lean = (ant && u(seed, 'bal', T, j) < 0.8) || (G.bEuc > 0.5 && N === 16 && s === 12 && toChange <= 4);
+    const cur = lean ? nx : ch;
+    const R = rootMidi(pedal ? 0 : cur.root);
+    let note = R, role = 'root';
+    if (!change && !lean) {
+      const beatish = lvl <= 1, backOrMid = s === m.mid || m.back[s];
+      const approach = toChange <= m.groups[0] && nextCh < Infinity;
+      const roles = ['root', 'fifth', 'oct', 'chord', 'walk', 'chrom'];
+      const w = [G.bRoot * (beatish ? 1.2 : 0.7), G.bFifth * (backOrMid ? 1.7 : beatish ? 0.9 : 0.6), G.bOct * (beatish ? 0.5 : 1.3), G.bChord * 0.8,
+        G.bWalk * (beatish ? 1.6 : 0.8), approach ? G.bChrom * 2.2 : 0];
+      role = pick(seed, ['br', T, j], roles, w);
+      const tgt = rootMidi(pedal ? 0 : nx.root);
+      if (role === 'fifth') note = R + cur.fifth - (R + cur.fifth > floor + 14 ? 12 : 0);
+      else if (role === 'oct') note = R + 12;
+      else if (role === 'chord') note = R + (u(seed, 'bc', T, j) < 0.5 && cur.use && cur.use.sev ? cur.sev - 12 : cur.third || cur.fifth);
+      else if (role === 'chrom') note = tgt + (prev <= tgt ? -1 : 1);
+      else if (role === 'walk') {
+        // step through the scale from the last note toward the next root
+        const dir = tgt > prev ? 1 : tgt < prev ? -1 : (u(seed, 'bw', T, j) < 0.5 ? 1 : -1);
+        note = prev + dir;
+        for (let k = 0; k < 4 && !sk.scale.includes(mod12(note - key)); k++) note += dir;
+        if (note === tgt && toChange > m.groups[0]) note += dir * 2;
+      }
+    }
+    while (note < 26) note += 12; while (note > floor + 22) note -= 12;
+    hits.push({ a, note, vel: (change || lvl <= 1 ? 0.86 : lvl === 2 ? 0.74 : 0.66), G, role });
+    prev = note;
+  }
+  // lengths: up to the next note, shortened by the staccato gene
+  const out = [];
+  hits.forEach((h, i) => {
+    const next = i + 1 < hits.length ? hits[i + 1].a : total;
+    const gap = Math.min(next - h.a, 2 * N);
+    const len = h.G.bLen > 0.92 ? gap : Math.max(0.6, gap * (0.22 + 0.75 * h.G.bLen));
+    out.push({ a: h.a, len, note: h.note, vel: h.vel });
+  });
+  return out;
+}
+
+// ============================================================================================ comp + pad
+function voicing(ch, key, center, G, rootless) {
+  const iv = tonesOf(ch).slice();
+  if (rootless && iv.length >= 4) iv.shift();
+  let notes = iv.map((x) => { const pc = mod12(key + ch.root + x); let nn = center - 6 + mod12(pc - (center - 6)); return nn; });
+  notes = [...new Set(notes)].sort((a, b) => a - b);
+  if (ch.use && ch.use.power) { const root = center - 12 + mod12(key + ch.root - (center - 12)); notes = [root, root + 7, root + 12]; }
+  else if (G.cVoice > 0.6 && notes.length >= 3) { const k = notes.length - 2; notes[k] -= 12; notes.sort((a, b) => a - b); }
+  else if (G.cVoice < 0.25 && notes.length === 3) { const root = center - 12 + mod12(key + ch.root - (center - 12)); if (root < notes[0] - 2) notes.unshift(root); }
+  return notes;
+}
+
+export function compSection(S) {
+  const { seed, m, sec, key, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  const CI = chordIndex(chords), E = sec.energy, hits = [];
+  const G0 = S.G(0);
+  const arp = G0.cArp > 0.12 + 0.76 * u(seed, 'arp', T);
+  const pat = pick(seed, ['arpPat', T], ['up', 'updown', 'down', 'alberti', 'skip'], [1, 0.9, 0.5, 0.6, 0.6]);
+  const center = 48 + Math.round(G0.cReg * 22);
+  let k = 0, lastCi = -1;
+  for (let a = 0; a < total; a++) {
+    const j = a % L2, s = a % N, lvl = m.lvl[s], cell = Math.floor(a / L2), G = S.G(cell * 2);
+    const TL = S.tl(cell).mask;
+    const change = CI.isChange(a), dens = 0.6 + 0.5 * E, sw = swung(G);
+    const off8 = lvl === 2 && (m.len[s] !== 4 || m.pos[s] === 2);
+    let pS = 0, pV = 0;
+    if (change) pS = Math.max(pS, G.cDown);
+    if (lvl <= 1) pS = Math.max(pS, G.cFour);
+    if (m.back[s]) pS = Math.max(pS, G.cBack);
+    if (off8) pS = Math.max(pS, G.cOff8);
+    if (lvl <= 2) pS = Math.max(pS, 0.95 * rec(G.c8 * dens, lvl <= 1 ? 0.25 * u(seed, 'c8', T, s) : 0.05 + 0.5 * u(seed, 'c8', T, s)));
+    // skank styles leave the beat itself empty
+    if (lvl <= 1 && !change && G.cOff8 + G.cBack > 0.8 && G.cFour < 0.3 && !m.back[s]) pS *= 0.15;
+    pV = Math.max(pV, 0.9 * rec(G.c16 * dens, (lvl === 3 ? 0.08 : 0.3) + 0.6 * u(seed, 'c16', T, j)) * (lvl === 3 ? 1 - 0.9 * sw : 1));
+    // syncopated stabs: a few per bar, offbeat eighths first, sixteenths only in straight feels
+    if (lvl >= 2) pV = Math.max(pV, 0.9 * rec(G.cAnt * dens, (lvl === 2 ? 0.15 : 0.55) + u(seed, 'ca', T, j)) * (lvl === 3 ? 1 - sw : 1));
+    if (TL[j]) pV = Math.max(pV, G.cEuc);
+    if (!(u(seed, 'css', T, s) < pS) && !(u(seed, 'cs', T, j) < pV)) continue;
+    const ci = CI.at(a);
+    if (ci !== lastCi) { k = 0; lastCi = ci; }
+    hits.push({ a, ci, G, k: k++, lvl, change, off8 });
+  }
+  const out = [];
+  const acoustic = S.inst.comp && S.inst.comp.startsWith('acoustic');
+  hits.forEach((h, i) => {
+    const G = h.G, ch = chords[h.ci].c;
+    const next = i + 1 < hits.length ? hits[i + 1].a : total;
+    const gap = Math.min(next - h.a, 2 * N);
+    const len = G.cLen > 0.93 ? gap : Math.max(0.5, gap * (0.12 + 0.85 * G.cLen));
+    const v = voicing(ch, key, center, G, G.cVoice > 0.75 && ch.use && ch.use.sev);
+    const vel = (h.change || h.lvl <= 1 ? 0.8 : h.lvl === 2 ? 0.68 : 0.52) * (0.8 + 0.3 * sec.energy);
+    if (arp) {
+      const nV = v.length, seq = pat === 'up' ? h.k % nV : pat === 'down' ? nV - 1 - (h.k % nV) : pat === 'updown' ? (nV === 1 ? 0 : (h.k % (2 * nV - 2) < nV ? h.k % (2 * nV - 2) : 2 * nV - 2 - (h.k % (2 * nV - 2)))) : pat === 'alberti' ? [0, nV - 1, Math.min(1, nV - 1), nV - 1][h.k % 4] : [0, Math.min(2, nV - 1), Math.min(1, nV - 1), nV - 1][h.k % 4];
+      let note = v[clamp(seq, 0, nV - 1)];
+      if (pat !== 'alberti' && h.k >= nV && (Math.floor(h.k / nV) % 2 === 1) && G.cReg > 0.4) note += 12;
+      out.push({ a: h.a, len: Math.max(len, G.cLen > 0.5 ? 2 : len), note, vel, dt: 0 });
+    } else {
+      const up = h.off8 && G.cStrum > 0.4, spread = acoustic ? 0 : G.cStrum * 0.022;
+      let vv = v;
+      if (ch.use && ch.use.power && !h.change) vv = h.lvl === 3 ? v.slice(0, 1) : h.lvl === 2 ? v.slice(0, 2) : v;
+      const order = up ? vv.slice().reverse() : vv;
+      order.forEach((note, q) => out.push({ a: h.a, len, note, vel: vel * (1 - 0.04 * q), dt: q * spread }));
+    }
+  });
+  return out;
+}
+
+export function padSection(S) {
+  const { m, sec, key, chords } = S, N = m.steps, total = sec.bars * N, out = [];
+  const G = S.G(0);
+  chords.forEach((c, i) => {
+    const prev = chords[i - 1];
+    if (prev && prev.c.root === c.c.root && prev.c.third === c.c.third && c.step % (4 * N) !== 0) { out.filter((o) => o.grp === i - 1).forEach((o) => { o.len += c.len; o.grp = i; }); return; }
+    const v = voicing(c.c, key, 60, { ...G, cVoice: 0.8 }, false);
+    v.forEach((note) => out.push({ a: c.step, len: Math.min(c.len, total - c.step), note, vel: 0.5 + 0.25 * sec.energy, dt: 0, grp: i }));
+  });
+  return out;
+}
+
+// ============================================================================================ lead
+const PLANS = [['a', 'a', 'a', 'b'], ['a', 'b', 'a', 'b'], ['a', 'a', 'b', 'a'], ['a', 'b', 'a', 'c'], ['a', 'b', 'c', 'd'], ['a', 'a', 'a', 'a']];
+const TIER = [0, 0.1, 0.36, 0.62];
+
+export function leadSection(S) {
+  const { seed, m, sec, key, chords, sk } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  const CI = chordIndex(chords), E = sec.energy, G0 = S.G(0);
+  const solo = sec.role === 'solo' ? 'solo' + sec.solo : '';
+  const rep = clamp(G0.mMotif - (solo ? 0.35 : 0));
+  const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, 1.2 - rep, (1 - rep) * 1.6, rep > 0.9 ? 1.5 : 0.08]);
+  // the ladder: every scale note across the playable range
+  const ladder = [], isPenta = [];
+  for (let nn = 36; nn <= 98; nn++) { const pc = mod12(nn - key); if (sk.scale.includes(pc)) { ladder.push(nn); isPenta.push(sk.penta.includes(pc)); } }
+  const centerNote = 69 + Math.round((G0.mReg - 0.5) * 22);
+  const span = 3 + Math.round(G0.mRange * 7);
+  const nearest = (nn) => { let b = 0; ladder.forEach((x, i) => { if (Math.abs(x - nn) < Math.abs(ladder[b] - nn)) b = i; }); return b; };
+  const cIdx = nearest(centerNote), lo = Math.max(0, cIdx - span), hi = Math.min(ladder.length - 1, cIdx + span);
+  const chordPcs = (ch) => tonesOf(ch).map((x) => mod12(key + ch.root + x));
+  const anchor = {}, occ = {};
+  const cells = Math.ceil(sec.bars / 2), notes = [];
+  let di = cIdx;
+  for (let c = 0; c < cells; c++) {
+    const label = plan[c % 4], G = S.G(c * 2);
+    const o = (occ[label] = (occ[label] || 0) + 1) - 1;
+    const cellLen = Math.min(L2, total - c * L2);
+    // density; long-note styles thin out, solos fill in
+    const dens = clamp(G.mDens * (solo ? 1.25 : 1) * (1 - 0.45 * G.mLong) * (0.75 + 0.5 * E));
+    const restFrom = c === cells - 1 && sec.end ? cellLen - m.groups[m.ng - 1] : Math.round(cellLen * (1 - 0.55 * G.mRest * (0.5 + 0.9 * u(seed, 'mr', T, label, solo))));
+    // repeats start where the motif started, possibly a step or two away (a sequence)
+    let shift = 0;
+    if (o > 0 && u(seed, 'seq', T, label, o) < G.mSeq) shift = (u(seed, 'seqd', T, label) < 0.5 ? 1 : -1) * (1 + ((o - 1) % 2));
+    if (anchor[label] !== undefined) di = clamp(anchor[label] + shift, lo, hi);
+    else {
+      // first statement: begin on a chord tone near the centre
+      const pcs = chordPcs(chords[CI.at(c * L2)].c);
+      let best = di, bd = 99;
+      for (let x = Math.max(lo, di - 3); x <= Math.min(hi, di + 3); x++) if (pcs.includes(mod12(ladder[x])) && Math.abs(x - cIdx) < bd) { bd = Math.abs(x - cIdx); best = x; }
+      di = best; anchor[label] = di;
+    }
+    const onsets = [];
+    for (let j = 0; j < Math.min(cellLen, restFrom); j++) {
+      const s = j % N, lvl = m.lvl[s];
+      const tier = lerp(TIER[lvl], 1 - TIER[lvl], G.mSync * 0.55) + (u(seed, 'mt', T, label, solo, j) - 0.5) * 0.45 + (lvl === 3 ? 1.2 * swung(G) : 0);
+      if (u(seed, 'mo', T, label, solo, j) < rec(dens * 1.1, tier, 0.1) || (j === 0 && c === 0 && dens > 0.15)) onsets.push(j);
+    }
+    onsets.forEach((j, k) => {
+      const a = c * L2 + j, s = j % N, lvl = m.lvl[s], ch = chords[CI.at(a)].c, pcs = chordPcs(ch);
+      if (k > 0 || o === 0) {
+        const x = k / Math.max(1, onsets.length - 1), bias = x < 0.5 ? 0.12 : -0.18;      // a gentle arch
+        const cand = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+        const w = cand.map((d) => {
+          const t = di + d;
+          if (t < lo || t > hi) return 0.002;
+          const ad = Math.abs(d);
+          let v = ad === 0 ? G.mRep * 1.4 + 0.02 : ad === 1 ? 0.25 + G.mStepw : ad === 2 ? 0.2 + (1 - G.mStepw) * 0.8 : (1 - G.mStepw) * 0.45 + 0.03;
+          const isCT = pcs.includes(mod12(ladder[t]));
+          if (lvl <= 1) v *= isCT ? 1 + 4 * G.mChord : 1 - 0.75 * G.mChord;
+          if (G.mArp > 0) v *= isCT ? 1 + 5 * G.mArp : 1 - 0.6 * G.mArp;
+          if (!isPenta[t]) v *= 1 - 0.9 * G.mPenta;
+          v *= Math.exp(bias * d) * (1 - 0.06 * Math.abs(t - cIdx));
+          return Math.max(v, 0.0005);
+        });
+        di = clamp(di + pick(seed, ['mp', T, label, solo, k], cand, w), lo, hi);
+      } else if (k === 0) {
+        // a repeat's first note bends to the current chord if it clashes on a strong beat
+        if (!pcs.includes(mod12(ladder[di])) && G.mChord > 0.5) { const up = di + 1 <= hi && pcs.includes(mod12(ladder[di + 1])); di = clamp(di + (up ? 1 : -1), lo, hi); }
+      }
+      const next = k + 1 < onsets.length ? onsets[k + 1] : Math.min(cellLen, Math.max(restFrom, j + 1));
+      const gap = Math.min(next - j, N);
+      const long = u(seed, 'ml', T, label, solo, k) < 0.25 + 0.75 * G.mLong;
+      const len = Math.max(0.55, gap * (long ? 0.98 : 0.6));
+      const vel = clamp((lvl <= 1 ? 0.82 : lvl === 2 ? 0.74 : 0.66) * (0.85 + 0.25 * E));
+      const note = ladder[di];
+      // ornaments: a grace note from the neighbouring scale step; a blue-note slide from a colour tone
+      if (gap >= 2 && u(seed, 'orn', T, label, solo, k, o) < G.mOrn * 0.45) {
+        const nb = ladder[clamp(di + (u(seed, 'ornd', T, label, k) < 0.6 ? 1 : -1), 0, ladder.length - 1)];
+        notes.push({ a, len: 0.5, note: nb, vel: vel * 0.75, dt: 0, grace: true }); notes.push({ a, len: len - 0.5, note, vel, frac: 0.5 });
+        if (G.mOrn > 0.7 && gap >= 4) { notes.push({ a, len: 0.45, note: nb, vel: vel * 0.6, frac: 1 }); notes.push({ a, len: len - 1.5, note, vel: vel * 0.9, frac: 1.5 }); notes[notes.length - 3].len = 0.5; }
+      } else if (u(seed, 'blue', T, label, solo, k, o) < G.mBlue * 0.3 && (sk.color[mod12(note - 1 - key)] || 0) > 0.2 && gap >= 2) {
+        notes.push({ a, len: 0.5, note: note - 1, vel: vel * 0.8, grace: true }); notes.push({ a, len: len - 0.5, note, vel, frac: 0.5 });
+      } else notes.push({ a, len, note, vel });
+    });
+  }
+  return notes;
+}

@@ -1,0 +1,59 @@
+// Standard MIDI file export: one track per part, General MIDI programs, drums on channel 10, section markers.
+import { clamp } from './rng.js';
+
+// rough General MIDI program for each instrument preset
+const GM = {
+  'pluck:ebass': 33, 'pluck:pick': 34, 'pluck:slap': 36, 'pluck:upright': 32, 'pluck:clean': 27, 'pluck:jazz': 26, 'pluck:funk': 27, 'pluck:mute': 28, 'pluck:overdrive': 29, 'pluck:dist': 30,
+  'pluck:lead': 30, 'pluck:nylon': 24, 'pluck:banjo': 105, 'pluck:harp': 46, 'pluck:harpsi': 6, 'pluck:koto': 107, 'pluck:oud': 24, 'pluck:sitar': 104,
+  acoustic: 25, hammerwork: 0, 'hammerwork:honky': 3, tine: 4, 'tine:bell': 11, 'tine:bass': 39, 'tine:wurly': 4, 'tine:pad': 88, tonewheel: 16, 'tonewheel:rock': 18, 'tonewheel:flutes': 21,
+  juniper: 81, 'juniper:pad': 89, 'juniper:strings': 50, 'juniper:brass': 62, 'juniper:bass': 38, 'juniper:keys': 5, 'juniper:pluck': 84, monolith: 80, 'monolith:bass': 38, 'monolith:brass': 58, 'monolith:soft': 79,
+  poly: 81, 'poly:bass': 38, 'poly:keys': 5, ensemble: 48, 'ensemble:violins': 40, 'ensemble:cellos': 42, tapestry: 48, 'tapestry:flute': 73, 'tapestry:choir': 52, 'tapestry:brass': 61, 'tapestry:vibes': 11,
+  blown: 71, 'blown:flute': 73, 'blown:reed': 65, 'blown:breathy': 75, 'blown:lowreed': 58, chip: 80, 'chip:bass': 38, acid: 38, wobbler: 87, bigmacro: 88, 'bigmacro:voice': 54, 'bigmacro:bell': 14, 'bigmacro:marimba': 12,
+  complexosc: 98, 'complexosc:bell': 14, 'complexosc:bass': 39,
+};
+const vlq = (v) => { const b = [v & 0x7F]; while ((v >>= 7) > 0) b.unshift((v & 0x7F) | 0x80); return b; };
+const str = (s) => [...s].map((c) => c.charCodeAt(0) & 0x7F);
+
+export function midiFile(song) {
+  const PPQ = 480, tracks = [];
+  const meta = (dt, type, data) => [...vlq(dt), 0xFF, type, ...vlq(data.length), ...data];
+  // conductor: tempo, time signature, section markers
+  const us = Math.round(60000000 / song.bpm);
+  const m = { '4/4': [4, 2], '3/4': [3, 2], '6/8': [6, 3], '12/8': [12, 3], '7/8': [7, 3], '9/8': [9, 3], '5/4': [5, 2], buleria: [12, 3] }[song.meter] || [4, 2];
+  let c = [...meta(0, 0x03, str(song.title)), ...meta(0, 0x51, [(us >> 16) & 255, (us >> 8) & 255, us & 255]), ...meta(0, 0x58, [m[0], m[1], 24, 8])];
+  let last = 0;
+  for (const s of song.sections) { const t = Math.round(s.beat0 * PPQ); c.push(...meta(t - last, 0x06, str(s.name))); last = t; }
+  c.push(...meta(Math.round(song.beats * PPQ) - last + PPQ * 4, 0x2F, []));
+  tracks.push(c);
+  let ch = 0;
+  const drumEv = [];
+  for (const tr of Object.values(song.tracks)) {
+    const ev = song.events.filter((e) => e.tr === tr.id);
+    if (!ev.length) continue;
+    if (tr.role === 'drums' || tr.role === 'perc') { for (const e of ev) drumEv.push({ ...e, n: e.gm || e.n }); continue; }
+    if (ch === 9) ch++;
+    const channel = Math.min(15, ch++);
+    const prog = GM[tr.inst] ?? GM[tr.inst.split(':')[0]] ?? 0;
+    tracks.push(noteTrack(ev, channel, `${tr.role}: ${tr.inst}`, prog, PPQ));
+  }
+  if (drumEv.length) tracks.push(noteTrack(drumEv, 9, 'drums', null, PPQ));
+  const head = [...str('MThd'), 0, 0, 0, 6, 0, 1, (tracks.length >> 8) & 255, tracks.length & 255, (PPQ >> 8) & 255, PPQ & 255];
+  const body = tracks.flatMap((t) => [...str('MTrk'), (t.length >>> 24) & 255, (t.length >> 16) & 255, (t.length >> 8) & 255, t.length & 255, ...t]);
+  return new Uint8Array([...head, ...body]);
+
+  function noteTrack(ev, channel, name, prog, ppq) {
+    const msgs = [];
+    for (const e of ev) {
+      const on = Math.max(0, Math.round(e.t * ppq)), off = on + Math.max(10, Math.round(Math.min(e.d, 16) * ppq));
+      msgs.push([on, 1, 0x90 | channel, e.n, clamp(Math.round(e.v * 127), 1, 127)]);
+      msgs.push([off, 0, 0x80 | channel, e.n, 0]);
+    }
+    msgs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [...meta(0, 0x03, str(name))];
+    if (prog !== null) out.push(0, 0xC0 | channel, prog & 127);
+    let t = 0;
+    for (const mm of msgs) { out.push(...vlq(mm[0] - t), mm[2], mm[3], mm[4]); t = mm[0]; }
+    out.push(...meta(0, 0x2F, []));
+    return out;
+  }
+}

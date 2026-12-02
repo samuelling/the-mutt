@@ -1,0 +1,117 @@
+// Form: how the song is laid out. A small grammar per layout type, steered by the form genes.
+// Output: sections [{name, role, theme, bars, energy 0..1, layers{drums,perc,bass,comp,pad,lead} 0..1, fill, crash, lift, solo}]
+import { u, pick, pickMap, clamp } from './rng.js';
+
+const snap = (x, opts) => opts.reduce((a, b) => (Math.abs(Math.log(b / x)) < Math.abs(Math.log(a / x)) ? b : a));
+const ALL = { drums: 1, perc: 1, bass: 1, comp: 1, pad: 1, lead: 1 };
+const L = (o) => ({ drums: 0, perc: 0, bass: 0, comp: 0, pad: 0, lead: 0, ...o });
+
+export function buildForm(G, seed, m, bpm) {
+  let P = snap(G.fPhrase, [4, 8, 12, 16]);
+  if (G.hBlues > 0.5) P = 12;
+  if (m.beats >= 5 && P > 8) P = 8;
+  const barSec = (m.beats * 60) / bpm;
+  if (P * barSec > 40) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
+  if (P * barSec < 9 && P < 16) P *= 2;                           // very fast: longer ones
+  const half = Math.max(2, Math.round(P / 2 / 2) * 2);
+  const target = clamp(Math.round((G.fMinutes * 60) / barSec / half) * half, 3 * P, 400);
+  const arch = pickMap(seed, ['arch'], G.fArch) || 'song';
+  const C = G.fContrast, themes = clamp(Math.round(G.fThemes + (u(seed, 'themes') - 0.5) * 0.6), 1, 3);
+  const B = themes >= 2 ? 'B' : 'A', Cth = themes >= 3 ? 'C' : B;
+  const chance = (k, p) => u(seed, 'form', k) < p;
+  const S = [];
+  const add = (name, role, theme, bars, energy, layers, extra = {}) => { S.push({ name, role, theme, bars, energy: clamp(energy), layers: L(layers), ...extra }); };
+  const total = () => S.reduce((a, s) => a + s.bars, 0);
+
+  // order in which parts enter when the intro is layered
+  const orders = [['drums', 'bass', 'comp', 'pad', 'lead'], ['comp', 'drums', 'bass', 'pad', 'lead'], ['pad', 'comp', 'bass', 'drums', 'lead'], ['bass', 'drums', 'comp', 'pad', 'lead'], ['drums', 'comp', 'bass', 'pad', 'lead']];
+  const order = pick(seed, ['order'], orders, [G.dPres + 0.2, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0.5]);
+  const upTo = (k, light) => { const o = {}; order.slice(0, k).forEach((r) => { o[r] = 1; }); if (o.drums) { o.perc = 1; if (light) o.drums = 0.5; } return o; };
+  const layered = chance('layered', G.fLayer);
+
+  if (arch === 'track') {
+    const n = layered ? 3 : 1;
+    for (let i = 0; i < n; i++) add(i ? `Intro ${i + 1}` : 'Intro', 'intro', 'A', half, 0.25 + 0.12 * i, upTo(i + (layered ? 1 : 3), i === 0));
+    add('Main', 'main', 'A', P, 0.7, { ...ALL, lead: 0.6 });
+    const brk = chance('brk', G.fBreak + 0.15);
+    let k = 0;
+    while (total() < target - half * 2) {
+      k++;
+      if (brk) add(k > 1 ? `Break ${k}` : 'Break', 'break', k % 2 ? B : 'A', half, 0.25, { pad: 1, comp: 1, lead: 1, perc: 0.5, bass: k % 2 ? 0 : 1 });
+      if (brk && total() < target - half) add('Build', 'build', k % 2 ? B : 'A', half, 0.55, { ...ALL, drums: 0.5, lead: 0.5 });
+      add(k > 1 ? `Drop ${k}` : 'Drop', 'drop', k % 2 ? B : 'A', P, 0.8 + 0.2 * C, ALL);
+      if (total() < target - P - half * 2 && !brk) add('Main', 'main', 'A', P, 0.65, { ...ALL, lead: 0.5 });
+      if (k > 6) break;
+    }
+    add('Outro', 'outro', 'A', half, 0.4, upTo(3, false));
+    add('Out', 'outro', 'A', half, 0.2, upTo(layered ? 1 : 2, true), { end: true });
+  } else if (arch === 'jam') {
+    add('Intro', 'intro', 'A', half, 0.4, layered ? upTo(2, false) : { ...ALL, lead: 0 });
+    add('Head', 'head', 'A', P, 0.6, ALL);
+    if (themes >= 2 && P <= 8) add('Head B', 'head', 'B', P, 0.65, ALL);
+    let k = 0;
+    const want = Math.max(1, Math.round((target - total() - P - half) / P));
+    for (; k < want && k < 8; k++) {
+      const brk = k > 0 && k === want - 1 && chance('trade', G.fBreak);
+      if (brk) add('Breakdown', 'break', 'A', P, 0.35, { drums: 1, perc: 1, bass: chance('bb', 0.5) ? 1 : 0, lead: 0 });
+      else add(`Solo ${k + 1}`, 'solo', k % 3 === 2 && themes >= 2 ? 'B' : 'A', P, 0.6 + 0.3 * (k / Math.max(1, want - 1)) * (0.5 + C), ALL, { solo: k + 1 });
+    }
+    add('Head out', 'head', 'A', P, 0.75, ALL);
+    add('Tag', 'outro', 'A', Math.min(4, half), 0.6, ALL, { end: true });
+  } else if (arch === 'through') {
+    const n = Math.max(3, Math.round(target / P));
+    const ent = ['pad', 'comp', 'lead', 'bass', 'perc', 'drums'];
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n, e = 0.2 + 0.7 * Math.pow(Math.sin(Math.PI * Math.pow(x, 0.8)), 1.2) * (0.5 + 0.5 * C);
+      const th = themes >= 2 && x > 0.38 && x < 0.72 ? 'B' : themes >= 3 && x >= 0.72 && x < 0.86 ? 'C' : 'A';
+      const lay = {};
+      ent.forEach((r, j) => { const on = layered ? e > 0.16 + j * 0.1 - 0.15 * u(seed, 'ent', r) : true; lay[r] = on ? 1 : 0; });
+      lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; lay.lead = 0; }
+      add(`Part ${i + 1}`, i === 0 ? 'intro' : i === n - 1 ? 'outro' : 'main', th, P, e, lay, i === n - 1 ? { end: true } : {});
+    }
+  } else if (arch === 'aaba') {
+    add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: 0, drums: 0.5 });
+    const round = (tag, e, solo) => {
+      add(`A${tag}`, solo ? 'solo' : 'verse', 'A', P, e, ALL, solo ? { solo } : {});
+      add(`A${tag}`, solo ? 'solo' : 'verse', 'A', P, e + 0.05, ALL, solo ? { solo } : {});
+      add(`B${tag}`, 'bridge', B, P, e + 0.2 * C, ALL);
+      add(`A${tag}`, 'verse', 'A', P, e + 0.1, ALL);
+    };
+    round('', 0.55);
+    let k = 1;
+    while (total() < target - 4 * P && k < 4) { round('′'.repeat(k), 0.65, k); k++; }
+    add('Tag', 'outro', 'A', Math.min(4, half), 0.5, ALL, { end: true });
+  } else {
+    // verse / chorus song
+    const eV = 0.58 - 0.18 * C, eC = 0.62 + 0.38 * C;
+    if (layered) { add('Intro', 'intro', 'A', half, 0.25, upTo(1, true)); add('Intro 2', 'intro', 'A', half, 0.35, upTo(3, true)); }
+    else add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: 0 });
+    const blocks = [];
+    const V = (i) => ['Verse ' + i, 'verse', 'A', P, eV + 0.04 * i, { ...ALL, pad: i > 1 ? 1 : 0.5 }];
+    const Ch = (i, lift) => ['Chorus' + (i > 1 ? ' ' + i : ''), 'chorus', B, P, eC + 0.03 * i, ALL, lift ? { lift } : {}];
+    blocks.push(V(1), Ch(1), V(2), Ch(2));
+    const bridge = themes >= 3 || chance('bridge', G.fBreak);
+    if (bridge) blocks.push(themes >= 3 ? ['Bridge', 'bridge', Cth, P, 0.5, { ...ALL, drums: chance('bd', 0.5) ? 0.5 : 1 }] : ['Breakdown', 'break', 'A', half, 0.28, { comp: 1, pad: 1, lead: 1, perc: 0.5 }]);
+    const lift = chance('lift', G.hLift) ? (chance('lift2', 0.5) ? 2 : 1) : 0;
+    blocks.push(Ch(3, lift));
+    let sum = total() + blocks.reduce((a, b) => a + b[3], 0) + half;
+    // stretch or trim to the target length
+    if (sum < target - P) { blocks.splice(1, 0, ['Verse 1b', 'verse', 'A', P, eV + 0.06, ALL]); sum += P; }
+    if (sum < target - P) { blocks.splice(blocks.length - 1, 0, ['Solo', 'solo', 'A', P, eC - 0.05, ALL, { solo: 1 }]); sum += P; }
+    if (sum < target - P) { blocks.push(['Chorus 4', 'chorus', B, P, 1, ALL, lift ? { lift } : {}]); sum += P; }
+    while (sum > target + P && blocks.length > 3) { const i = blocks.findIndex((b) => b[0] === 'Verse 2' || b[1] === 'bridge' || b[1] === 'break'); if (i < 0) break; sum -= blocks[i][3]; blocks.splice(i, 1); }
+    for (const b of blocks) add(...b);
+    add('Outro', 'outro', chance('outB', 0.4) ? B : 'A', half, 0.4, { ...ALL, lead: chance('outL', 0.5) ? 1 : 0 }, { end: true });
+  }
+
+  // bar offsets, fills into louder or equal sections, crash on arrivals
+  let bar = 0;
+  S.forEach((s, i) => {
+    s.bar = bar; bar += s.bars; s.index = i;
+    const nx = S[i + 1];
+    s.fill = !!nx && s.layers.drums > 0 && nx.layers.drums > 0 && nx.energy >= s.energy - 0.12;
+    s.crash = i > 0 && s.layers.drums >= 1 && (s.energy > S[i - 1].energy + 0.05 || s.role === 'drop' || s.role === 'chorus');
+    s.fade = !!s.end && u(seed, 'fade') < G.fFade;
+  });
+  return { sections: S, bars: bar, phrase: P, arch };
+}

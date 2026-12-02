@@ -1,0 +1,123 @@
+// The composer: patch (seed + matrix + modulation) -> a whole song as timed notes.
+// Pure and deterministic: the same patch always gives the same song, and nudging a pin changes only the
+// notes whose odds it actually tips.
+import { u, n, clamp, pickMap } from './rng.js';
+import { METERS, stepTime, skeleton, chordName, roman, PERC, KIT, noteName, TIMELINES } from './theory.js';
+import { SCALES } from './genes.js';
+import { GENRE } from './genres.js';
+import { genomeAt, GROUP_IDS } from './blend.js';
+import { buildForm } from './form.js';
+import { progression } from './harmony.js';
+import { kickMap, timelineFor, drumCell } from './rhythm.js';
+import { bassSection, compSection, padSection, leadSection } from './lines.js';
+import { nameSong } from './names.js';
+
+function scaleLabel(sk) {
+  const set = sk.scale.join(',');
+  for (const [name, pc] of Object.entries(SCALES)) { const s = pc.map((w, i) => (w >= 0.5 ? i : -1)).filter((i) => i >= 0).join(','); if (s === set) return name; }
+  return sk.scale.length + '-note blend';
+}
+
+export function compose(patch) {
+  if (!patch.rows.length) return null;
+  const seed = patch.seed >>> 0;
+  const rest = genomeAt(patch, null);
+  const base = rest.G;
+  const m = METERS[pickMap(seed, ['meter'], base.meter)] || METERS['4/4'];
+  const bpm = clamp(Math.round(base.tempo), 40, 220);
+  const key = Math.floor(u(seed, 'key') * 12);
+  const form = buildForm(base, seed, m, bpm);
+  const totalBars = form.bars, N = m.steps, spb = 60 / bpm;
+  const events = [], tracks = {}, sections = [];
+  const cache = new Map();
+  const gAt = (bar, secKey) => { const k = bar + '|' + secKey; let v = cache.get(k); if (!v) { v = genomeAt(patch, bar, totalBars, secKey); cache.set(k, v); } return v; };
+  const track = (role, inst, extra = {}) => { const id = role + '|' + inst; if (!tracks[id]) tracks[id] = { id, role, inst, ...extra }; return id; };
+
+  for (const sec of form.sections) {
+    const si = sec.index, here = gAt(sec.bar, si), Gs = here.G;
+    const sk = skeleton(Gs.scale, seed);
+    const keyS = (key + (sec.lift || 0)) % 12;
+    const inst = {};
+    for (const [role, gene] of [['drums', 'iDrums'], ['bass', 'iBass'], ['comp', 'iComp'], ['lead', 'iLead'], ['pad', 'iPad']]) inst[role] = pickMap(seed, ['inst', role], Gs[gene]);
+    if (sec.role === 'solo' && sec.solo % 2 === 0) inst.lead = pickMap(seed, ['inst', 'lead2'], Gs.iLead) || inst.lead;   // solos trade instruments
+    let percSet = pickMap(seed, ['inst', 'perc'], Gs.iPerc);
+    if (!PERC[percSet]) percSet = null;
+    const S = { seed, m, bpm, key: keyS, sec, si, sk, inst, percSet, G: (b) => gAt(sec.bar + Math.max(0, Math.min(b, sec.bars - 1)), si).G };
+    S.chords = progression(Gs, sk, seed, sec, m);
+    const tlC = new Map(), kC = new Map();
+    S.tl = (cell) => { let v = tlC.get(cell); if (!v) { v = timelineFor(S, S.G(cell * 2)); tlC.set(cell, v); } return v; };
+    S.kick = (cell) => { let v = kC.get(cell); if (!v) { v = kickMap(S, S.G(cell * 2), S.tl(cell).mask); kC.set(cell, v); } return v; };
+
+    const lay = sec.layers, th = sec.theme;
+    const on = {
+      drums: lay.drums > 0 && Gs.dPres > 0.1,
+      perc: lay.perc > 0 && !!percSet,
+      bass: lay.bass > 0 && Gs.bPres > 0.1 + 0.5 * u(seed, 'pres', 'bass', th),
+      comp: lay.comp > 0 && Gs.cPres > 0.1 + 0.5 * u(seed, 'pres', 'comp', th),
+      pad: lay.pad > 0 && Gs.cPad > 0.12 + 0.2 * u(seed, 'pres', 'pad', th),
+      lead: lay.lead > 0 && Gs.mPres > (sec.role === 'solo' || sec.role === 'head' ? 0.15 : 0.12 + 0.6 * u(seed, 'pres', 'lead', si)),
+    };
+    // nothing at all would be silence: something always plays
+    if (!on.drums && !on.perc && !on.bass && !on.comp && !on.pad && !on.lead) { on.pad = true; on.comp = lay.comp > 0; }
+
+    const beat0 = sec.bar * m.beats;
+    const tOf = (a, frac = 0) => { const bar = Math.floor(a / N), s = a % N, G = S.G(Math.floor(bar / 2) * 2); return beat0 + bar * m.beats + stepTime(m, s, G.sw8, G.sw16) + frac * m.sb; };
+    const fadeAt = (a) => (sec.fade ? 1 - 0.9 * (a / (sec.bars * N)) : 1);
+    const put = (role, tr, a, o, tight = 1) => {
+      const G = S.G(Math.floor(a / N));
+      const jit = (n(seed, 'j', role, si, a, o.note || o.voice, o.frac || 0) * G.human * 0.009 * tight) / spb;
+      const lagS = role === 'lead' ? G.lag * 0.012 : (o.voice === 'snare' || o.voice === 'rim' || o.voice === 'clap') ? G.lag * 0.018 : 0;
+      const dyn = 1 + (u(seed, 'dyn', role, si, a, o.note || o.voice) - 0.5) * 0.35 * G.dyn;
+      const t = Math.max(0, tOf(a, o.frac || 0) + jit + (lagS + (o.dt || 0)) / spb);
+      const e = { t, d: Math.max(0.03, (o.len || 0.5) * m.sb), n: o.note, v: clamp(o.vel * dyn * fadeAt(a) * (lay[role] < 0.75 && role !== 'drums' ? 0.85 : 1), 0.04, 1), tr };
+      if (o.gm) e.gm = o.gm;
+      events.push(e);
+    };
+
+    if (on.drums || on.perc) {
+      const dTr = on.drums ? track('drums', inst.drums) : null;
+      for (let c = 0; c * 2 < sec.bars; c++) {
+        const G = S.G(c * 2), hits = drumCell({ ...S, sec: { ...sec, layers: { ...lay, drums: on.drums ? lay.drums : 0, perc: on.perc ? lay.perc : 0 } } }, c, G, S.tl(c).mask, S.kick(c));
+        for (const h of hits) {
+          const a = c * 2 * N + h.i;
+          if (h.track === 'drums') put('drums', dTr, a, { voice: h.voice, note: KIT[h.voice], vel: h.vel * (0.55 + 0.45 * Math.sqrt(G.dPres)), frac: h.frac, len: 1 }, 0.6);
+          else { const [kit, pad, gm] = PERC[percSet][h.voice]; put('perc', track('perc', kit, { set: percSet }), a, { voice: h.voice, note: pad, gm, vel: h.vel, frac: h.frac, len: 1 }, 0.8); }
+        }
+      }
+    }
+    if (on.bass) { const tr = track('bass', inst.bass); for (const o of bassSection(S)) put('bass', tr, o.a, o, 0.7); }
+    if (on.comp) { const tr = track('comp', inst.comp); for (const o of compSection(S)) put('comp', tr, o.a, o); }
+    if (on.pad) { const tr = track('pad', inst.pad); for (const o of padSection(S)) put('pad', tr, o.a, o, 0.3); }
+    if (on.lead) { const tr = track('lead', inst.lead); for (const o of leadSection(S)) put('lead', tr, o.a, o); }
+
+    sections.push({
+      index: si, name: sec.name, role: sec.role, theme: th, bar: sec.bar, bars: sec.bars, beat0, energy: sec.energy, on, lift: sec.lift || 0, fade: !!sec.fade,
+      chords: S.chords.map((c) => ({ step: c.step, len: c.len, name: chordName(c.c, keyS), rn: roman(c.c) })),
+      W: here.W, inst: { ...inst, perc: percSet }, scale: scaleLabel(sk), timeline: S.tl(0).name,
+      fx: { rev: Gs.xRev, delay: Gs.xDelay, drive: Gs.xDrive, lofi: Gs.xLofi, pump: Gs.xPump, bright: Gs.xBright },
+      lvl: { drums: Gs.vDrums, bass: Gs.vBass, comp: Gs.vComp, lead: Gs.vLead, pad: Gs.vPad * (0.5 + 0.5 * clamp(Gs.cPad * 1.4)), perc: Gs.vPerc },
+      G: Gs,
+    });
+  }
+
+  // a last chord to land on, unless the song fades
+  const endBeat = totalBars * m.beats, last = sections[sections.length - 1];
+  if (last && !last.fade) {
+    const tr = Object.values(tracks);
+    const kTr = tr.find((x) => x.role === 'drums' && x.id === 'drums|' + last.inst.drums), bTr = tr.find((x) => x.id === 'bass|' + last.inst.bass), cTr = tr.find((x) => x.id === 'comp|' + last.inst.comp) || tr.find((x) => x.id === 'pad|' + last.inst.pad);
+    const k = (key + last.lift) % 12, sk = skeleton(last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
+    if (kTr && last.on.drums) { events.push({ t: endBeat, d: 1, n: KIT.kick, v: 0.9, tr: kTr.id }); events.push({ t: endBeat, d: 1, n: KIT.crash, v: 0.7, tr: kTr.id }); }
+    if (bTr && last.on.bass) events.push({ t: endBeat, d: 3, n: 28 + ((k - 28) % 12 + 12) % 12, v: 0.85, tr: bTr.id });
+    if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
+  }
+  events.sort((a, b) => a.t - b.t);
+
+  const names = nameSong(seed);
+  const share = patch.rows.map((r, i) => ({ genre: r.genre, name: GENRE[r.genre].name, w: GROUP_IDS.reduce((s, g) => s + rest.W[i][g], 0) / GROUP_IDS.length })).sort((a, b) => b.w - a.w);
+  return {
+    seed, title: names.title, act: names.act, breed: share.filter((x) => x.w > 0.04).map((x) => x.name).join(' × '),
+    bpm, meter: m.id, meterLabel: m.label, beatsPerBar: m.beats, stepsPerBar: N, key, keyName: noteName(key), bars: totalBars, beats: endBeat, seconds: endBeat * spb + 3,
+    arch: form.arch, phrase: form.phrase, sections, events, tracks, share,
+    timelineLabel: (name) => (TIMELINES[name] ? TIMELINES[name].label : name),
+  };
+}

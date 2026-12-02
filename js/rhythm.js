@@ -1,0 +1,186 @@
+// Drums and percussion. Every voice gets a probability for every step, computed from the drum genes
+// and the meter; a hit sounds where the step's fixed random number falls under its probability.
+// Syncopations are *recruited*: each off-position has a threshold, and raising a gene crosses thresholds
+// one at a time, in the same order every time for a given theme.
+import { u, n, clamp, pickMap } from './rng.js';
+import { timelineMask, KIT, PERC } from './theory.js';
+
+export const rec = (g, tier, slope = 0.2) => clamp((g - tier) / slope);
+
+// how much the eighths are swung, 0..1: swung feels leave the in-between sixteenths alone
+export const swung = (G) => clamp((G.sw8 - 0.5) / 0.12);
+const TIER_MIN = 0.1;      // a gene at or below this never recruits a syncopation
+
+// Realized kick pattern for one two-bar cell (the bass reads it too).
+// Structural hits (downbeat, every beat, mid-bar, timeline) use one random number per position in the bar,
+// so a pattern is the same in both bars; syncopations use one per position in the two-bar cell.
+export function kickMap(S, G, TL) {
+  const { seed, m, sec } = S, N = m.steps, T = sec.theme, E = sec.energy, sw = swung(G);
+  const hit = new Array(2 * N).fill(false), strong = new Array(2 * N).fill(false);
+  for (let i = 0; i < 2 * N; i++) {
+    const s = i % N, bar2 = i >= N, lvl = m.lvl[s];
+    let pS = 0, pV = 0;
+    if (s === 0) pS = Math.max(pS, G.kDown);
+    if (lvl <= 1) pS = Math.max(pS, G.kFour);
+    if (s === m.mid) pS = Math.max(pS, G.kThree);
+    const tl = TL[i] ? G.kEuc : 0;
+    // anticipations: the step or two before a beat, strong beats first
+    const gi = m.grp[s], nextStart = gi + 1 < m.ng ? m.start[gi + 1] : N, dist = nextStart - s;
+    const strongNext = nextStart === N || nextStart === m.mid;
+    let tier = -1;
+    if (m.fine) { if (dist === 2 && m.pos[s] > 0) tier = strongNext ? 0.12 : 0.3; else if (dist === 1) tier = strongNext ? 0.42 : 0.58; }
+    else if (dist === 1 && m.pos[s] > 0) tier = strongNext ? 0.2 : 0.45;
+    if (tier >= 0) pV = Math.max(pV, 0.92 * rec(G.kAnt, Math.max(TIER_MIN, tier + (u(seed, 'kt', T, s) - 0.5) * 0.3 - (bar2 ? 0.08 : 0))));
+    if (lvl === 2) pV = Math.max(pV, 0.9 * rec(G.kOff8, 0.1 + 0.5 * u(seed, 'ko', T, s)));
+    if (G.kDbl > 0.05) pV = Math.max(pV, lvl <= 2 ? rec(G.kDbl, 0, 0.3) : rec(G.kDbl, 0.1 + 0.4 * u(seed, 'kd', T, s)));
+    if (lvl >= 2) pV *= 0.55 + 0.45 * E;
+    if (lvl === 3) pV *= 1 - 0.9 * sw;
+    strong[i] = u(seed, 'drs', T, 'k', s) < pS || u(seed, 'drt', T, 'k', i) < tl;
+    hit[i] = strong[i] || u(seed, 'dr', T, 'k', i) < pV;
+  }
+  return { hit, strong };
+}
+
+export function timelineFor(S, G) {
+  const name = pickMap(S.seed, ['tl', S.sec.theme], G.timeline) || 'tresillo';
+  return { name, mask: timelineMask(name, G, S.m, 2 * S.m.steps) };
+}
+
+// all drum-kit and percussion events of one two-bar cell
+export function drumCell(S, c, G, TL, kick) {
+  const { seed, m, sec, si } = S, N = m.steps, T = sec.theme, L2 = 2 * N;
+  const E = sec.energy, lay = sec.layers.drums, layP = sec.layers.perc, sw = swung(G);
+  const US = (voice, s) => u(seed, 'drs', T, voice, s);       // structural: one number per position in the bar
+  const barsLeft = sec.bars - c * 2, len = Math.min(L2, barsLeft * N);
+  const lastCell = barsLeft <= 2;
+  const out = [];
+  const U = (voice, i) => {
+    // a little bar-to-bar variation: now and then a step re-rolls for this cell only
+    if (u(seed, 'var', T, voice, c, i) < G.dVar * 0.12) return u(seed, 'dr2', T, voice, c, i);
+    return u(seed, 'dr', T, voice, i);
+  };
+  const hit = (voice, i, vel, track = 'drums', frac = 0) => out.push({ voice, i, vel, track, frac });
+  const present = G.dPres > 0.1 && lay > 0;
+  const light = lay < 0.75;
+
+  // ---- fill region at the end of the section
+  let fillFrom = len;
+  if (present && sec.fill && lastCell && m.ng >= 2) {
+    const want = G.dFill * (0.55 + 0.6 * E);
+    if (u(seed, 'fill', si) < want) {
+      const groups = u(seed, 'fillLen', si) < 0.35 + 0.4 * G.dFill ? Math.ceil(m.ng / 2) : 1;
+      fillFrom = (len - N) + m.start[m.ng - groups];
+    }
+  }
+  const build = sec.role === 'build';
+
+  if (present) {
+    const useRim = G.sRim > u(seed, 'rim', T), clap = G.sClap > u(seed, 'clap', T), clapOnly = G.sClap > 0.85;
+    const half = G.sHalf > u(seed, 'half', T);
+    const ride = G.hRide > u(seed, 'ride', T);
+    const hE = clamp(G.hDens * (0.72 + 0.4 * E) * (light ? 0.9 : 1));
+    for (let i = 0; i < len; i++) {
+      const s = i % N, lvl = m.lvl[s], inFill = i >= fillFrom;
+      if (inFill) continue;
+      // kick
+      let kOn = kick.hit[i];
+      if (kOn && !kick.strong[i] && u(seed, 'var', T, 'k', c, i) < G.dVar * 0.2) kOn = false;
+      if (kOn && light && sec.role !== 'intro' && sec.role !== 'outro' && s !== 0 && u(seed, 'lightk', T, s) < 0.6) kOn = false;
+      if (build && lvl > 1) kOn = false;
+      if (kOn) hit('kick', i, lvl <= 1 ? 0.95 : 0.78);
+
+      // snare family
+      if (!light && !build) {
+        const isBack = half ? (m.mid >= 0 ? s === m.mid : s === m.lastStart) : m.back[s];
+        let pS = 0, pV = 0;
+        if (isBack) pS = G.sBack;
+        if (lvl <= 1) pS = Math.max(pS, G.sFour);
+        const tl = TL[i] && !(s === 0 && kick.strong[i]) ? G.sEuc : 0;
+        if (lvl >= 2) {
+          const near = m.back[(s + 1) % N] || m.back[(s + N - 1) % N] || m.back[(s + 2) % N];
+          pV = 0.9 * rec(G.sAnt * (0.6 + 0.4 * E), Math.max(TIER_MIN, (near ? 0.2 : 0.42) + (u(seed, 'st', T, s) - 0.5) * 0.3 + (lvl === 2 ? 0 : 0.08)));
+          if (lvl === 3) pV *= 1 - 0.9 * sw;
+        }
+        if (US('s', s) < pS || u(seed, 'drt', T, 's', i) < tl || U('s', i) < pV) {
+          const strong = isBack || lvl <= 1;
+          if (!(clapOnly && clap && isBack)) hit(useRim ? 'rim' : 'snare', i, strong ? 0.95 : 0.7);
+          if (clap && isBack) hit('clap', i, 0.9);
+        } else if (!kOn && lvl >= 2) {
+          const gp = rec(G.sGhost * (0.5 + 0.6 * E), 0.12 + 0.75 * u(seed, 'gh', T, s)) * (lvl === 3 ? 1 - 0.9 * sw : 1);
+          if (U('g', i) < gp * 0.9) hit(useRim ? 'rim' : 'snare', i, 0.22 + 0.14 * u(seed, 'ghv', T, i));
+        }
+      }
+
+      // hats or ride
+      let hp = lvl <= 1 ? clamp(3 * hE) : lvl === 2 ? clamp(3 * hE - 1) : clamp(3 * hE - 2);
+      const off8 = lvl === 2 && (m.len[s] !== 4 || m.pos[s] === 2);
+      if (ride) { if (lvl === 2) hp *= m.backG[m.grp[s]] && off8 ? 0.85 : 0.2; if (lvl === 3) hp *= 0.15; }
+      if (G.hOff > 0) { if (lvl <= 1) hp *= 1 - G.hOff; if (off8) hp = Math.max(hp, G.hOff); }
+      const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) && !ride;
+      if (open) hit('ohh', i, 0.72);
+      else if (US('h', s) < hp) {
+        const acc = 1 - G.hAcc * (lvl === 2 ? 0.3 : lvl === 3 ? 0.5 : 0);
+        hit(ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.68) * acc);
+        if (!ride && G.hRoll > 0.05 && u(seed, 'roll', T, c % 2, i) < G.hRoll * 0.28) { hit('chh', i, 0.5 * acc, 'drums', 1 / 3); hit('chh', i, 0.42 * acc, 'drums', 2 / 3); }
+      }
+      if (ride && m.back[s] && U('p', i) < G.hRide) hit('phh', i, 0.5);
+    }
+    // build-up: a snare roll that tightens and swells
+    if (build) for (let i = 0; i < len; i++) {
+      const x = (c * L2 + i) / (sec.bars * N), every = x < 0.5 ? (m.fine ? 2 : 1) : 1;
+      if (i % every === 0 && (x > 0.25 || m.lvl[i % N] <= 1)) hit('snare', i, 0.35 + 0.6 * x);
+      if (x > 0.75 && m.fine) hit('snare', i, 0.3 + 0.6 * x, 'drums', 0.5);
+    }
+    // the fill itself
+    if (fillFrom < len) {
+      const span = len - fillFrom, toms = ['tomH', 'tomM', 'tomL'];
+      for (let i = fillFrom; i < len; i++) {
+        const x = (i - fillFrom) / span, s = i % N;
+        if (m.pos[s] === 0 && x > 0) hit('kick', i, 0.85);
+        const dens = 0.42 + 0.5 * x + 0.3 * G.dFill * E;
+        if (u(seed, 'fl', si, i) < dens || i === len - 1 || i === fillFrom) {
+          const tom = u(seed, 'ft', si, Math.floor(x * 3)) < G.dTom;
+          hit(tom ? toms[Math.min(2, Math.floor(x * 3))] : 'snare', i, 0.55 + 0.42 * x);
+        }
+      }
+    }
+    if (c === 0 && sec.crash && G.dCrash > u(seed, 'crash', si) * 0.9) { hit('crash', 0, 0.85); if (!out.some((h) => h.voice === 'kick' && h.i === 0)) hit('kick', 0, 0.95); }
+  }
+
+  // ---- percussion set
+  const set = S.percSet;
+  if (set && layP > 0) {
+    const P = PERC[set], q = layP < 0.75 ? 0.75 : 1;
+    const ph = (voice, i, vel, frac = 0) => { if (P[voice]) out.push({ voice, i, vel: vel * q, track: 'perc', frac }); };
+    const on = (gene, name) => gene > 0.12 + 0.55 * u(seed, 'pon', T, name);
+    const shaker = on(G.pShaker, 'shk'), tamb = on(G.pTamb, 'tmb'), bell = on(G.pBell, 'bell'), conga = on(G.pConga, 'cng');
+    const handLead = !present || G.dPres < 0.45;           // no kit: the hand drums carry kick and backbeat
+    for (let i = 0; i < len; i++) {
+      const s = i % N, lvl = m.lvl[s];
+      if (shaker) { if (G.pShaker > 0.55 || lvl <= 2) ph(lvl % 2 === 0 || !P.shake2 ? 'shake' : 'shake2', i, lvl === 2 ? 0.75 : lvl === 3 ? 0.42 : 0.6); }
+      if (tamb && (m.back[s] || (G.pTamb > 0.7 && lvl === 2))) ph('tamb', i, m.back[s] ? 0.8 : 0.45);
+      if (TL[i] && G.pEuc > u(seed, 'ptl', T) * 0.8) ph('time', i, 0.8);
+      if (bell && lvl <= 1) ph('bell', i, s === 0 ? 0.8 : 0.62);
+      if (conga && m.fine) {
+        // tumbao: slap on the backbeat, open tones on the last beat and its offbeat, soft touches between
+        const g = m.grp[s], lastG = g === m.ng - 1;
+        if (m.pos[s] === 0 && m.backG[g] && !lastG) ph('slap', i, 0.7);
+        else if (lastG && (m.pos[s] === 0 || m.pos[s] === 2)) ph(m.pos[s] === 0 ? 'mid' : 'low', i, 0.82);
+        else if (lvl === 2 && G.pConga > 0.6) ph('high', i, 0.3);
+      }
+      if (G.pHand > 0.05) {
+        if (handLead && kick.hit[i] && U('hk', i) < G.pHand * 1.2) ph('low', i, 0.9);
+        else if (handLead && (m.back[s] || (TL[i] && G.sEuc + G.pEuc > 0.4)) && U('hs', i) < G.pHand) ph('mid', i, 0.82);
+        else {
+          const hp2 = rec(G.pHand * (0.6 + 0.5 * E), 0.2 + 0.8 * u(seed, 'hand', T, s));
+          if (U('hd', i) < hp2 * (lvl <= 1 ? 0.5 : 0.85)) ph(u(seed, 'hv', T, s) < 0.5 ? 'high' : u(seed, 'hv', T, s) < 0.8 ? 'mid' : 'slap', i, lvl >= 3 ? 0.4 : 0.58);
+        }
+      }
+    }
+    if (P.gong && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
+    if (P.cym && c === 0 && sec.crash && !present) ph('cym', 0, 0.7);
+  }
+  return out;
+}
+
+export const kitNote = (voice) => KIT[voice];

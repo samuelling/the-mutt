@@ -1,0 +1,255 @@
+// Sound: loads the instruments a song asks for, wires them into a small mixer, and plays or renders it.
+// Instruments are MEGAjam's library (plus Acoustic and Pluck), all behind the same five calls:
+//   create(ctx, out, params, env) -> { noteOn(note, vel, t), noteOff(note, t), set(id, v, t), allOff(t), dispose() }
+import { LEVELS } from './levels.js';
+import { mulberry } from './rng.js';
+
+export const SR = 48000;
+const BASE = new URL('../', import.meta.url).href;            // site root (instruments/ sits beside js/)
+const defs = new Map();                                        // instrument id -> Promise<definition>
+const inited = new WeakMap();                                  // ctx -> Map(key -> Promise)
+
+const ACOUSTIC = { dreadnought: 'strum', parlor: 'fingerstyle', classical: 'nylon' };
+// trims by ear-free rule of thumb for each role, before the genome's own levels
+const ROLE_GAIN = { drums: 0.8, perc: 0.7, bass: 0.45, comp: 0.8, lead: 0.95, pad: 0.55 };
+const REV_SEND = { drums: 0.22, perc: 0.45, bass: 0.04, comp: 0.6, lead: 0.8, pad: 1 };
+const DLY_SEND = { drums: 0.06, perc: 0.2, bass: 0, comp: 0.45, lead: 0.85, pad: 0.2 };
+
+function loadDef(id) {
+  if (!defs.has(id)) {
+    defs.set(id, (async () => {
+      if (id === 'acoustic') {
+        const base = BASE + 'instruments/acoustic/';
+        const mod = await import(base + 'megajam/acoustic.js');
+        return { id, ...(await mod.default('guitar', { base })) };
+      }
+      const mod = await import(`${BASE}instruments/${id}.js`);
+      return mod.default;
+    })());
+  }
+  return defs.get(id);
+}
+
+function paramsFor(def, id, preset) {
+  if (id === 'acoustic') return { ...def.presets[ACOUSTIC[preset] || 'strum'], sync: 0, reverb: 0.35, humanize: 0.5 };
+  const p = def.presets || {}, out = {};
+  for (const q of def.params || []) out[q.id] = q.def;
+  return { ...out, ...(p[preset] || p[Object.keys(p)[0]] || {}) };
+}
+
+function impulse(ctx, seconds) {
+  const sr = ctx.sampleRate, n = Math.floor(sr * seconds), buf = ctx.createBuffer(2, n, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const r = mulberry(4242 + ch * 77), d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, env = Math.pow(1 - t, 2.2) * (i < sr * 0.004 ? i / (sr * 0.004) : 1);
+      const x = (r() * 2 - 1) * env;
+      lp += (0.25 + 0.7 * (1 - t)) * (x - lp);                 // the tail darkens as it decays
+      d[i] = lp * 0.9;
+    }
+  }
+  return buf;
+}
+function driveCurve(k) {
+  const n = 2048, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(x * (1 + k * 6)) / Math.tanh(1 + k * 6); }
+  return c;
+}
+function crushCurve(levels) {
+  const n = 4096, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.round(x * levels) / levels; }
+  return c;
+}
+
+// One Rig per AudioContext per song family: tracks (instrument instances), role buses, effects, master.
+export class Rig {
+  constructor(ctx, { offline = false } = {}) {
+    this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.bpm = 120; this.t0 = 0;
+    const c = ctx;
+    this.master = c.createGain(); this.master.gain.value = 0.95;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
+    const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.02; glue.release.value = 0.25;
+    this.shelf = c.createBiquadFilter(); this.shelf.type = 'highshelf'; this.shelf.frequency.value = 3500; this.shelf.gain.value = 0;
+    this.lofiLP = c.createBiquadFilter(); this.lofiLP.type = 'lowpass'; this.lofiLP.frequency.value = 20000; this.lofiLP.Q.value = 0.5;
+    this.lofiHP = c.createBiquadFilter(); this.lofiHP.type = 'highpass'; this.lofiHP.frequency.value = 28;
+    this.crush = c.createWaveShaper(); this.crush.curve = crushCurve(40); this.crushWet = c.createGain(); this.crushWet.gain.value = 0; this.crushDry = c.createGain();
+    this.drive = c.createWaveShaper(); this.drive.curve = driveCurve(0.35); this.drive.oversample = '2x';
+    this.driveWet = c.createGain(); this.driveWet.gain.value = 0; this.driveDry = c.createGain();
+    this.pre = c.createGain(); this.pre.gain.value = 0.5;      // headroom, so the limiter catches peaks instead of flattening everything
+    // pre -> drive (wet/dry) -> crush (wet/dry) -> lofi filters -> shelf -> glue -> limiter -> master
+    const afterDrive = c.createGain(), afterCrush = c.createGain();
+    this.pre.connect(this.driveDry).connect(afterDrive); this.pre.connect(this.drive).connect(this.driveWet).connect(afterDrive);
+    afterDrive.connect(this.crushDry).connect(afterCrush); afterDrive.connect(this.crush).connect(this.crushWet).connect(afterCrush);
+    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(this.master).connect(c.destination);
+    this.out = this.master;
+    // effects
+    this.rev = c.createConvolver(); this.rev.buffer = impulse(c, 2.6); this.revOut = c.createGain(); this.revOut.gain.value = 0.9; this.rev.connect(this.revOut).connect(this.pre);
+    this.dly = c.createDelay(2); this.dlyFb = c.createGain(); this.dlyFb.gain.value = 0.42; this.dlyLP = c.createBiquadFilter(); this.dlyLP.type = 'lowpass'; this.dlyLP.frequency.value = 2800;
+    this.dly.connect(this.dlyLP).connect(this.dlyFb).connect(this.dly); this.dlyLP.connect(this.pre); this.dlyLP.connect(this.rev);
+    // the kick ducks everything that isn't drums
+    this.pump = c.createGain(); this.pump.connect(this.pre); this.pumpDepth = 0;
+    this.bus = {};
+    for (const role of Object.keys(ROLE_GAIN)) {
+      const g = c.createGain(); g.gain.value = ROLE_GAIN[role];
+      const rs = c.createGain(); rs.gain.value = 0; const ds = c.createGain(); ds.gain.value = 0;
+      g.connect(role === 'drums' || role === 'perc' ? this.pre : this.pump); g.connect(rs).connect(this.rev); g.connect(ds).connect(this.dly);
+      this.bus[role] = { g, rs, ds };
+    }
+    this.env = { audioTime: (ms) => ms / 1000, roomTime: (t) => t * 1000, bpm: () => this.bpm, beatAt: (ms) => (ms / 1000 - this.t0) * this.bpm / 60, timeOf: (beat) => (this.t0 + beat * 60 / this.bpm) * 1000 };
+  }
+
+  // make sure every track of the song has a live instrument; returns when all are ready
+  async ensure(song, onProgress) {
+    this.bpm = song.bpm;
+    this.dly.delayTime.value = Math.min(1.9, 0.75 * 60 / song.bpm);
+    const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id));
+    let done = 0;
+    await Promise.all(want.map(async (t) => {
+      let [id, preset] = t.role === 'perc' ? ['pads', t.inst] : t.inst.split(':');
+      if (id === 'acoustic' && this.offline) { id = 'pluck'; preset = preset === 'classical' ? 'nylon' : 'clean'; }   // the guitar's hand runs on a live clock
+      let def, inst = null;
+      try {
+        def = await loadDef(id);
+        const params = paramsFor(def, id, preset);
+        if (def.init) {
+          let m = inited.get(this.ctx); if (!m) { m = new Map(); inited.set(this.ctx, m); }
+          const k = id + (id === 'pads' ? ':' + preset : '');
+          if (!m.has(k)) m.set(k, Promise.resolve(def.init(this.ctx, params)));
+          await m.get(k);
+        }
+        const g = this.ctx.createGain();
+        g.gain.value = (LEVELS[(id === 'pads' ? 'pads' : id) + ':' + preset] ?? 1);
+        g.connect(this.bus[t.role].g);
+        inst = def.create(this.ctx, g, params, this.env);
+        this.tracks.set(t.id, { inst, g, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', id, preset });
+      } catch (e) {
+        console.warn('instrument failed', t.inst, e);
+        this.tracks.set(t.id, { inst: { noteOn() {}, noteOff() {}, set() {}, allOff() {}, dispose() {} }, role: t.role, failed: true });
+      }
+      onProgress && onProgress(++done, want.length, t.inst);
+    }));
+  }
+
+  // one note. when = AudioContext time of beat 0
+  play(e, when) {
+    const tr = this.tracks.get(e.tr); if (!tr) return;
+    const spb = 60 / this.bpm, t = when + e.t * spb;
+    tr.inst.noteOn(e.n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000);
+    if (!tr.drums) tr.inst.noteOff(e.n, t + Math.max(0.03, e.d * spb), (t + e.d * spb) * 1000);
+    if (tr.role === 'drums' && e.n === 36 && this.pumpDepth > 0.02) {
+      const p = this.pump.gain, d = this.pumpDepth;
+      p.setValueAtTime(1, t); p.linearRampToValueAtTime(1 - d, t + 0.012); p.setTargetAtTime(1, t + 0.03, 0.09 * Math.min(1.5, 120 / this.bpm));
+    }
+  }
+
+  // a section's mix and effects, glided in at time t
+  section(sec, t, fast = false) {
+    const k = fast ? 0.02 : 0.25, f = sec.fx, c = this.ctx;
+    const tt = Math.max(t, c.currentTime);
+    // with no drum kit there is nothing to sit under: bring the rest up
+    const lift = sec.on && !sec.on.drums ? 2 : 1;
+    for (const role of Object.keys(this.bus)) {
+      const b = this.bus[role], lvl = sec.lvl[role] ?? 0.6;
+      b.g.gain.setTargetAtTime(ROLE_GAIN[role] * (0.25 + 0.95 * lvl) * (role === 'drums' ? 1 : lift), tt, k);
+      b.rs.gain.setTargetAtTime(REV_SEND[role] * f.rev * 0.9, tt, k);
+      b.ds.gain.setTargetAtTime(DLY_SEND[role] * f.delay * 0.7, tt, k);
+    }
+    this.dlyFb.gain.setTargetAtTime(0.25 + 0.4 * f.delay, tt, k);
+    this.driveWet.gain.setTargetAtTime(Math.min(0.55, f.drive * 0.6), tt, k); this.driveDry.gain.setTargetAtTime(1 - Math.min(0.5, f.drive * 0.5), tt, k);
+    this.crushWet.gain.setTargetAtTime(f.lofi > 0.55 ? (f.lofi - 0.55) * 1.2 : 0, tt, k); this.crushDry.gain.setTargetAtTime(f.lofi > 0.55 ? 1 - (f.lofi - 0.55) * 1.2 : 1, tt, k);
+    this.lofiLP.frequency.setTargetAtTime(20000 * Math.pow(0.11, f.lofi), tt, k);
+    this.lofiHP.frequency.setTargetAtTime(28 + 260 * f.lofi * f.lofi, tt, k);
+    this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14, tt, k);
+    this.pumpDepth = f.pump * 0.7;
+  }
+
+  allOff(t) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); }
+  dispose() { for (const tr of this.tracks.values()) { try { tr.inst.dispose(); } catch (e) { /* ignore */ } } this.tracks.clear(); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
+}
+
+// ---- live player with a look-ahead scheduler
+export class Player {
+  constructor() { this.ctx = null; this.rig = null; this.song = null; this.playing = false; this.idx = 0; this.t0 = 0; this.secIdx = -1; this.onTick = null; this.onEnd = null; this.onLoad = null; }
+  async ready() {
+    if (!this.ctx) { // 48 kHz on purpose: it is the rate the borrowed instruments are tested at (Tapestry's flute and vibes go silent at 44.1 kHz)
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback', sampleRate: SR }); this.rig = new Rig(this.ctx); }
+    if (this.ctx.state !== 'running') await this.ctx.resume().catch(() => {});
+  }
+  get beat() { return this.playing ? Math.max(0, (this.ctx.currentTime - this.t0) * this.song.bpm / 60) : this.pausedBeat || 0; }
+  async load(song) {
+    await this.ready();
+    await this.rig.ensure(song, this.onLoad);
+    const wasPlaying = this.playing, at = this.beat, tempoChanged = this.song && this.song.bpm !== song.bpm;
+    this.song = song;
+    if (wasPlaying) {
+      // swap the song under the playhead: keep the position (in beats), drop what was queued, carry on
+      const b = Math.min(at, song.beats - 0.01);
+      if (tempoChanged) { this.rig.allOff(); this.t0 = this.ctx.currentTime - b * 60 / song.bpm; }
+      this.rig.bpm = song.bpm;
+      const horizon = b + (this.ctx.currentTime + 0.32 - this.ctx.currentTime) * song.bpm / 60;
+      this.idx = song.events.findIndex((e) => e.t >= (tempoChanged ? b : horizon)); if (this.idx < 0) this.idx = song.events.length;
+      this.secIdx = -1;
+    }
+  }
+  async play(fromBeat = 0) {
+    if (!this.song) return;
+    await this.ready();
+    this.stop(true);
+    const s = this.song, spb = 60 / s.bpm;
+    this.t0 = this.ctx.currentTime + 0.12 - fromBeat * spb;
+    this.rig.t0 = this.t0;
+    this.idx = s.events.findIndex((e) => e.t >= fromBeat - 1e-6); if (this.idx < 0) this.idx = s.events.length;
+    this.secIdx = -1; this.playing = true;
+    this.timer = setInterval(() => this.pump(), 40); this.pump();
+  }
+  pump() {
+    if (!this.playing) return;
+    const s = this.song, spb = 60 / s.bpm, now = this.ctx.currentTime, until = (now + 0.32 - this.t0) / spb;
+    // section mix
+    const b = (now - this.t0) / spb;
+    let si = 0; for (let i = 0; i < s.sections.length; i++) if (s.sections[i].beat0 <= b + 0.3) si = i;
+    if (si !== this.secIdx) { this.rig.section(s.sections[si], this.t0 + s.sections[si].beat0 * spb, this.secIdx < 0); this.secIdx = si; }
+    while (this.idx < s.events.length && s.events[this.idx].t < until) {
+      const e = s.events[this.idx++];
+      if (this.t0 + e.t * spb >= now - 0.02) this.rig.play(e, this.t0);
+    }
+    this.onTick && this.onTick(b, si);
+    if (b > s.beats + 3 * (s.bpm / 60)) { this.stop(); this.onEnd && this.onEnd(); }
+  }
+  stop(silent) {
+    if (this.timer) clearInterval(this.timer); this.timer = null;
+    if (this.playing) this.pausedBeat = 0;
+    this.playing = false;
+    if (this.rig) this.rig.allOff();
+    if (!silent && this.onTick) this.onTick(0, 0);
+  }
+}
+
+// ---- offline render -> AudioBuffer (and WAV)
+export async function renderSong(song, { sampleRate = SR, seconds, onProgress } = {}) {
+  const dur = Math.min(seconds || song.seconds, 600);
+  const ctx = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
+  const rig = new Rig(ctx, { offline: true });
+  await rig.ensure(song, onProgress);
+  const spb = 60 / song.bpm, t0 = 0.05;
+  rig.t0 = t0;
+  song.sections.forEach((sec, i) => rig.section(sec, t0 + sec.beat0 * spb, i === 0));
+  for (const e of song.events) { if (t0 + e.t * spb < dur - 0.05) rig.play(e, t0); }
+  // offline rendering runs faster than the worklets' message queues: pause one block in so every timestamped
+  // note has reached its instrument before the render races ahead (the same hold MEGAjam uses for bounces)
+  const hold = ctx.suspend(256 / sampleRate).then(async () => { await new Promise((r) => setTimeout(r, Math.min(2500, 120 + song.events.length / 20))); ctx.resume(); });
+  const buf = await ctx.startRendering(); await hold;
+  rig.dispose();
+  return buf;
+}
+
+export function wavBlob(buf) {
+  const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate, out = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+  out.setUint32(24, sr, true); out.setUint32(28, sr * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * ch * 2, true);
+  const d = []; for (let c = 0; c < ch; c++) d.push(buf.getChannelData(c));
+  let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, d[c][i])); out.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true); o += 2; }
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}

@@ -115,7 +115,7 @@ export class Rig {
         const params = paramsFor(def, id, preset);
         if (def.init) {
           let m = inited.get(this.ctx); if (!m) { m = new Map(); inited.set(this.ctx, m); }
-          const k = id + (id === 'pads' ? ':' + preset : '');
+          const k = id + (id === 'pads' || def.perPreset ? ':' + preset : '');
           if (!m.has(k)) m.set(k, Promise.resolve(def.init(this.ctx, params)));
           await m.get(k);
         }

@@ -14,6 +14,10 @@ Live at https://linglab.org/the-mutt/. To run it locally, serve the folder (`nod
 
 The only stored musical facts are some timelines (son and rumba clave, tresillo, the 6/8 bell, Korean jangdan, teentaal and so on, a few to a dozen numbers each), the meters, and four tunings that are not twelve equal steps (slendro, pelog, Thai seven-equal, Persian shur, as cents per pitch class).
 
+### Instruments by style
+
+Live-band styles use recorded instruments: a Jazz Bass (fingers, muted) and an upright for the bass, a Steinway for piano styles, and kits matched to the style (a big rock room, a tight funk and soul kit, brushes, an 80s gated room, and the same drums through early PCM drum machines for new wave, R&B and boom-bap). Electronic styles use the machines of their scenes: 808, 909, 606 and CR-78 voicings in Boxes, and the analog and virtual-analog polys in VA Poly (brass, strings, stabs, string machine, supersaw, trance pluck, hoover). The Acoustic guitar strums in folk, country, bossa, reggae, soul and indie styles.
+
 ### Traditional Asian styles
 
 East Asian, South Asian, Southeast Asian and Central/West Asian families (33 styles) needed rules the Western-default genome had no word for, now genes like any other, so they blend with everything:
@@ -36,7 +40,8 @@ New instruments for them, all synthesized: **Bronze** (modal gamelan metallophon
 | `js/audio.js`, `js/levels.js` | instrument host, mixer, player, offline render, loudness trims |
 | `js/midi.js` | MIDI export |
 | `js/ui.js`, `css/style.css`, `index.html` | the interface: guided flow, workshop, audition |
-| `instruments/` | MEGAjam's instrument library, Acoustic, and the instruments written here: Pluck, Bronze, Silk & Bamboo, Skins (see CREDITS.md) |
+| `instruments/` | MEGAjam's instrument library, Acoustic, and the instruments written here: Pluck, Bronze, Silk & Bamboo, Skins, Boxes (analog drum machines), VA Poly (analog and virtual-analog polysynth) and Sampler (recorded basses, piano and kits, CC0) (see CREDITS.md) |
+| `instruments/samples/`, `tools/build_samples.py` | the recorded sets and the script that builds them from CC0 libraries |
 | `tools/`, `tests/` | measurement and tests |
 
 ## Tests

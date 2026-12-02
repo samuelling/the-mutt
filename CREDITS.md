@@ -6,8 +6,12 @@
 - **Big Macro** uses DSP from Plaits by Émilie Gillet / Mutable Instruments (MIT), compiled to WebAssembly.
 - **Acoustic** (`instruments/acoustic/`), copied unchanged from samuelling/Acoustic at commit a400863.
 - **Pluck**, **Bronze**, **Silk & Bamboo** and **Skins** (`instruments/pluck.js`, `bronze.js`, `silk.js`, `skins.js`) were written for this project: synthesis only, no samples.
+- **Boxes** (`instruments/boxes.js`, analog drum machines) and **VA Poly** (`instruments/vapoly.js`, analog and virtual-analog polysynth) were written for this project after the designs of SynthLand's Drums (Analog mode) and VA Poly engines by Matt Crump, as lite versions in new code, with his agreement. No SynthLand code is copied.
+- **Sampler** (`instruments/sampler.js`) plays the recorded sets below.
 
 ## Samples (all CC0 / public domain)
+
+- Sampler sets (`instruments/samples/`, built by `tools/build_samples.py`): electric bass from Growlybass, upright bass from Meatbass, and the rock, brushes, funk, gated, linn and sp kits from Big Rusty Drums and Unruly Drums, all by Karoryfer Lecolds (CC0, github.com/sfzinstruments); grand piano (Steinway B) and hand claps from VCSL, Versilian Studios and contributors (CC0). The gated, linn and sp kits are those recordings treated here (gated room; 8-bit companded 28 kHz; 12-bit 26 kHz).
 
 - Studio kit: Virtuosity Drums by Versilian Studios, CC0 1.0.
 - Percussion kits (hand drums, shakers and bells, tabla, orchestral, junkyard, kalimba, mallets): VCSL by Versilian Studios and contributors (CC0), Sample Pi (CC0 sounds from freesound.org), Meadowlark factory library (CC0). See `instruments/pads/CREDITS.md`.

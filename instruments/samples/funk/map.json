@@ -1,0 +1,340 @@
+{
+ "title": "Funk and soul kit (tight, dry)",
+ "source": "Unruly Drums and Big Rusty Drums by Karoryfer Lecolds (CC0); claps from VCSL (CC0)",
+ "license": "CC0 1.0",
+ "kind": "kit",
+ "voices": {
+  "kick": {
+   "notes": [
+    35,
+    36
+   ],
+   "layers": [
+    {
+     "top": 32,
+     "files": [
+      "kick_1_1.mp3",
+      "kick_1_2.mp3"
+     ]
+    },
+    {
+     "top": 64,
+     "files": [
+      "kick_2_1.mp3",
+      "kick_2_2.mp3"
+     ]
+    },
+    {
+     "top": 95,
+     "files": [
+      "kick_3_1.mp3",
+      "kick_3_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "kick_4_1.mp3",
+      "kick_4_2.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "snare": {
+   "notes": [
+    38,
+    40
+   ],
+   "layers": [
+    {
+     "top": 25,
+     "files": [
+      "snare_1_1.mp3",
+      "snare_1_2.mp3"
+     ]
+    },
+    {
+     "top": 51,
+     "files": [
+      "snare_2_1.mp3",
+      "snare_2_2.mp3"
+     ]
+    },
+    {
+     "top": 76,
+     "files": [
+      "snare_3_1.mp3",
+      "snare_3_2.mp3"
+     ]
+    },
+    {
+     "top": 102,
+     "files": [
+      "snare_4_1.mp3",
+      "snare_4_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "snare_5_1.mp3",
+      "snare_5_2.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "rim": {
+   "notes": [
+    37
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "rim_1_1.mp3",
+      "rim_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "rim_2_1.mp3",
+      "rim_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "clap": {
+   "notes": [
+    39
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "clap_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "clap_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "chh": {
+   "notes": [
+    42
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "chh_1_1.mp3",
+      "chh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "chh_2_1.mp3",
+      "chh_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "chh_3_1.mp3",
+      "chh_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": "hh"
+  },
+  "phh": {
+   "notes": [
+    44
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "phh_1_1.mp3",
+      "phh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "phh_2_1.mp3",
+      "phh_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": "hh"
+  },
+  "ohh": {
+   "notes": [
+    46
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "ohh_1_1.mp3",
+      "ohh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "ohh_2_1.mp3",
+      "ohh_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": "hh"
+  },
+  "tomH": {
+   "notes": [
+    48,
+    50
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "tomH_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "tomH_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "tomM": {
+   "notes": [
+    47
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "tomM_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "tomM_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "tomL": {
+   "notes": [
+    41,
+    43,
+    45
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "tomL_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "tomL_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "ride": {
+   "notes": [
+    51,
+    59
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "ride_1_1.mp3",
+      "ride_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "ride_2_1.mp3",
+      "ride_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "ride_3_1.mp3",
+      "ride_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "bell": {
+   "notes": [
+    53
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "bell_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "bell_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  },
+  "crash": {
+   "notes": [
+    49,
+    52,
+    55,
+    57
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "crash_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "crash_2_1.mp3"
+     ]
+    }
+   ],
+   "choke": null
+  }
+ }
+}

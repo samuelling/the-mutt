@@ -1,0 +1,163 @@
+{
+ "title": "Electric bass, muted staccato",
+ "source": "Growlybass by Karoryfer Lecolds, CC0",
+ "license": "CC0 1.0",
+ "kind": "pitched",
+ "release": 0.05,
+ "zones": [
+  {
+   "root": 25,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "25_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 28,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "28_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 30,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "30_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 33,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "33_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 36,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "36_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 39,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "39_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 42,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "42_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 45,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "45_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 48,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "48_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 51,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "51_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 54,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "54_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 57,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "57_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 60,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "60_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 63,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "63_127_0.mp3"
+     ]
+    }
+   ]
+  }
+ ]
+}

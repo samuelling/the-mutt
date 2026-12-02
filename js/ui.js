@@ -111,12 +111,13 @@ function renderBoard() {
 }
 function pin(i, g) {
   const el = h('button', { class: 'pin', style: `--c:${rowColor(i)};--a:${patch.rows[i].w[g]}`, 'data-r': i, 'data-g': g, role: 'slider', 'aria-valuemin': 0, 'aria-valuemax': 1, 'aria-valuenow': patch.rows[i].w[g].toFixed(2), 'aria-label': `${GENRE[patch.rows[i].genre].name} into ${g}` });
-  const set = (v) => { patch.rows[i].w[g] = clamp(v); el.style.setProperty('--a', patch.rows[i].w[g]); el.setAttribute('aria-valuenow', patch.rows[i].w[g].toFixed(2)); renderShares(); changed(); };
+  const set = (v) => { patch.rows[i].w[g] = Math.round(clamp(v) * 9) / 9;   // ninths: the resolution of a shared link, so a link replays exactly this song
+    el.style.setProperty('--a', patch.rows[i].w[g]); el.setAttribute('aria-valuenow', patch.rows[i].w[g].toFixed(2)); renderShares(); changed(); };
   let y0 = 0, v0 = 0, moved = false;
   el.addEventListener('pointerdown', (e) => { y0 = e.clientY; v0 = patch.rows[i].w[g]; moved = false; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', (e) => { if (!el.hasPointerCapture(e.pointerId)) return; const d = y0 - e.clientY; if (Math.abs(d) > 5) moved = true; if (moved) set(v0 + d / 90); });
-  el.addEventListener('pointerup', (e) => { el.releasePointerCapture(e.pointerId); if (!moved) { const v = patch.rows[i].w[g]; set(v < 0.17 ? 0.34 : v < 0.5 ? 0.67 : v < 0.84 ? 1 : 0); } });
-  el.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(patch.rows[i].w[g] + 0.1); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(patch.rows[i].w[g] - 0.1); e.preventDefault(); } if (e.key === 'Enter' || e.key === ' ') { const v = patch.rows[i].w[g]; set(v < 0.17 ? 0.34 : v < 0.5 ? 0.67 : v < 0.84 ? 1 : 0); e.preventDefault(); } });
+  el.addEventListener('pointerup', (e) => { el.releasePointerCapture(e.pointerId); if (!moved) { const v = patch.rows[i].w[g]; set(v < 0.17 ? 3 / 9 : v < 0.5 ? 6 / 9 : v < 0.84 ? 1 : 0); } });
+  el.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(patch.rows[i].w[g] + 1 / 9); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(patch.rows[i].w[g] - 1 / 9); e.preventDefault(); } if (e.key === 'Enter' || e.key === ' ') { const v = patch.rows[i].w[g]; set(v < 0.17 ? 3 / 9 : v < 0.5 ? 6 / 9 : v < 0.84 ? 1 : 0); e.preventDefault(); } });
   return el;
 }
 // pins and share bars as they stand at a bar (or at rest)
@@ -131,7 +132,7 @@ function quick(kind, silent) {
   const rhythm = ['feel', 'drums', 'bass', 'form'];
   patch.rows.forEach((r, i) => { for (const g of GROUP_IDS) {
     if (kind === 'equal') r.w[g] = 1;
-    else if (kind === 'split') r.w[g] = n === 1 ? 1 : i === 0 ? (rhythm.includes(g) ? 1 : 0) : i === 1 ? (rhythm.includes(g) ? 0 : 1) : 0.34;
+    else if (kind === 'split') r.w[g] = n === 1 ? 1 : i === 0 ? (rhythm.includes(g) ? 1 : 0) : i === 1 ? (rhythm.includes(g) ? 0 : 1) : 3 / 9;
     else r.w[g] = (GROUP_IDS.indexOf(g) + Math.floor(u(patch.seed, 'q') * n)) % n === i ? 1 : 0;
   } });
   if (!silent) { renderBoard(); changed(true); }

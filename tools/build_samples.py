@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""Build the sampled instruments in instruments/samples/ from CC0 libraries.
+
+Every source here is CC0 (public domain): Karoryfer's Growlybass, Meatbass, Big Rusty Drums and Unruly Drums, and
+the Versilian Community Sample Library (Steinway B, claps). Each set is a folder of short mono MP3s and a map.json
+that instruments/sampler.js reads.
+
+    SAMPLE_SRC=/path/to/clones python3 -I tools/build_samples.py [set ...]
+
+SAMPLE_SRC holds blob-less clones of github.com/sfzinstruments/karoryfer.{growlybass,meatbass,big-rusty-drums,
+unruly-drums} (as k-<name>) and github.com/sgossner/VCSL (as VCSL); files are checked out on demand.
+
+What happens to a sample: decode at 48 kHz, mix the microphones (close and overhead, as an engineer would),
+find the true pitch of pitched samples (so a library's octave naming cannot put a note in the wrong place), trim
+the silence before the onset, cut the tail where it falls under -60 dB or at the set's length limit with a fade,
+normalise the whole set by one gain (so velocity layers keep their real loudness relations), encode.
+Three kits are also made by treatment: 'linn' (8-bit companded at 28 kHz, as the early PCM drum machines),
+'sp' (12-bit at 26 kHz, as the late-80s sampling drum machines) and 'gated' (the 80s gated room on snare and toms).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+SR = 48000
+SRC = Path(os.environ.get('SAMPLE_SRC', '/home/claude/dl/src'))
+OUT = Path(__file__).resolve().parent.parent / 'instruments' / 'samples'
+_tree: dict[str, list[str]] = {}
+
+
+def tree(repo: str) -> list[str]:
+    if repo not in _tree:
+        out = subprocess.run(['git', '-C', str(SRC / repo), 'ls-tree', '-r', '--name-only', 'HEAD'], capture_output=True, text=True, check=True).stdout
+        _tree[repo] = out.splitlines()
+    return _tree[repo]
+
+
+def fetch(repo: str, paths: list[str]) -> None:
+    missing = [p for p in paths if not (SRC / repo / p).exists()]
+    for i in range(0, len(missing), 150):
+        subprocess.run(['git', '-C', str(SRC / repo), 'checkout', 'HEAD', '--', *missing[i:i + 150]], check=True, capture_output=True)
+
+
+def load(repo: str, path: str) -> np.ndarray:
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(SRC / repo / path), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+
+
+def mix(parts: list[tuple[np.ndarray, float]]) -> np.ndarray:
+    n = max(len(x) for x, _ in parts)
+    y = np.zeros(n)
+    for x, g in parts:
+        y[:len(x)] += g * x
+    return y
+
+
+def f0(x: np.ndarray) -> float:
+    """Fundamental by normalised autocorrelation over a steady stretch (skips the attack), 25-2000 Hz."""
+    a = int(0.06 * SR)
+    seg = x[a:a + int(0.35 * SR)]
+    if len(seg) < 4096:
+        seg = x[:int(0.35 * SR)]
+    seg = seg - seg.mean()
+    n = len(seg)
+    spec = np.fft.rfft(seg, 2 * n)
+    ac = np.fft.irfft(spec * np.conj(spec))[:n]
+    ac /= ac[0] + 1e-12
+    lo, hi = int(SR / 2000), int(SR / 25)
+    neg = np.nonzero(ac[lo:hi] < 0)[0]                     # search past the first dip, so the attack's hiss cannot win
+    lo = lo + (int(neg[0]) if len(neg) else 0)
+    lag = lo + int(np.argmax(ac[lo:hi]))
+    # prefer the shortest lag that is nearly as good (avoids reading an octave low)
+    for d in range(2, 5):
+        cand = lag // d
+        if cand >= lo:
+            w = 6
+            j = cand - w + int(np.argmax(ac[cand - w:cand + w]))
+            if ac[j] > 0.86 * ac[lag]:
+                lag = j
+    return SR / lag
+
+
+def midi_of(hz: float) -> float:
+    return 69 + 12 * np.log2(hz / 440)
+
+
+def prep(x: np.ndarray, maxlen: float, fade: float = 0.25, pre: float = 0.002) -> np.ndarray:
+    pk = np.max(np.abs(x)) + 1e-12
+    on = int(np.argmax(np.abs(x) > 0.02 * pk))
+    x = x[max(0, on - int(pre * SR)):]
+    env = np.abs(x)
+    thr = pk * 10 ** (-60 / 20)
+    above = np.nonzero(env > thr)[0]
+    end = min(len(x), int(maxlen * SR), (above[-1] + int(0.05 * SR)) if len(above) else len(x))
+    x = x[:end].copy()
+    f = min(int(fade * SR), len(x) // 3)
+    if f > 0:
+        x[-f:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, f)))
+    return x
+
+
+def encode(x: np.ndarray, path: Path, kbps: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', str(path)],
+                   input=np.clip(x, -1, 1).astype(np.float32).tobytes(), check=True)
+
+
+def resample(x: np.ndarray, sr_from: int, sr_to: int) -> np.ndarray:
+    n = int(round(len(x) * sr_to / sr_from))
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+def lowpass(x: np.ndarray, hz: float) -> np.ndarray:
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    X *= 1 / np.sqrt(1 + (f / hz) ** 8)
+    return np.fft.irfft(X, len(x))
+
+
+def crush(x: np.ndarray, rate: int, bits: int, mu: bool) -> np.ndarray:
+    """An early PCM drum machine: band-limit, sample at its rate with no anti-alias filter on the way out, quantise."""
+    y = resample(lowpass(x, rate * 0.45), SR, rate)
+    pk = np.max(np.abs(y)) + 1e-12
+    y = y / pk
+    q = 2 ** (bits - 1) - 1
+    if mu:
+        m = 255.0
+        c = np.sign(y) * np.log1p(m * np.abs(y)) / np.log1p(m)
+        c = np.round(c * q) / q
+        y = np.sign(c) * ((1 + m) ** np.abs(c) - 1) / m
+    else:
+        y = np.round(y * q) / q
+    idx = np.floor(np.arange(int(len(y) * SR / rate)) * rate / SR).astype(int)      # zero-order hold back up
+    return y[np.minimum(idx, len(y) - 1)] * pk
+
+
+def gated_room(x: np.ndarray, length: float = 0.32, amount: float = 0.9, seed: int = 7) -> np.ndarray:
+    """The 80s gated room: a dense, bright reverb cut off flat by a noise gate."""
+    r = np.random.default_rng(seed)
+    n = int(length * SR)
+    ir = r.standard_normal(n) * np.exp(-np.linspace(0, 1.2, n))
+    ir[-int(0.02 * SR):] *= np.linspace(1, 0, int(0.02 * SR))
+    ir = lowpass(ir, 7000)
+    ir /= np.sqrt(np.sum(ir ** 2))
+    wet = np.fft.irfft(np.fft.rfft(x, len(x) + n) * np.fft.rfft(ir, len(x) + n), len(x) + n)
+    y = np.concatenate([x, np.zeros(n)]) + amount * wet * (np.max(np.abs(x)) / (np.max(np.abs(wet)) + 1e-12))
+    return y
+
+
+# ------------------------------------------------------------------------------------------------- pitched sets
+NOTE = {'c': 0, 'c#': 1, 'db': 1, 'd': 2, 'd#': 3, 'eb': 3, 'e': 4, 'f': 5, 'f#': 6, 'gb': 6, 'g': 7, 'g#': 8, 'ab': 8, 'a': 9, 'a#': 10, 'bb': 10, 'b': 11}
+
+
+def named(path: str) -> int:
+    m = re.search(r'(?:^|[/_])([A-Ga-g](?:#|b)?)(-?\d)_', path)
+    return 12 * (int(m.group(2)) + 1) + NOTE[m.group(1).lower()]
+
+
+def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int, release: float, title: str, src: str, lo: float = 0, hi: float = 127) -> dict:
+    """pick: (path, velocity-top). The note name gives the root; the measured pitches decide which octave the
+    library's naming means (a majority vote, so one misread sample cannot move the set)."""
+    fetch(repo, [p for p, _ in pick])
+    out, zones, xs = OUT / name, {}, []
+    for p, top in pick:
+        x = load(repo, p)
+        xs.append((p, top, x, named(p), midi_of(f0(x))))
+    shift = 12 * int(np.median([round((d - n) / 12) for _, _, _, n, d in xs]))
+    bad = sum(1 for _, _, _, n, d in xs if abs(d - (n + shift)) > 0.6)
+    print(f'{name}: library octave {"+" if shift >= 0 else ""}{shift // 12}, {bad} of {len(xs)} samples measured off their name (kept by name)')
+    for p, top, x, n, _ in xs:
+        root = n + shift
+        if root < lo or root > hi:
+            continue
+        ml = maxlen(root) if callable(maxlen) else maxlen
+        zones.setdefault(root, []).append((top, prep(x, ml)))
+    gain = 0.89 / max(np.max(np.abs(x)) for z in zones.values() for _, x in z)
+    roots = sorted(zones)
+    m = {'title': title, 'source': src, 'license': 'CC0 1.0', 'kind': 'pitched', 'release': release, 'zones': []}
+    for i, r in enumerate(roots):
+        layers = {}
+        for top, x in sorted(zones[r], key=lambda t: t[0]):
+            f = f'{r}_{top}_{len(layers.get(top, []))}.mp3'
+            encode(x * gain, out / f, kbps)
+            layers.setdefault(top, []).append(f)
+        m['zones'].append({'root': r, 'layers': [{'top': t, 'files': fs} for t, fs in sorted(layers.items())]})
+    (out / 'map.json').write_text(json.dumps(m, indent=1))
+    print(f'{name}: {len(roots)} roots {roots[0]}..{roots[-1]}, {sum(len(l["files"]) for z in m["zones"] for l in z["layers"])} files')
+    return m
+
+
+def ebass() -> None:
+    fs = [p for p in tree('k-growlybass') if p.startswith('sustain/') and p.endswith('_rr1.wav')]
+    vel = {'pp': 48, 'p': 80, 'f': 108, 'ff': 127}
+    pick = []
+    for p in fs:
+        m = re.match(r'sustain/([a-g]b?)(\d)_(pp|p|f|ff)_rr1\.wav', p)
+        if m:
+            pick.append((p, vel[m.group(3)]))
+    pitched('ebass', 'k-growlybass', pick, 4.0, 80, 0.12, 'Electric bass (Jazz Bass, fingers, both pickups)', 'Growlybass by Karoryfer Lecolds, CC0', hi=64)
+    st = [(p, 127) for p in tree('k-growlybass') if p.startswith('staccato/') and p.endswith('_rr1.wav')]
+    pitched('ebassmute', 'k-growlybass', st, 0.9, 80, 0.05, 'Electric bass, muted staccato', 'Growlybass by Karoryfer Lecolds, CC0', hi=64)
+
+
+def upright() -> None:
+    vel = {'1': 50, '2': 80, '3': 108, '4': 127}
+    pick = []
+    for p in tree('k-meatbass'):
+        m = re.match(r'Samples/pizz/([a-g]b?)(\d)_vl([1-4])_rr1\.wav', p)
+        if m and m.group(3) in ('2', '4'):
+            pick.append((p, {'2': 80, '4': 127}[m.group(3)]))
+    pitched('upright', 'k-meatbass', pick, 2.6, 80, 0.15, 'Upright bass, pizzicato', 'Meatbass by Karoryfer Lecolds, CC0', hi=64)
+
+
+def piano() -> None:
+    pick = []
+    for p in tree('VCSL'):
+        m = re.match(r'Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_(C|E|G#)(\d)_vl([24])_rr1\.wav', p)
+        if m:
+            pick.append((p, {'2': 74, '4': 127}[m.group(3)]))
+    pitched('piano', 'VCSL', pick, lambda r: float(np.clip(9 - (r - 36) * 0.09, 2.5, 8)), 96, 0.35, 'Grand piano (Steinway B)', 'VCSL, Versilian Studios and contributors, CC0', lo=24, hi=104)
+
+
+# ------------------------------------------------------------------------------------------------- kits
+BR, UN = 'k-big-rusty-drums', 'k-unruly-drums'
+
+
+def layers_of(repo: str, folder: str, art: str, mics: dict[str, float], want: int, rr: int, top_skip: int = 0) -> list[tuple[int, list[list[tuple[str, float]]]]]:
+    """Velocity layers of one articulation: [(layer number, [ [ (path, gain) per mic ] per round robin ])]."""
+    files = [p for p in tree(repo) if p.startswith(folder + '/')]
+    by = {}
+    for p in files:
+        m = re.search(rf'/{re.escape(art)}_vl(\d+)_rr(\d+)\.(flac|wav)$', p) or re.search(rf'/{re.escape(art)}_rr(\d+)\.(flac|wav)$', p)
+        if not m:
+            continue
+        mic = next((k for k in mics if f'/{k}/' in p), None)
+        if not mic:
+            continue
+        vl, r = (int(m.group(1)), int(m.group(2))) if m.lastindex == 3 else (1, int(m.group(1)))
+        by.setdefault(vl, {}).setdefault(r, []).append((p, mics[mic]))
+    vls = sorted(by)
+    if top_skip:
+        vls = vls[:-top_skip] if len(vls) > top_skip + 1 else vls
+    if not vls:
+        raise SystemExit(f'nothing for {repo} {folder} {art}')
+    chosen = sorted({vls[round(i * (len(vls) - 1) / max(1, want - 1))] for i in range(want)})
+    return [(vl, [by[vl][r] for r in sorted(by[vl])[:rr]]) for vl in chosen]
+
+
+def piece(repo: str, folder: str, art: str, mics: dict[str, float], want: int = 3, rr: int = 2, maxlen: float = 1.2, top_skip: int = 0):
+    return dict(repo=repo, layers=layers_of(repo, folder, art, mics, want, rr, top_skip), maxlen=maxlen)
+
+
+def kit(name: str, title: str, src: str, voices: dict[str, dict], treat=None, kbps: int = 96) -> None:
+    out = OUT / name
+    rendered = {}
+    for vname, v in voices.items():
+        paths = [p for _, rrs in v['layers'] for mics in rrs for p, _ in mics]
+        fetch(v['repo'], paths)
+        lay = []
+        for vl, rrs in v['layers']:
+            xs = []
+            for mics in rrs:
+                x = mix([(load(v['repo'], p), g) for p, g in mics])
+                x = prep(x, v['maxlen'], fade=min(0.3, v['maxlen'] / 3), pre=0.001)
+                if treat:
+                    x = treat(vname, x)
+                xs.append(x)
+            lay.append(xs)
+        rendered[vname] = lay
+    gain = 0.89 / max(np.max(np.abs(x)) for lay in rendered.values() for xs in lay for x in xs)
+    m = {'title': title, 'source': src, 'license': 'CC0 1.0', 'kind': 'kit', 'voices': {}}
+    for vname, lay in rendered.items():
+        v = voices[vname]
+        n = len(lay)
+        layers = []
+        for i, xs in enumerate(lay):
+            top = int(round(127 * (i + 1) / n))
+            files = []
+            for j, x in enumerate(xs):
+                f = f'{vname}_{i + 1}_{j + 1}.mp3'
+                encode(x * gain, out / f, kbps)
+                files.append(f)
+            layers.append({'top': top, 'files': files})
+        m['voices'][vname] = {'notes': v['notes'], 'layers': layers, 'choke': v.get('choke')}
+    (out / 'map.json').write_text(json.dumps(m, indent=1))
+    print(f'{name}: {len(rendered)} voices, {sum(len(xs) for lay in rendered.values() for xs in lay)} files')
+
+
+def claps(want: int = 2) -> dict:
+    fs = sorted(p for p in tree('VCSL') if p.startswith('Idiophones/Struck Idiophones/Claps/') and p.endswith('.wav'))
+    pick = fs[:: max(1, len(fs) // want)][:want]
+    return dict(repo='VCSL', layers=[(i + 1, [[(p, 1.0)]]) for i, p in enumerate(pick)], maxlen=0.6)
+
+
+def rock_voices(brush: bool = False) -> dict:
+    K = {'kick': 1.0, 'oh': 0.55}
+    S = {'top': 1.0, 'btm': 0.35, 'oh': 0.55}
+    H = {'cl': 1.0, 'oh': 0.55}
+    if brush:
+        return {
+            'kick': {**piece(BR, 'Samples/kick_24/kick', 'k', K, 3, 2, 0.9, top_skip=4), 'notes': [35, 36]},
+            'snare': {**piece(BR, 'Samples/snare_14/brush', 'sn_b', S, 4, 2, 1.0), 'notes': [38, 40]},
+            'rim': {**piece(BR, 'Samples/snare_14/sidestick', 'sn_ss', S, 2, 2, 0.5), 'notes': [37]},
+            'chh': {**piece(BR, 'Samples/hihat_14/cl_brush', 'ht_cl_b', H, 3, 2, 0.6), 'notes': [42], 'choke': 'hh'},
+            'phh': {**piece(BR, 'Samples/hihat_14/chik', 'ht_chik', H, 2, 2, 0.5), 'notes': [44], 'choke': 'hh'},
+            'ohh': {**piece(BR, 'Samples/hihat_14/open_brush', 'ht_open_b', H, 2, 2, 1.6), 'notes': [46], 'choke': 'hh'},
+            'tomH': {**piece(BR, 'Samples/tom_14/brush', 't14_b', H, 2, 1, 1.0), 'notes': [48, 50]},
+            'tomM': {**piece(BR, 'Samples/tom_18/brush', 't18_b', H, 2, 1, 1.0), 'notes': [47]},
+            'tomL': {**piece(BR, 'Samples/tom_18/brush', 't18_b', H, 2, 1, 1.0), 'notes': [41, 43, 45]},
+            'ride': {**piece(BR, 'Samples/ride_22/brush', 'rd_b', H, 3, 2, 2.6), 'notes': [51, 53, 59]},
+            'crash': {**piece(BR, 'Samples/crash_17/brush', 'cr_b', H, 2, 1, 2.6), 'notes': [49, 52, 55, 57]},
+        }
+    return {
+        'kick': {**piece(BR, 'Samples/kick_24/kick', 'k', K, 4, 2, 0.9), 'notes': [35, 36]},
+        'snare': {**piece(BR, 'Samples/snare_14/center', 'sn_center', S, 4, 2, 1.0), 'notes': [38, 40]},
+        'rim': {**piece(BR, 'Samples/snare_14/sidestick', 'sn_ss', S, 2, 2, 0.5), 'notes': [37]},
+        'clap': {**claps(), 'notes': [39]},
+        'chh': {**piece(BR, 'Samples/hihat_14/cl', 'ht_cl', H, 3, 2, 0.6), 'notes': [42], 'choke': 'hh'},
+        'phh': {**piece(BR, 'Samples/hihat_14/chik', 'ht_chik', H, 2, 2, 0.5), 'notes': [44], 'choke': 'hh'},
+        'ohh': {**piece(BR, 'Samples/hihat_14/open', 'ht_open', H, 2, 2, 1.6), 'notes': [46], 'choke': 'hh'},
+        'tomH': {**piece(BR, 'Samples/tom_14/center', 't14', H, 2, 1, 1.2), 'notes': [48, 50]},
+        'tomM': {**piece(BR, 'Samples/tom_18/center', 't18', H, 2, 1, 1.4), 'notes': [47]},
+        'tomL': {**piece(BR, 'Samples/tom_22/center', 't22', H, 2, 1, 1.6), 'notes': [41, 43, 45]},
+        'ride': {**piece(BR, 'Samples/ride_22/rd', 'rd', H, 3, 2, 2.6), 'notes': [51, 59]},
+        'bell': {**piece(BR, 'Samples/ride_22/bl', 'rd_bl', H, 2, 1, 2.0), 'notes': [53]},
+        'crash': {**piece(BR, 'Samples/crash_17/cr', 'cr', H, 2, 1, 2.8), 'notes': [49, 52, 55, 57]},
+    }
+
+
+def funk_voices() -> dict:
+    K = {'in': 1.0, 'oh': 0.45}
+    S = {'top': 1.0, 'btm': 0.3, 'ohl': 0.3, 'ohr': 0.3}
+    H = {'cl': 1.0, 'ohl': 0.3, 'ohr': 0.3}
+    C = {'cl': 1.0, 'oh': 0.5}
+    BRT = {'cl': 1.0, 'oh': 0.5}
+    return {
+        'kick': {**piece(UN, 'Samples/k20', 'kick_clean', K, 4, 2, 0.7), 'notes': [35, 36]},
+        'snare': {**piece(UN, 'Samples/s13', 's13_center', S, 5, 2, 0.8), 'notes': [38, 40]},
+        'rim': {**piece(UN, 'Samples/s13', 's13_sstick', S, 2, 2, 0.4), 'notes': [37]},
+        'clap': {**claps(), 'notes': [39]},
+        'chh': {**piece(UN, 'Samples/h14', 'hh_tight_tip', H, 3, 2, 0.5), 'notes': [42], 'choke': 'hh'},
+        'phh': {**piece(UN, 'Samples/h14', 'hh_footchik', H, 2, 2, 0.4), 'notes': [44], 'choke': 'hh'},
+        'ohh': {**piece(UN, 'Samples/h14', 'hh_open_tip', H, 2, 2, 1.4), 'notes': [46], 'choke': 'hh'},
+        'tomH': {**piece(BR, 'Samples/tom_14/center', 't14', BRT, 2, 1, 1.0), 'notes': [48, 50]},
+        'tomM': {**piece(BR, 'Samples/tom_18/center', 't18', BRT, 2, 1, 1.2), 'notes': [47]},
+        'tomL': {**piece(BR, 'Samples/tom_22/center', 't22', BRT, 2, 1, 1.4), 'notes': [41, 43, 45]},
+        'ride': {**piece(UN, 'Samples/r20', 'ride_bow', C, 3, 2, 2.4), 'notes': [51, 59]},
+        'bell': {**piece(UN, 'Samples/r20', 'ride_bell', C, 2, 1, 1.8), 'notes': [53]},
+        'crash': {**piece(UN, 'Samples/c16', 'cr_edge', C, 2, 1, 2.4), 'notes': [49, 52, 55, 57]},
+    }
+
+
+def kits(which: set[str]) -> None:
+    if 'rock' in which:
+        kit('rock', 'Rock kit (big room)', 'Big Rusty Drums by Karoryfer Lecolds (CC0); claps from VCSL (CC0)', rock_voices())
+    if 'brushes' in which:
+        kit('brushes', 'Brushes kit', 'Big Rusty Drums by Karoryfer Lecolds (CC0)', rock_voices(brush=True))
+    if 'funk' in which:
+        kit('funk', 'Funk and soul kit (tight, dry)', 'Unruly Drums and Big Rusty Drums by Karoryfer Lecolds (CC0); claps from VCSL (CC0)', funk_voices())
+    if 'gated' in which:
+        def g(v, x):
+            return gated_room(x, 0.3, 1.1) if v in ('snare', 'tomH', 'tomM', 'tomL', 'clap') else x
+        kit('gated', '80s gated-room kit', 'Big Rusty Drums by Karoryfer Lecolds (CC0), gated room added here', rock_voices(), treat=g)
+    if 'linn' in which:
+        kit('linn', 'Early PCM drum machine (8-bit, 28 kHz)', 'Unruly and Big Rusty Drums by Karoryfer Lecolds (CC0), resampled to 8-bit companded 28 kHz here',
+            funk_voices(), treat=lambda v, x: crush(x, 28000, 8, True))
+    if 'sp' in which:
+        kit('sp', 'Sampling drum machine (12-bit, 26 kHz)', 'Big Rusty Drums by Karoryfer Lecolds (CC0), resampled to 12-bit 26 kHz here',
+            rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
+
+
+ALL = ['ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+if __name__ == '__main__':
+    want = set(sys.argv[1:]) or set(ALL)
+    if 'ebass' in want:
+        ebass()
+    if 'upright' in want:
+        upright()
+    if 'piano' in want:
+        piano()
+    kits(want)

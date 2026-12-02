@@ -27,6 +27,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0.6rem clamp(0.4rem, 2vw, 1.5rem); max-width: 1180px; margin: 0 auto; }
 /* The name runs up the left edge like the lettering on an instrument's end cheek: it reads bottom to top and stays put while the page scrolls. */
 .spine { position: fixed; z-index: 2; left: 0; top: 1.3rem; width: var(--rail); margin: 0; display: flex; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 500 clamp(1.9rem, 5.4vw, 4.2rem)/1 var(--head); letter-spacing: -0.02em; }
+.brand .name { display: block; font: 700 1.35rem/1.1 var(--head); letter-spacing: -0.01em; margin-bottom: 0.2rem; }
 .brand p { margin: 0; color: var(--ink-2); max-width: 34rem; }
 .views { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 

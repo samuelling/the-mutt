@@ -286,7 +286,7 @@ $('#link').onclick = async () => { save(); try { await navigator.clipboard.write
 $('#copyFlags').onclick = async () => { const t = [...flags].join(', ') || '(nothing flagged)'; try { await navigator.clipboard.writeText(t); status('Copied.'); } catch (e) { prompt('Flagged styles', t); } };
 window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); player.playing ? stop() : start(0); } });
 
-document.title = `${APP}: a pin matrix for breeding genres`; $('#appName').textContent = APP;
+document.title = `${APP}: a pin matrix for breeding genres`; $('#appName').textContent = APP; $('.brand .name').textContent = APP;
 if (!load()) { addRow(patch, 'bossa'); addRow(patch, 'dnb'); quick('split', true); family = 'latin'; }
 else family = GENRE[patch.rows[0].genre].family;
 $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1);

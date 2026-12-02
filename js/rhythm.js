@@ -177,7 +177,18 @@ export function drumCell(S, c, G, TL, kick) {
         }
       }
     }
-    if (P.gong && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
+    // colotomic punctuation (gamelan, gagaku, the Korean jing, the Chinese big gong): the cycle is cut in halves and
+    // quarters, and each cut has its own gong; the biggest gong closes the cycle, which is also where the next begins
+    const colo = G.pColo > 0.12 + 0.55 * u(seed, 'pon', T, 'colo');
+    if (colo) {
+      const C = [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G.cycle)) < Math.abs(Math.log(a / G.cycle)) ? b : a)), Lc = C * N;
+      const at = new Map();
+      for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
+      for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
+      for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
+      at.set(0, ['gong', 0.92]);
+      for (let i = 0; i < len; i++) { const x = at.get((c * 2 * N + i) % Lc); if (x) ph(x[0], i, x[1]); }
+    } else if (P.gong && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
     if (P.cym && c === 0 && sec.crash && !present) ph('cym', 0, 0.7);
   }
   return out;

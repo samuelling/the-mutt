@@ -12,7 +12,13 @@ const RAW = {
   '9/8': M(18, 0.25, [4, 4, 4, 6]),
   '5/4': M(20, 0.25, [6, 6, 4, 4]),
   buleria: M(12, 0.5, [3, 3, 2, 2, 2]),
+  // Asian cycles: jhaptaal's 2+3+2+3, eotmori's 3+2+3+2, rupak's 3+2+2, semachi's three dotted beats
+  '10/8': M(20, 0.25, [4, 6, 4, 6]),
+  '10/8e': M(20, 0.25, [6, 4, 6, 4]),
+  '7/8r': M(14, 0.25, [6, 4, 4]),
+  '9/8c': M(18, 0.25, [6, 6, 6]),
 };
+const LABEL = { buleria: '12 (bulerías)', '10/8': '10/8 (2+3+2+3)', '10/8e': '10/8 (3+2+3+2)', '7/8r': '7/8 (3+2+2)', '9/8c': '9/8 (3+3+3)' };
 export const METERS = {};
 for (const [id, m] of Object.entries(RAW)) {
   const N = m.steps, ng = m.groups.length, fine = m.sb === 0.25;
@@ -27,7 +33,7 @@ for (const [id, m] of Object.entries(RAW)) {
     back: grp.map((gi, i) => pos[i] === 0 && backG[gi]),
     backG, mid: midG >= 0 ? start[midG] : -1, lastStart: start[ng - 1],
     beats: N * m.sb,
-    label: id === 'buleria' ? '12 (bulerías)' : id,
+    label: LABEL[id] || id,
   };
 }
 
@@ -57,6 +63,13 @@ export const TIMELINES = {
   gahu: { n: 16, on: [0, 3, 6, 10, 14], label: 'gahu bell' },
   maqsum: { n: 16, on: [2, 6, 12], label: 'maqsum (teks)' },
   bell68: { n: 12, on: [0, 2, 4, 5, 7, 9, 11], label: '6/8 bell' },
+  // Korean jangdan, as the strokes that carry them: semachi (deong deong-deok kung-deok), jajinmori (deong kung kung-deok-kung),
+  // gutgeori (deong-gi-deok kung deo-reo-reo kung-gi-deok kung)
+  semachi: { n: 18, on: [0, 6, 10, 12, 16], label: 'semachi jangdan' },
+  jajin: { n: 12, on: [0, 3, 6, 8, 9], label: 'jajinmori jangdan' },
+  gutgeori: { n: 12, on: [0, 2, 3, 5, 6, 9, 11], label: 'gutgeori jangdan' },
+  // Hindustani theka of teentaal heard as where the bass stroke falls: dha dhin dhin dha (×2), then the empty khali
+  teentaal: { n: 32, on: [0, 2, 4, 6, 8, 10, 12, 14, 24, 26, 28, 30], label: 'teentaal (khali in the third quarter)' },
   euclid: { label: 'evenly spread (Euclidean)' },
   groups: { label: 'the meter\'s own accents' },
 };
@@ -72,6 +85,19 @@ export function timelineMask(name, G, m, len) {
   for (let i = 0; i < len; i++) out[i] = t.on.includes(i % t.n);
   return out;
 }
+
+// ---- tunings that are not twelve equal steps, as cents away from the nearest equal-tempered pitch class (relative to
+// the tonic). Only instruments that take fractional notes play them (the gamelan bronzes, the steered solo voices,
+// the plucked strings); keyboards stay equal-tempered, as a keyboard would.
+//   slendro: five near-equal steps of about 240 cents. pelog: the Javanese seven-tone set (0 120 270 540 670 785 950).
+//   thai: seven equal steps of 171 cents. shur: the Persian mode with the koron (quarter-flat) second and sixth.
+export const TUNINGS = {
+  equal: new Array(12).fill(0),
+  slendro: [0, 0, 40, 0, 0, -20, 0, 20, 0, 60, 0, 0],
+  pelog: [0, 20, 0, -30, 0, 40, 0, -30, -15, 0, -50, 0],
+  thai: [0, 0, -29, 43, -57, 14, 0, -14, 0, -43, 29, -71],
+  shur: [0, 50, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0],
+};
 
 // ---- scale skeleton from a pitch-class profile. Neighbouring alterations of one degree compete, the
 // stronger one joins the scale, the weaker one stays as a colour tone (a blue note).
@@ -140,6 +166,16 @@ export const PERC = {
   cajon: { low: ['hands', 43, 64], mid: ['hands', 44, 63], high: ['hands', 45, 60], slap: ['hands', 44, 62], time: ['shakers', 45, 76], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56] },
   orch: { low: ['orchestra', 36, 35], mid: ['orchestra', 43, 47], high: ['orchestra', 37, 38], slap: ['orchestra', 38, 40], time: ['orchestra', 49, 76], shake: ['orchestra', 48, 54], tamb: ['orchestra', 48, 54], bell: ['orchestra', 47, 81], gong: ['orchestra', 46, 52], cym: ['orchestra', 44, 49] },
   junk: { low: ['junkyard', 36, 64], mid: ['junkyard', 38, 63], high: ['junkyard', 42, 60], slap: ['junkyard', 49, 62], time: ['junkyard', 44, 56], shake: ['junkyard', 50, 70], tamb: ['junkyard', 45, 54], bell: ['junkyard', 40, 56] },
+  // the synthesized Asian kits (instruments/skins.js): pad notes 60-81
+  taiko: { low: ['skins:taiko', 60, 64], mid: ['skins:taiko', 61, 63], high: ['skins:taiko', 62, 60], slap: ['skins:taiko', 63, 75], time: ['skins:taiko', 64, 80], bell: ['skins:taiko', 65, 81], gong: ['skins:taiko', 66, 35], tick: ['skins:taiko', 67, 76], cym: ['skins:taiko', 68, 49], shake: ['skins:taiko', 69, 70], tamb: ['skins:taiko', 70, 54] },
+  gagaku: { low: ['skins:gagaku', 60, 64], mid: ['skins:gagaku', 61, 63], high: ['skins:gagaku', 62, 60], slap: ['skins:gagaku', 63, 62], time: ['skins:gagaku', 64, 60], bell: ['skins:gagaku', 65, 80], gong: ['skins:gagaku', 66, 35], gong2: ['skins:gagaku', 72, 41], tick: ['skins:gagaku', 67, 81], cym: ['skins:gagaku', 68, 80] },
+  samul: { low: ['skins:samul', 60, 64], mid: ['skins:samul', 61, 63], high: ['skins:samul', 62, 60], slap: ['skins:samul', 63, 37], time: ['skins:samul', 64, 80], time2: ['skins:samul', 73, 60], bell: ['skins:samul', 65, 81], gong: ['skins:samul', 66, 52], tick: ['skins:samul', 67, 37], cym: ['skins:samul', 68, 52] },
+  luogu: { low: ['skins:luogu', 60, 64], mid: ['skins:luogu', 61, 76], high: ['skins:luogu', 62, 77], slap: ['skins:luogu', 63, 75], time: ['skins:luogu', 64, 80], bell: ['skins:luogu', 65, 55], gong: ['skins:luogu', 66, 52], tick: ['skins:luogu', 67, 75], cym: ['skins:luogu', 68, 49], tamb: ['skins:luogu', 70, 55] },
+  gamelan: { low: ['skins:sea', 60, 64], mid: ['skins:sea', 61, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 64, 55], bell: ['skins:sea', 65, 80], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 67, 76], cym: ['skins:sea', 68, 49] },
+  thai: { low: ['skins:sea', 77, 64], mid: ['skins:sea', 78, 63], high: ['skins:sea', 81, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 75, 80], bell: ['skins:sea', 74, 81], gong: ['skins:sea', 66, 52], tick: ['skins:sea', 75, 80], cym: ['skins:sea', 68, 49] },
+  kulintang: { low: ['skins:sea', 79, 64], mid: ['skins:sea', 80, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 76, 56], bell: ['skins:sea', 76, 56], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 76, 56] },
+  carnatic: { low: ['skins:carnatic', 60, 64], mid: ['skins:carnatic', 61, 63], high: ['skins:carnatic', 62, 60], slap: ['skins:carnatic', 63, 62], time: ['skins:carnatic', 64, 76], time2: ['skins:carnatic', 73, 77], bell: ['skins:carnatic', 65, 81], tick: ['skins:carnatic', 67, 80], tamb: ['skins:carnatic', 70, 54], shake: ['skins:carnatic', 69, 54] },
+  tibet: { low: ['skins:tibet', 60, 64], mid: ['skins:tibet', 61, 63], high: ['skins:tibet', 62, 60], slap: ['skins:tibet', 63, 62], time: ['skins:tibet', 64, 81], bell: ['skins:tibet', 65, 81], gong: ['skins:tibet', 66, 35], tick: ['skins:tibet', 67, 80], cym: ['skins:tibet', 68, 55] },
   shaker: { time: ['shakers', 45, 76], shake: ['shakers', 43, 74], shake2: ['shakers', 42, 73], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56], scrape: ['shakers', 42, 73] },
 };
 

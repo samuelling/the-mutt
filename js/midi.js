@@ -9,7 +9,12 @@ const GM = {
   juniper: 81, 'juniper:pad': 89, 'juniper:strings': 50, 'juniper:brass': 62, 'juniper:bass': 38, 'juniper:keys': 5, 'juniper:pluck': 84, monolith: 80, 'monolith:bass': 38, 'monolith:brass': 58, 'monolith:soft': 79,
   poly: 81, 'poly:bass': 38, 'poly:keys': 5, ensemble: 48, 'ensemble:violins': 40, 'ensemble:cellos': 42, tapestry: 48, 'tapestry:flute': 73, 'tapestry:choir': 52, 'tapestry:brass': 61, 'tapestry:vibes': 11,
   blown: 71, 'blown:flute': 73, 'blown:reed': 65, 'blown:breathy': 75, 'blown:lowreed': 58, chip: 80, 'chip:bass': 38, acid: 38, wobbler: 87, bigmacro: 88, 'bigmacro:voice': 54, 'bigmacro:bell': 14, 'bigmacro:marimba': 12,
-  complexosc: 98, 'complexosc:bell': 14, 'complexosc:bass': 39,
+  complexosc: 98,
+  bronze: 14, 'bronze:saron': 13, 'bronze:gender': 11, 'bronze:gangsa': 13, 'bronze:ranat': 13, 'bronze:bowl': 14, 'bronze:bonang': 114, 'bronze:kulintang': 114, 'bronze:khong': 114,
+  silk: 110, 'silk:violin': 40, 'silk:morin': 42, 'silk:suona': 111, 'silk:shehnai': 111, 'silk:pinai': 111, 'silk:hichiriki': 68, 'silk:piri': 68, 'silk:dungchen': 58,
+  'silk:shakuhachi': 77, 'silk:dizi': 72, 'silk:bansuri': 73, 'silk:daegeum': 73, 'silk:ryuteki': 72, 'silk:suling': 73, 'silk:ney': 75, 'silk:shinobue': 72, 'silk:danbau': 79,
+  'silk:sho': 20, 'silk:harmonium': 20, 'silk:khaen': 22, 'pluck:shamisen': 106, 'pluck:pipa': 105, 'pluck:yangqin': 15, 'pluck:santur': 15, 'pluck:guqin': 107, 'pluck:gayageum': 107,
+  'pluck:veena': 104, 'pluck:tanpura': 104, 'pluck:dantranh': 107, 'pluck:rawap': 105, 'pluck:dombra': 105, 'complexosc:bell': 14, 'complexosc:bass': 39,
 };
 const vlq = (v) => { const b = [v & 0x7F]; while ((v >>= 7) > 0) b.unshift((v & 0x7F) | 0x80); return b; };
 const str = (s) => [...s].map((c) => c.charCodeAt(0) & 0x7F);
@@ -19,7 +24,7 @@ export function midiFile(song) {
   const meta = (dt, type, data) => [...vlq(dt), 0xFF, type, ...vlq(data.length), ...data];
   // conductor: tempo, time signature, section markers
   const us = Math.round(60000000 / song.bpm);
-  const m = { '4/4': [4, 2], '3/4': [3, 2], '6/8': [6, 3], '12/8': [12, 3], '7/8': [7, 3], '9/8': [9, 3], '5/4': [5, 2], buleria: [12, 3] }[song.meter] || [4, 2];
+  const m = { '4/4': [4, 2], '3/4': [3, 2], '6/8': [6, 3], '12/8': [12, 3], '7/8': [7, 3], '9/8': [9, 3], '5/4': [5, 2], buleria: [12, 3], '10/8': [10, 3], '10/8e': [10, 3], '7/8r': [7, 3], '9/8c': [9, 3] }[song.meter] || [4, 2];
   let c = [...meta(0, 0x03, str(song.title)), ...meta(0, 0x51, [(us >> 16) & 255, (us >> 8) & 255, us & 255]), ...meta(0, 0x58, [m[0], m[1], 24, 8])];
   let last = 0;
   for (const s of song.sections) { const t = Math.round(s.beat0 * PPQ); c.push(...meta(t - last, 0x06, str(s.name))); last = t; }

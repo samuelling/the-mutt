@@ -29,6 +29,7 @@ const G = [
   ['human', 'feel', 'n', 0.3, 0, 1, 'Loose timing'],
   ['lag', 'feel', 'n', 0, -1, 1, 'Backbeat behind (+) or ahead of (−) the beat'],
   ['dyn', 'feel', 'n', 0.5, 0, 1, 'Dynamic range'],
+  ['rubato', 'feel', 'n', 0, 0, 1, 'Free time: the beat stretches and breathes'],
 
   // ---- drums: kick
   ['kDown', 'drums', 'n', 1, 0, 1, 'Kick on the downbeat'],
@@ -61,6 +62,8 @@ const G = [
   ['pConga', 'drums', 'n', 0, 0, 1, 'Conga pattern'],
   ['pBell', 'drums', 'n', 0, 0, 1, 'Bell on the beats'],
   ['pHand', 'drums', 'n', 0, 0, 1, 'Hand-drum chatter'],
+  ['pColo', 'drums', 'n', 0, 0, 1, 'Gongs mark the cycle: the big one at its end, smaller ones dividing it'],
+  ['cycle', 'drums', 'log', 4, 1, 8, 'Cycle length in bars'],
   // the timeline every 'follows a timeline' gene refers to
   ['timeline', 'drums', 'cat', { tresillo: 1 }, 0, 0, 'Timeline (clave, bell pattern, or an evenly spread one)'],
   ['eucK', 'drums', 'n', 3, 1, 13, 'Evenly spread timeline: hits'],
@@ -92,6 +95,7 @@ const G = [
   ['bPedal', 'bass', 'n', 0, 0, 1, 'Stays on the tonic under the chords'],
   ['bLen', 'bass', 'n', 0.6, 0, 1, 'Note length (staccato → legato)'],
   ['bReg', 'bass', 'n', 0.4, 0, 1, 'Register'],
+  ['bColo', 'bass', 'n', 0, 0, 1, 'Bass marks the cycle like hanging gongs'],
   ['bPres', 'bass', 'n', 1, 0, 1, 'Bass present at all'],
 
   // ---- harmony
@@ -116,6 +120,7 @@ const G = [
   ['hDrone', 'harmony', 'n', 0, 0, 1, 'One chord throughout'],
   ['hLift', 'harmony', 'n', 0.1, 0, 1, 'Key lift near the end'],
   ['hContrast', 'harmony', 'n', 0.5, 0, 1, 'How different the second theme is'],
+  ['tuning', 'harmony', 'cat', { equal: 1 }, 0, 0, 'Tuning (equal, slendro, pelog, Thai seven-equal, Persian)'],
 
   // ---- comp
   ['cDown', 'comp', 'n', 0.8, 0, 1, 'Chord on each change'],
@@ -132,6 +137,9 @@ const G = [
   ['cVoice', 'comp', 'n', 0.3, 0, 1, 'Voicing (close → open)'],
   ['cReg', 'comp', 'n', 0.5, 0, 1, 'Register'],
   ['cPad', 'comp', 'n', 0.2, 0, 1, 'Sustained pad underneath'],
+  ['cHet', 'comp', 'n', 0, 0, 1, 'Plays the melody too, its own way (heterophony), instead of chords'],
+  ['cHetDens', 'comp', 'n', 0.5, 0, 1, '…as the plain core of the tune (0) or a busy elaboration (1)'],
+  ['cCluster', 'comp', 'n', 0, 0, 1, 'Tone clusters instead of stacked thirds (the sho)'],
   ['cPres', 'comp', 'n', 1, 0, 1, 'Comping present at all'],
 
   // ---- melody
@@ -216,6 +224,26 @@ export const SCALES = {
   tizita: sc([0, 2, 3, 7, 8]),                 // Ethiopian tizita minor
   doubleharm: sc([0, 1, 4, 5, 7, 8, 11]),
   locrian: sc([0, 1, 3, 5, 6, 8, 10]),
+  // East Asian pentatonic modes (the Chinese five: gong shang jue zhi yu) and Japanese and Korean scales
+  shang: sc([0, 2, 5, 7, 10]),
+  jue: sc([0, 3, 5, 8, 10]),
+  zhi: sc([0, 2, 5, 7, 9]),
+  hirajoshi: sc([0, 2, 3, 7, 8]),
+  kumoi: sc([0, 2, 3, 7, 9]),
+  miyakobushi: sc([0, 1, 5, 7, 8]),
+  ryukyu: sc([0, 4, 5, 7, 11]),
+  gyemyeon: sc([0, 3, 5, 7, 10], { 2: 0.2 }),
+  // South Asian ragas and melakartas not already above (yaman = lydian, kafi = dorian, bhairavi = phrygian, bhairav = doubleharm)
+  todi: sc([0, 1, 3, 6, 7, 8, 11]),
+  marwa: sc([0, 1, 4, 6, 7, 9, 11]),
+  hindolam: sc([0, 3, 5, 8, 10]),
+  charukesi: sc([0, 2, 4, 5, 7, 8, 10]),
+  // Southeast and West Asian frames (their tunings are in theory.js)
+  slendro: sc([0, 2, 5, 7, 9]),
+  pelog7: sc([0, 1, 3, 7, 8], { 5: 0.35, 10: 0.35 }),
+  thai: sc([0, 2, 4, 7, 9], { 5: 0.35, 11: 0.35 }),
+  oan: sc([0, 3, 5, 7, 10], { 8: 0.3 }),
+  shur: sc([0, 1, 3, 5, 7, 8, 10]),
   chromatic: sc([0, 2, 3, 5, 7, 8, 10], { 1: 0.4, 4: 0.4, 6: 0.4, 9: 0.4, 11: 0.4 }),
 };
 

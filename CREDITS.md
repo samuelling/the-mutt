@@ -5,7 +5,7 @@
 - **MEGAjam instrument library** (`instruments/*.js`, `bigmacro.wasm`, `pads/`, `studio/`), copied unchanged from samuelling/JamJam at commit e1361ed: Juniper, Monolith, Machina, Studio, Pads, Poly, Tine, Tonewheel, Chip, Hammerwork, Blown, Complex Osc, Analog, Big Macro, Wobbler, Tapestry, Acid, Ensemble. The SynthLand "lite" instruments among them are new code written for MEGAjam after Matt Crump's SynthLand, as agreed with him; none of SynthLand's own code is here.
 - **Big Macro** uses DSP from Plaits by Émilie Gillet / Mutable Instruments (MIT), compiled to WebAssembly.
 - **Acoustic** (`instruments/acoustic/`), copied unchanged from samuelling/Acoustic at commit a400863.
-- **Pluck** (`instruments/pluck.js`) was written for this project.
+- **Pluck**, **Bronze**, **Silk & Bamboo** and **Skins** (`instruments/pluck.js`, `bronze.js`, `silk.js`, `skins.js`) were written for this project: synthesis only, no samples.
 
 ## Samples (all CC0 / public domain)
 

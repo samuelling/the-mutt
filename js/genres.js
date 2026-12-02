@@ -581,5 +581,119 @@ g('gamelan', 'Gamelan-inspired', 'modal', { tempo: 84, human: 0.15, iPerc: 'orch
   timeline: 'euclid', eucK: 5, eucN: 16, iLead: 'tine:bell|bigmacro:bell|complexosc:bell', mDens: 0.4, mSync: 0, mStepw: 0.8, mLong: 0.3, mRep: 0.2, mMotif: 0.9, mOrn: 0.1, mPenta: 1, mBlue: 0,
   scale: 'pelog', iPad: 'bigmacro:pad', xRev: 0.6, fArch: 'through', fContrast: 0.8 });
 
+// =====================================================================================================
+// Traditional Asian music. What these share, and what the Western-default genome has no word for, is written as
+// genes of its own: the comping instrument playing the tune too, each its own way (heterophony), gongs that mark
+// a long cycle rather than a backbeat (colotomy), free time, tone clusters for the mouth organs, and tunings that
+// are not twelve equal steps. The instruments are the Bronze gamelan, the Silk & Bamboo solo voices, the Skins
+// percussion and the Asian Pluck presets, all synthesized.
+fam('eastasia', 'East Asian traditional', 220, {
+  tempo: 84, human: 0.35, dyn: 0.7, rubato: 0.15,
+  dPres: 0, iPerc: 'luogu|taiko|samul', pHand: 0.35, vPerc: 0.8,
+  bPres: 0.2, bPedal: 0.5, bLen: 0.9, b8: 0, bKick: 0, bAnt: 0,
+  scale: 'majpent', hDrone: 0.8, hChords: 1.5, hPerBar: 0.25, h7: 0, hDom: 0, hTonic: 0.8, mFifth: 0.2, mPlagal: 0.5, mStep: 0.4,
+  cPres: 0.7, cHet: 0.8, cHetDens: 0.6, cPad: 0.15, cLen: 0.5, c8: 0, cAnt: 0,
+  mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.6, mMotif: 0.7, mSeq: 0.3, mLong: 0.4, mRest: 0.5, mChord: 0.3, mSync: 0.15,
+  iBass: 'silk:morin', iComp: 'pluck:pipa|pluck:koto|pluck:gayageum', iLead: 'silk:erhu|silk:dizi|silk:shakuhachi', iPad: 'silk:sho', iDrums: 'skins:taiko',
+  xRev: 0.4, fArch: 'through|song', fThemes: 2, fLayer: 0.6, fContrast: 0.5, fMinutes: 2.6,
+});
+g('gagaku', 'Gagaku (Japanese court)', 'eastasia', { tempo: 46, rubato: 0.35, iPerc: 'gagaku', pColo: 1, cycle: 4, pHand: 0.15, bPres: 0.6, iBass: 'pluck:pipa', bFour: 0.5, bLen: 0.6, bPedal: 0.3,
+  iComp: 'silk:ryuteki', cHet: 1, cHetDens: 0.3, iPad: 'silk:sho', cPad: 1, cCluster: 1, vPad: 0.7, iLead: 'silk:hichiriki', scale: 'dorian', hDrone: 0.5, hChords: 2.5,
+  mDens: 0.3, mLong: 0.85, mStepw: 0.8, mPenta: 0.6, mOrn: 0.7, mRest: 0.35, xRev: 0.55, fArch: 'through', fLayer: 0.9, fContrast: 0.3, fMinutes: 3.2 });
+g('honkyoku', 'Shakuhachi honkyoku', 'eastasia', { tempo: 52, rubato: 1, iPerc: 'none', bPres: 0, cPres: 0, cPad: 0, iComp: 'silk:shakuhachi', iPad: 'bronze:bowl', iLead: 'silk:shakuhachi', scale: 'miyakobushi',
+  mDens: 0.22, mLong: 1, mRest: 0.85, mOrn: 0.8, mStepw: 0.85, mMotif: 0.5, xRev: 0.6, fArch: 'through', fLayer: 0, fMinutes: 2.2 });
+g('sokyoku', 'Koto (sōkyoku)', 'eastasia', { tempo: 76, rubato: 0.3, iPerc: 'none', bPres: 0.5, iBass: 'pluck:koto', bFour: 0.4, bLen: 0.5, bPedal: 0.4, cPres: 1, iComp: 'pluck:koto', cHet: 1, cHetDens: 0.8,
+  iLead: 'pluck:koto|silk:shakuhachi', scale: 'hirajoshi', mDens: 0.55, mOrn: 0.5, cPad: 0, xRev: 0.35 });
+g('minyo', "Min'yō (Japanese folk)", 'eastasia', { tempo: 112, rubato: 0, human: 0.3, iDrums: 'skins:taiko', dPres: 0.7, kDown: 1, kThree: 0.6, kAnt: 0.2, sBack: 0.7, sGhost: 0.3, hDens: 0.4, dFill: 0.5, dTom: 1,
+  iPerc: 'taiko', pHand: 0.4, pBell: 0.5, bPres: 0, cPres: 1, iComp: 'pluck:shamisen', cHet: 1, cHetDens: 0.75, cPad: 0, iLead: 'silk:shinobue|silk:shakuhachi', scale: 'zhi',
+  mDens: 0.6, mOrn: 0.7, fArch: 'song', fThemes: 2 });
+g('kumidaiko', 'Taiko drumming (kumi-daiko)', 'eastasia', { tempo: 126, rubato: 0, human: 0.2, iDrums: 'skins:taiko', dPres: 1, kDown: 1, kFour: 0.7, kThree: 1, kAnt: 0.5, kOff8: 0.4,
+  sBack: 0.8, sFour: 0.5, sGhost: 0.6, sAnt: 0.5, hDens: 0.66, hAcc: 0.8, dFill: 1, dTom: 1, dCrash: 0.8, dVar: 0.5, iPerc: 'taiko', pHand: 1, pBell: 0.6, vDrums: 1,
+  bPres: 0, cPres: 0, cPad: 0, mPres: 0.45, iLead: 'silk:shinobue', scale: 'zhi', mDens: 0.5, fArch: 'track|jam', fContrast: 1, fLayer: 1, fBreak: 0.6, fMinutes: 2.2 });
+g('sizhu', 'Jiangnan sizhu (silk and bamboo)', 'eastasia', { tempo: 96, rubato: 0.12, iPerc: 'luogu', pHand: 0.3, bPres: 0, iComp: 'pluck:yangqin|pluck:pipa', cPres: 1, cHet: 1, cHetDens: 0.85,
+  iPad: 'silk:sho', cPad: 0.5, cCluster: 1, iLead: 'silk:erhu|silk:dizi', scale: 'zhi', mDens: 0.65, mOrn: 0.7, mStepw: 0.8, mMotif: 0.8, fArch: 'song|through' });
+g('guqin', 'Guqin', 'eastasia', { tempo: 54, rubato: 0.8, iPerc: 'none', bPres: 0, cPres: 0.3, iComp: 'pluck:guqin', cHet: 1, cHetDens: 0.1, cPad: 0, iLead: 'pluck:guqin', scale: 'shang',
+  mDens: 0.3, mLong: 0.6, mRest: 0.7, mOrn: 0.5, xRev: 0.45, fArch: 'through' });
+g('jingju', 'Peking opera (jingju)', 'eastasia', { tempo: 138, rubato: 0.1, iDrums: 'skins:luogu', dPres: 0.9, kDown: 1, kThree: 0.4, kAnt: 0.3, sBack: 0.3, sGhost: 0.8, sAnt: 0.6,
+  hDens: 0.66, hAcc: 0.6, hOpen: 0.3, dCrash: 1, dFill: 0.9, dTom: 0.7, iPerc: 'luogu', pColo: 0.7, cycle: 1, pHand: 0.5, bPres: 0, iComp: 'pluck:pipa', cHet: 1, cHetDens: 0.7,
+  iLead: 'silk:jinghu', scale: 'zhi', mDens: 0.75, mOrn: 0.8, fArch: 'song', fContrast: 0.9 });
+g('chuida', 'Chinese winds and gongs (chuida)', 'eastasia', { tempo: 120, iDrums: 'skins:luogu', dPres: 0.85, kDown: 1, kFour: 0.6, sBack: 0.5, sGhost: 0.5, hDens: 0.66, hOpen: 0.4, dCrash: 0.9, dFill: 0.8,
+  iPerc: 'luogu', pColo: 0.6, cycle: 2, bPres: 0, iComp: 'silk:sho', cHet: 0, cCluster: 1, cPres: 0.8, cDown: 1, c8: 0.3, iLead: 'silk:suona', mDens: 0.7, mOrn: 0.8, mRep: 0.3,
+  fArch: 'song', fContrast: 0.8 });
+g('erhuballad', 'Erhu ballad', 'eastasia', { tempo: 70, rubato: 0.25, iPerc: 'none', bPres: 0.8, iBass: 'ensemble:cellos|pluck:upright', bPedal: 0.2, bLen: 0.9,
+  scale: 'minor', hDrone: 0.2, hChords: 4, hPerBar: 0.5, hLoop: 4, h7: 0.3, hDom: 0.4, mFifth: 0.4, mStep: 0.5, iComp: 'pluck:yangqin|hammerwork:mellow', cHet: 0, cArp: 1, c8: 0.8, cLen: 0.7,
+  iPad: 'ensemble:strings|tapestry:strings', cPad: 0.8, iLead: 'silk:erhu', mDens: 0.45, mLong: 0.6, mOrn: 0.7, mPenta: 0.9, mChord: 0.6, fArch: 'song', xRev: 0.45 });
+g('sanjo', 'Sanjo (Korean solo with janggu)', 'eastasia', { tempo: 92, meter: '12/8', rubato: 0.25, iDrums: 'skins:samul', dPres: 0.6, kDown: 1, kThree: 0.3, sBack: 0, sEuc: 1, timeline: 'jajin',
+  hDens: 0, dFill: 0.3, dCrash: 0, iPerc: 'none', bPres: 0, cPres: 0, iLead: 'pluck:gayageum|silk:daegeum|silk:haegeum', scale: 'gyemyeon', mDens: 0.6, mOrn: 1, mBlue: 0.5, mLong: 0.4,
+  fArch: 'through', fContrast: 0.7, fLayer: 0.3 });
+g('samulnori', 'Samulnori (Korean percussion)', 'eastasia', { tempo: 104, meter: '12/8', rubato: 0, human: 0.3, iDrums: 'skins:samul', dPres: 1, kDown: 1, kThree: 0.8, kAnt: 0.4, kEuc: 0.6,
+  sEuc: 1, timeline: 'gutgeori|jajin', sGhost: 0.5, sAnt: 0.4, hDens: 0.9, hAcc: 0.7, hOpen: 0.3, dFill: 1, dTom: 0.8, dCrash: 0.9, dVar: 0.5, iPerc: 'samul', pColo: 0.8, cycle: 2, pHand: 0.6,
+  vDrums: 1, bPres: 0, cPres: 0, cPad: 0, mPres: 0.35, iLead: 'silk:suona', scale: 'zhi', fArch: 'track|jam', fContrast: 1, fLayer: 1, fMinutes: 2.4 });
+g('minyokr', 'Korean folk song (minyo)', 'eastasia', { tempo: 88, meter: '9/8c', timeline: 'semachi', iDrums: 'skins:samul', dPres: 0.55, kDown: 1, kThree: 0, sBack: 0, sEuc: 1, hDens: 0, dFill: 0.3, dCrash: 0,
+  iPerc: 'none', bPres: 0, cPres: 1, iComp: 'pluck:gayageum', cHet: 1, cHetDens: 0.65, iLead: 'silk:haegeum|silk:daegeum|silk:piri', scale: 'zhi', mDens: 0.55, mOrn: 0.9, mBlue: 0.4, fArch: 'song' });
+g('jeongak', 'Jeongak (Korean court)', 'eastasia', { tempo: 40, rubato: 0.4, iPerc: 'samul', pColo: 0.6, cycle: 4, pHand: 0.2, bPres: 0.4, iBass: 'silk:morin', bPedal: 0.8, iComp: 'silk:daegeum', cHet: 1, cHetDens: 0.3,
+  iLead: 'silk:piri', iPad: 'silk:sho', cPad: 0.4, cCluster: 1, scale: 'zhi', mDens: 0.25, mLong: 0.9, mOrn: 0.8, mStepw: 0.85, fArch: 'through', fMinutes: 3, xRev: 0.5 });
+g('mongol', 'Mongolian (morin khuur)', 'eastasia', { tempo: 120, meter: '6/8', rubato: 0.1, iPerc: 'none', bPres: 0.8, iBass: 'complexosc:drone', bPedal: 1, cHet: 0, iComp: 'pluck:dombra', cPres: 1, c8: 1, cAnt: 0.4, cLen: 0.4,
+  hDrone: 1, hPower: 1, iLead: 'silk:morin', mDens: 0.55, mOrn: 0.6, mLong: 0.5, iPad: 'complexosc:drone', cPad: 0.3, fArch: 'song|through' });
+g('tibetan', 'Tibetan ritual', 'eastasia', { tempo: 52, rubato: 0.5, iPerc: 'tibet', pColo: 0.9, cycle: 2, pHand: 0.4, bPres: 1, iBass: 'silk:dungchen', bPedal: 1, bLen: 1, cPres: 0,
+  iPad: 'bronze:bowl|complexosc:drone', cPad: 0.9, mPres: 0.4, iLead: 'silk:suona', scale: 'minpent', mDens: 0.35, mLong: 0.7, fArch: 'through', fLayer: 1, xRev: 0.6 });
+
+fam('southasia', 'South Asian traditional', 110, {
+  tempo: 92, human: 0.4, dyn: 0.7, rubato: 0.1,
+  dPres: 0, iPerc: 'tabla', pHand: 1, vPerc: 0.9, cycle: 4,
+  bPres: 0.2, bPedal: 1, bLen: 1, b8: 0, bKick: 0, bAnt: 0, iBass: 'complexosc:drone',
+  scale: 'lydian', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0, hPower: 1,
+  iComp: 'pluck:tanpura', cPres: 1, cArp: 1, c8: 0.12, c16: 0, cLen: 1, cAnt: 0, cReg: 0.3, cHet: 0, iPad: 'silk:harmonium', cPad: 0.3,
+  mPres: 1, mDens: 0.6, mStepw: 0.85, mOrn: 1, mBlue: 0.4, mSeq: 0.5, mRange: 0.8, mPenta: 0.15, mMotif: 0.6, mChord: 0.3,
+  iLead: 'pluck:sitar|silk:bansuri|silk:sarangi', xRev: 0.4, fArch: 'through', fLayer: 1, fContrast: 0.8, fThemes: 2, fMinutes: 3,
+});
+g('hindustani', 'Hindustani raga (sitar and tabla)', 'southasia', { tempo: 84, scale: 'todi', timeline: 'teentaal', kDown: 1, kEuc: 1, sBack: 0.4, iLead: 'pluck:sitar', mOrn: 1 });
+g('carnatic', 'Carnatic (violin, veena, mridangam)', 'southasia', { tempo: 96, iPerc: 'carnatic', kDown: 1, kThree: 1, pEuc: 0.6, timeline: 'groups', scale: 'doubleharm', cycle: 2,
+  iLead: 'silk:violin|pluck:veena', iComp: 'pluck:veena', cHet: 1, cHetDens: 0.7, cArp: 0, cReg: 0.5, hPower: 0, cPad: 0.7, mDens: 0.75, mSeq: 0.7, fArch: 'song' });
+g('qawwali', 'Qawwali', 'southasia', { tempo: 112, iDrums: 'skins:carnatic', dPres: 0.6, kDown: 0, kThree: 0, kFour: 0, kAnt: 0, sBack: 0, sClap: 1, hDens: 0, dFill: 0, dCrash: 0,
+  iComp: 'silk:harmonium', cArp: 0, c8: 0.6, cDown: 1, cLen: 0.6, cReg: 0.5, hDrone: 0.4, hChords: 2.5, hPerBar: 0.5, hPower: 0, scale: 'phrygian', iLead: 'bigmacro:voice|silk:harmonium',
+  mDens: 0.6, mRep: 0.4, mMotif: 0.9, fArch: 'song', fContrast: 0.9, fLayer: 0.6 });
+g('bhajan', 'Bhajan (devotional)', 'southasia', { tempo: 100, pTamb: 0.8, pHand: 0.8, iComp: 'silk:harmonium', cArp: 0, c8: 0.3, cDown: 1, cLen: 0.8, cReg: 0.5, hDrone: 0.3, hChords: 3, hPerBar: 0.5, hPower: 0,
+  scale: 'mixo', iLead: 'bigmacro:voice|silk:bansuri', mDens: 0.5, mRep: 0.3, mMotif: 0.9, mOrn: 0.6, fArch: 'song' });
+g('shehnai', 'Shehnai (wedding raga)', 'southasia', { tempo: 104, iLead: 'silk:shehnai', scale: 'dorian', mDens: 0.65, fArch: 'song|through' });
+g('bansuri', 'Bansuri (dawn raga)', 'southasia', { tempo: 60, rubato: 0.6, scale: 'majpent', iLead: 'silk:bansuri', pHand: 0.6, mDens: 0.4, mLong: 0.6 });
+g('jhaptaal', 'Jhaptaal (sarangi, ten beats)', 'southasia', { tempo: 112, meter: '10/8', timeline: 'groups', kDown: 1, kEuc: 0.8, iLead: 'silk:sarangi', scale: 'marwa', mDens: 0.6 });
+
+fam('seasia', 'Southeast Asian traditional', 75, {
+  tempo: 96, human: 0.25, rubato: 0.05,
+  dPres: 0, iPerc: 'gamelan', pHand: 0.6, pColo: 0.8, cycle: 4, vPerc: 0.85,
+  bPres: 1, bColo: 1, iBass: 'bronze:kempul|bronze:gong', vBass: 0.9,
+  scale: 'slendro', tuning: 'slendro', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0,
+  cPres: 1, cHet: 1, cHetDens: 0.2, iComp: 'bronze:saron', cPad: 0,
+  mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.2, mMotif: 0.9, mRest: 0.2, mSync: 0.1, mChord: 0.2,
+  iLead: 'bronze:bonang|bronze:gender', iPad: 'bronze:gender', xRev: 0.45, fArch: 'through|song', fThemes: 2, fLayer: 0.7, fContrast: 0.6, fMinutes: 2.8,
+});
+g('slendro', 'Javanese gamelan (slendro)', 'seasia', { tempo: 84, iLead: 'bronze:gender|silk:suling|silk:rebab' });
+g('pelog', 'Javanese gamelan (pelog)', 'seasia', { tempo: 76, scale: 'pelog7', tuning: 'pelog', iLead: 'bronze:bonang|silk:rebab' });
+g('kebyar', 'Balinese gong kebyar', 'seasia', { tempo: 138, scale: 'pelog', tuning: 'pelog', iComp: 'bronze:gangsa', cHetDens: 1, iLead: 'bronze:gangsa', pHand: 0.9, pColo: 1, cycle: 2, dyn: 1,
+  fContrast: 1, fBreak: 0.5, mDens: 0.6, iBass: 'bronze:gong|bronze:kempul' });
+g('piphat', 'Thai piphat', 'seasia', { tempo: 120, scale: 'thai', tuning: 'thai', iPerc: 'thai', pColo: 0, pBell: 1, pEuc: 0.8, timeline: 'groups', pHand: 0.8, bColo: 0, iBass: 'bronze:khong', bFour: 0.6, b8: 0.4,
+  bLen: 0.5, bPedal: 0, bFifth: 0.6, iComp: 'bronze:ranat', cHetDens: 0.9, iLead: 'silk:pinai', mDens: 0.65, mOrn: 0.7, cycle: 2 });
+g('vietnam', 'Vietnamese đàn tranh and đàn bầu', 'seasia', { tempo: 72, rubato: 0.4, scale: 'oan', tuning: 'equal', iPerc: 'none', pColo: 0, bPres: 0, bColo: 0, iComp: 'pluck:dantranh', cHetDens: 0.75,
+  iLead: 'silk:danbau|pluck:dantranh|silk:dizi', mDens: 0.45, mOrn: 0.9, mBlue: 0.5, mLong: 0.5, fArch: 'through|song' });
+g('kulintang', 'Kulintang (Philippines)', 'seasia', { tempo: 112, scale: 'majpent', iPerc: 'kulintang', pColo: 0, pHand: 0.8, pEuc: 0.8, timeline: 'groups', bColo: 0, iBass: 'bronze:kempul', bOff8: 0.8,
+  bDown: 0.6, bLen: 0.5, bFifth: 0.5, cPres: 0, iLead: 'bronze:kulintang', mDens: 0.75, mRep: 0.4, mSync: 0.4 });
+g('khaen', 'Lao khaen (lam)', 'seasia', { tempo: 126, scale: 'minpent', tuning: 'equal', iPerc: 'thai', pColo: 0, pBell: 0.8, pHand: 0.5, bPres: 0, bColo: 0, iComp: 'silk:khaen', cHet: 0, c8: 1, cDown: 1,
+  cLen: 0.55, cAnt: 0.4, cCluster: 1, hDrone: 0.8, iLead: 'silk:khaen|bigmacro:voice', mDens: 0.6, mRep: 0.4, fArch: 'song|jam' });
+
+fam('centralasia', 'Central and West Asian', 147, {
+  tempo: 100, human: 0.35, dyn: 0.7,
+  dPres: 0, iPerc: 'frame', pHand: 0.9, pTamb: 0.3, vPerc: 0.85,
+  bPres: 0.3, bPedal: 0.6, bLen: 0.8, b8: 0, bKick: 0.3, iBass: 'pluck:oud',
+  scale: 'shur', tuning: 'shur', hDrone: 0.8, hChords: 1.5, hPerBar: 0.25, h7: 0, hDom: 0.3,
+  cPres: 0.8, cHet: 1, cHetDens: 0.7, iComp: 'pluck:santur', cPad: 0.1,
+  mPres: 1, mDens: 0.6, mOrn: 0.9, mStepw: 0.85, mSeq: 0.5, mPenta: 0.1, mBlue: 0.3,
+  iLead: 'silk:kamancheh|silk:ney', iPad: 'complexosc:drone', xRev: 0.4, fArch: 'through|song', fThemes: 2, fLayer: 0.6, fContrast: 0.6, fMinutes: 2.8,
+});
+g('persian', 'Persian classical (dastgah-e shur)', 'centralasia', { tempo: 88, rubato: 0.3, meter: '6/8' });
+g('muqam', 'Uyghur muqam', 'centralasia', { tempo: 118, scale: 'hijaz', tuning: 'equal', iComp: 'pluck:rawap', iLead: 'silk:kamancheh|pluck:rawap', pTamb: 0.8, fArch: 'song' });
+g('kazakh', 'Kazakh dombra (küy)', 'centralasia', { tempo: 132, meter: '6/8', scale: 'dorian', tuning: 'equal', iPerc: 'none', bPres: 0, cHet: 0, iComp: 'pluck:dombra', c8: 1, c16: 0.4, cAnt: 0.5, cLen: 0.35,
+  cStrum: 0.6, hDrone: 0.5, hChords: 2, hPower: 1, iLead: 'pluck:dombra', mDens: 0.85, mRep: 0.4, mOrn: 0.3, mSeq: 0.6, fArch: 'song|jam' });
+
 export const GENRE = Object.fromEntries(GENRES.map((x) => [x.id, x]));
 export const FAMILY = FAM;

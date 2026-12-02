@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     for (const g of GENRES) for (const [role, gene] of [['drums', 'iDrums'], ['bass', 'iBass'], ['comp', 'iComp'], ['lead', 'iLead'], ['pad', 'iPad']]) for (const k of Object.keys(g.genome[gene])) (m[k] = m[k] || new Set()).add(role);
     const out = Object.entries(m).map(([k, v]) => [k, [...v]]);
     const kits = new Set(); for (const s of Object.values(PERC)) for (const v of Object.values(s)) kits.add(v[0]);
-    for (const k of kits) out.push([k, ['perc']]);
+    for (const k of kits) { const x = out.find((o) => o[0] === k); if (x) x[1].push('perc'); else out.push([k, ['perc']]); }
     return out;
   });
   const TARGET = { drums: 0.13, perc: 0.07, bass: 0.16, comp: 0.1, lead: 0.11, pad: 0.1 };
@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
       g += Math.log(TARGET[role] / r.rms); n++; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
     }
     const gain = n ? Math.max(0.12, Math.min(6, Math.exp(g / n))) : 1;
-    const id = roles[0] === 'perc' ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key);
+    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key);
     if (!key.startsWith('acoustic:')) levels[id] = +gain.toFixed(3);
     rows.push(`${key.padEnd(22)} x${gain.toFixed(2)} ${note}`);
   }

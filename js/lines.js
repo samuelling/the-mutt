@@ -22,6 +22,7 @@ export function bassSection(S) {
   const G0 = S.G(0);
   const floor = 28 + Math.round(G0.bReg * 10);
   const rootMidi = (pc) => { let nn = floor + mod12(key + pc - floor); if (nn > floor + 9 && nn - 12 >= 26) nn -= 12; return nn; };
+  if (G0.bColo > 0.15 + 0.7 * u(seed, 'bcolo', T)) return coloBass(S, rootMidi, floor);
   const pedal = G0.bPedal > 0.15 + 0.7 * u(seed, 'ped', T);
   const E = sec.energy;
   let prev = rootMidi(chords[0].c.root);
@@ -89,6 +90,69 @@ export function bassSection(S) {
   return out;
 }
 
+// the bass as hanging gongs: the deepest at the cycle's end, the next ones on its quarters and between them
+function coloBass(S, rootMidi, floor) {
+  const { m, sec, chords } = S, N = m.steps, total = sec.bars * N, CI = chordIndex(chords), G0 = S.G(0);
+  const C = [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G0.cycle)) < Math.abs(Math.log(a / G0.cycle)) ? b : a)), Lc = C * N;
+  const out = [], marks = new Map();
+  for (let k = 1; k < 4; k++) marks.set(Math.round(((2 * k + 1) * Lc) / 8), 'kempul');
+  for (let k = 1; k < 4; k++) marks.set(Math.round((k * Lc) / 4), 'kenong');
+  marks.set(0, 'gong');
+  for (let a = 0; a < total; a++) {
+    const kind = marks.get(a % Lc); if (!kind) continue;
+    const ch = chords[CI.at(a)].c, R = rootMidi(ch.root);
+    const note = kind === 'gong' ? R : kind === 'kenong' ? R + 12 + (Math.floor((a % Lc) / (Lc / 4)) === 2 ? ch.fifth - 12 : 0) : R + (ch.fifth || 7);
+    const len = Math.min(total - a, kind === 'gong' ? Lc / 2 : Lc / 8);
+    out.push({ a, len: Math.max(1, len), note: Math.max(26, note), vel: kind === 'gong' ? 0.9 : kind === 'kenong' ? 0.72 : 0.62 });
+  }
+  return out;
+}
+
+// the comping instrument plays the tune too, its own way: the plain core (one note per beat, an octave down, as the
+// saron plays the balungan) or a busy elaboration that circles each note and leans into the next (bonang, gangsa, pipa)
+function hetSection(S, G0) {
+  const { seed, m, sec, key, sk } = S, N = m.steps, total = sec.bars * N, T = sec.theme;
+  const lead = leadSection(S).filter((o) => !o.grace).sort((x, y) => x.a - y.a);
+  if (!lead.length) return [];
+  const ladder = []; for (let nn = 28; nn <= 100; nn++) if (sk.scale.includes(mod12(nn - key))) ladder.push(nn);
+  const idx = (nn) => { let b = 0; for (let i = 0; i < ladder.length; i++) if (Math.abs(ladder[i] - nn) < Math.abs(ladder[b] - nn)) b = i; return b; };
+  const center = 48 + Math.round(G0.cReg * 22), mid = lead.reduce((x, o) => x + o.note, 0) / lead.length;
+  const shift = 12 * Math.round((center - mid) / 12), dens = G0.cHetDens, out = [];
+  if (dens < 0.5) {
+    let j = 0, cur = null;
+    for (let a = 0; a < total; a++) {
+      while (j < lead.length && lead[j].a <= a) cur = lead[j++];
+      const s = a % N;
+      if (m.pos[s] !== 0 || !cur || cur.a + cur.len < a - m.len[s]) continue;
+      if (dens < 0.22 && m.grp[s] % 2 === 1) continue;                      // the sparsest core: every other beat
+      out.push({ a, len: Math.max(1, m.len[s] * (dens < 0.22 ? 2 : 1) * 0.95), note: cur.note + shift, vel: s === 0 ? 0.8 : 0.7 });
+    }
+  } else {
+    const busy = (dens - 0.5) * 2;
+    lead.forEach((o, k) => {
+      const next = k + 1 < lead.length ? lead[k + 1] : null, end = next ? next.a : Math.min(total, o.a + Math.ceil(o.len));
+      const base = o.note + shift, bi = idx(base), tgt = next ? idx(next.note + shift) : bi;
+      out.push({ a: o.a, len: 1, note: base, vel: 0.74, frac: o.frac || 0 });
+      for (let d = 1; d < end - o.a && d < 2 * N; d++) {
+        const s = (o.a + d) % N;
+        if (u(seed, 'hete', T, o.a, d) > busy * (m.lvl[s] <= 2 ? 1.15 : 0.7)) continue;
+        const last = o.a + d >= end - 1;
+        const step = last ? tgt + (tgt > bi ? -1 : tgt < bi ? 1 : 1) : bi + (d % 2 === 1 ? (u(seed, 'hetd', T, o.a) < 0.7 ? 1 : -1) : 0);
+        out.push({ a: o.a + d, len: 1, note: ladder[clamp(step, 0, ladder.length - 1)], vel: m.lvl[s] <= 1 ? 0.66 : 0.54 });
+      }
+    });
+  }
+  return out;
+}
+
+// a cluster from the scale, as the sho voices its aitake: root, the next scale step, then fourths and fifths above
+function clusterVoicing(ch, key, center, sk) {
+  const sc = sk.scale, r = sc.indexOf(ch.root) >= 0 ? sc.indexOf(ch.root) : 0, L = sc.length, out = [];
+  const base = center - 7 + mod12(key + ch.root - (center - 7));
+  for (const k of L >= 7 ? [0, 1, 3, 4, 8] : [0, 1, 2, 3, 6]) { const d = r + k, pc = sc[d % L], oct = Math.floor(d / L); out.push(base + mod12(pc - ch.root) + 12 * oct); }
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+
 // ============================================================================================ comp + pad
 function voicing(ch, key, center, G, rootless) {
   const iv = tonesOf(ch).slice();
@@ -105,6 +169,7 @@ export function compSection(S) {
   const { seed, m, sec, key, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
   const CI = chordIndex(chords), E = sec.energy, hits = [];
   const G0 = S.G(0);
+  if (G0.cHet > 0.12 + 0.76 * u(seed, 'het', T)) return hetSection(S, G0);
   const arp = G0.cArp > 0.12 + 0.76 * u(seed, 'arp', T);
   const pat = pick(seed, ['arpPat', T], ['up', 'updown', 'down', 'alberti', 'skip'], [1, 0.9, 0.5, 0.6, 0.6]);
   const center = 48 + Math.round(G0.cReg * 22);
@@ -138,7 +203,7 @@ export function compSection(S) {
     const next = i + 1 < hits.length ? hits[i + 1].a : total;
     const gap = Math.min(next - h.a, 2 * N);
     const len = G.cLen > 0.93 ? gap : Math.max(0.5, gap * (0.12 + 0.85 * G.cLen));
-    const v = voicing(ch, key, center, G, G.cVoice > 0.75 && ch.use && ch.use.sev);
+    const v = G.cCluster > 0.5 ? clusterVoicing(ch, key, center, S.sk) : voicing(ch, key, center, G, G.cVoice > 0.75 && ch.use && ch.use.sev);
     const vel = (h.change || h.lvl <= 1 ? 0.8 : h.lvl === 2 ? 0.68 : 0.52) * (0.8 + 0.3 * sec.energy);
     if (arp) {
       const nV = v.length, seq = pat === 'up' ? h.k % nV : pat === 'down' ? nV - 1 - (h.k % nV) : pat === 'updown' ? (nV === 1 ? 0 : (h.k % (2 * nV - 2) < nV ? h.k % (2 * nV - 2) : 2 * nV - 2 - (h.k % (2 * nV - 2)))) : pat === 'alberti' ? [0, nV - 1, Math.min(1, nV - 1), nV - 1][h.k % 4] : [0, Math.min(2, nV - 1), Math.min(1, nV - 1), nV - 1][h.k % 4];
@@ -162,7 +227,7 @@ export function padSection(S) {
   chords.forEach((c, i) => {
     const prev = chords[i - 1];
     if (prev && prev.c.root === c.c.root && prev.c.third === c.c.third && c.step % (4 * N) !== 0) { out.filter((o) => o.grp === i - 1).forEach((o) => { o.len += c.len; o.grp = i; }); return; }
-    const v = voicing(c.c, key, 60, { ...G, cVoice: 0.8 }, false);
+    const v = G.cCluster > 0.5 ? clusterVoicing(c.c, key, 68, S.sk) : voicing(c.c, key, 60, { ...G, cVoice: 0.8 }, false);
     v.forEach((note) => out.push({ a: c.step, len: Math.min(c.len, total - c.step), note, vel: 0.5 + 0.25 * sec.energy, dt: 0, grp: i }));
   });
   return out;

@@ -2,7 +2,7 @@
 // Pure and deterministic: the same patch always gives the same song, and nudging a pin changes only the
 // notes whose odds it actually tips.
 import { u, n, clamp, pickMap } from './rng.js';
-import { METERS, stepTime, skeleton, chordName, roman, PERC, KIT, noteName, TIMELINES } from './theory.js';
+import { METERS, stepTime, skeleton, chordName, roman, PERC, KIT, noteName, TIMELINES, TUNINGS } from './theory.js';
 import { SCALES } from './genes.js';
 import { GENRE } from './genres.js';
 import { genomeAt, GROUP_IDS } from './blend.js';
@@ -111,16 +111,26 @@ export function compose(patch) {
     if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
   }
   events.sort((a, b) => a.t - b.t);
+  // free time: the whole band leans on one slowly breathing clock, so parts stay together while the beat stretches.
+  // The warp's slope stays well above -1, so notes never change order.
+  if (base.rubato > 0.02) {
+    const A = base.rubato * 0.6, p1 = u(seed, 'rub', 1) * 6.28, p2 = u(seed, 'rub', 2) * 6.28;
+    const w = (t) => A * (0.6 * Math.sin((6.2832 * t) / 9 + p1) + 0.4 * Math.sin((6.2832 * t) / 14 + p2)) - A * (0.6 * Math.sin(p1) + 0.4 * Math.sin(p2));
+    for (const e of events) { const t1 = e.t + w(e.t), t2 = e.t + e.d + w(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
+  }
   // a note ends before the same instrument strikes the same pitch again, so the old note's release can never land
   // on the new note
   { const lastOf = new Map(); for (const e of events) { const k = e.tr + '|' + e.n, p = lastOf.get(k); if (p && p.t + p.d > e.t - 0.01) p.d = Math.max(0.02, e.t - 0.01 - p.t); lastOf.set(k, e); } }
 
+  // a tuning that is not twelve equal steps, as cents per absolute pitch class
+  const tuneName = pickMap(seed, ['tuning'], base.tuning) || 'equal', rel = TUNINGS[tuneName] || TUNINGS.equal;
+  const tuning = tuneName === 'equal' ? null : { name: tuneName, cents: Array.from({ length: 12 }, (_, pc) => rel[((pc - key) % 12 + 12) % 12]) };
   const names = nameSong(seed);
   const share = patch.rows.map((r, i) => ({ genre: r.genre, name: GENRE[r.genre].name, w: GROUP_IDS.reduce((s, g) => s + rest.W[i][g], 0) / GROUP_IDS.length })).sort((a, b) => b.w - a.w);
   return {
     seed, title: names.title, act: names.act, breed: share.filter((x) => x.w > 0.04).map((x) => x.name).join(' × '),
     bpm, meter: m.id, meterLabel: m.label, beatsPerBar: m.beats, stepsPerBar: N, key, keyName: noteName(key), bars: totalBars, beats: endBeat, seconds: endBeat * spb + 3,
-    arch: form.arch, phrase: form.phrase, sections, events, tracks, share,
+    arch: form.arch, phrase: form.phrase, sections, events, tracks, share, tuning,
     timelineLabel: (name) => (TIMELINES[name] ? TIMELINES[name].label : name),
   };
 }

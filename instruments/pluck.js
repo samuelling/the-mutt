@@ -45,6 +45,18 @@ const PRESETS = {
   koto: P({ bright: 0.7, sustain: 2.5, pick: 0.09, release: 0.5, body: 0.4, bodyF: 450, level: 0.7 }),
   oud: P({ bright: 0.45, sustain: 1.4, pick: 0.13, release: 0.15, body: 0.6, bodyF: 180, oct: 0.25, level: 0.8 }),
   sitar: P({ bright: 0.95, sustain: 7, pick: 0.06, release: 0.6, buzz: 0.8, body: 0.35, bodyF: 600, level: 0.6 }),
+  // Asian plucked and struck strings
+  shamisen: P({ bright: 0.95, sustain: 1.2, pick: 0.05, release: 0.12, body: 0.75, bodyF: 900, buzz: 0.55, thump: 0.3, level: 0.65 }),
+  pipa: P({ bright: 0.85, sustain: 2, pick: 0.08, release: 0.3, body: 0.45, bodyF: 500, level: 0.7 }),
+  yangqin: P({ bright: 0.8, sustain: 4, pick: 0.12, release: 1.5, body: 0.3, bodyF: 600, thump: 0.1, level: 0.65 }),
+  santur: P({ bright: 0.9, sustain: 4.5, pick: 0.1, release: 1.8, body: 0.3, bodyF: 700, oct: 0.3, level: 0.6 }),
+  guqin: P({ bright: 0.25, sustain: 4, pick: 0.2, release: 0.6, body: 0.55, bodyF: 160, vib: 0.3, level: 0.9 }),
+  gayageum: P({ bright: 0.5, sustain: 2.5, pick: 0.18, release: 0.4, body: 0.5, bodyF: 300, vib: 1, level: 0.8 }),
+  veena: P({ bright: 0.75, sustain: 4, pick: 0.08, release: 0.4, buzz: 0.35, body: 0.5, bodyF: 250, vib: 0.6, level: 0.7 }),
+  tanpura: P({ bright: 0.8, sustain: 8, pick: 0.1, release: 2, buzz: 1, body: 0.4, bodyF: 200, level: 0.55 }),
+  dantranh: P({ bright: 0.75, sustain: 3, pick: 0.1, release: 0.5, body: 0.35, bodyF: 500, vib: 0.8, level: 0.7 }),
+  rawap: P({ bright: 0.9, sustain: 1.8, pick: 0.07, release: 0.2, body: 0.7, bodyF: 650, buzz: 0.3, thump: 0.2, oct: 0.3, level: 0.65 }),
+  dombra: P({ bright: 0.6, sustain: 1.2, pick: 0.15, release: 0.12, body: 0.6, bodyF: 300, level: 0.8 }),
 };
 
 const PROCESSOR = `
@@ -164,7 +176,7 @@ registerProcessor('${NAME}', Pluck);
 
 export default {
   id: 'pluck', name: 'Pluck', family: 'Waveguide strings', blurb: 'String bass, electric and nylon guitar, banjo, harp, harpsichord, oud and sitar from one plucked-string model.',
-  drums: false, params: PARAMS, presets: PRESETS,
+  drums: false, micro: true, params: PARAMS, presets: PRESETS,
   async init(ctx) {
     ctx.__muttWorklets = ctx.__muttWorklets || new Set();
     if (ctx.__muttWorklets.has(NAME)) return;

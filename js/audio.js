@@ -102,12 +102,12 @@ export class Rig {
 
   // make sure every track of the song has a live instrument; returns when all are ready
   async ensure(song, onProgress) {
-    this.bpm = song.bpm;
+    this.bpm = song.bpm; this.tuning = song.tuning ? song.tuning.cents : null;
     this.dly.delayTime.value = Math.min(1.9, 0.75 * 60 / song.bpm);
     const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id));
     let done = 0;
     await Promise.all(want.map(async (t) => {
-      let [id, preset] = t.role === 'perc' ? ['pads', t.inst] : t.inst.split(':');
+      let [id, preset] = t.role === 'perc' && !t.inst.includes(':') ? ['pads', t.inst] : t.inst.split(':');
       if (id === 'acoustic' && this.offline) { id = 'pluck'; preset = preset === 'classical' ? 'nylon' : 'clean'; }   // the guitar's hand runs on a live clock
       let def, inst = null;
       try {
@@ -123,7 +123,7 @@ export class Rig {
         g.gain.value = (LEVELS[(id === 'pads' ? 'pads' : id) + ':' + preset] ?? 1);
         g.connect(this.bus[t.role].g);
         inst = def.create(this.ctx, g, params, this.env);
-        this.tracks.set(t.id, { inst, g, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', id, preset });
+        this.tracks.set(t.id, { inst, g, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', micro: !!def.micro, id, preset });
       } catch (e) {
         console.warn('instrument failed', t.inst, e);
         this.tracks.set(t.id, { inst: { noteOn() {}, noteOff() {}, set() {}, allOff() {}, dispose() {} }, role: t.role, failed: true });
@@ -138,9 +138,10 @@ export class Rig {
   play(e, when, deferOff = false) {
     const tr = this.tracks.get(e.tr); if (!tr) return null;
     const spb = 60 / this.bpm, t = when + e.t * spb;
-    tr.inst.noteOn(e.n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000);
+    const n = tr.micro && this.tuning ? e.n + this.tuning[e.n % 12] / 100 : e.n;      // non-equal tunings, on instruments that take them
+    tr.inst.noteOn(n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000);
     let off = null;
-    if (!tr.drums) { const tOff = t + Math.max(0.03, e.d * spb); if (deferOff) off = { inst: tr.inst, n: e.n, t: tOff }; else tr.inst.noteOff(e.n, tOff, tOff * 1000); }
+    if (!tr.drums) { const tOff = t + Math.max(0.03, e.d * spb); if (deferOff) off = { inst: tr.inst, n, t: tOff }; else tr.inst.noteOff(n, tOff, tOff * 1000); }
     if (tr.role === 'drums' && e.n === 36 && this.pumpDepth > 0.02) {
       const p = this.pump.gain, d = this.pumpDepth;
       p.setValueAtTime(1, t); p.linearRampToValueAtTime(1 - d, t + 0.012); p.setTargetAtTime(1, t + 0.03, 0.09 * Math.min(1.5, 120 / this.bpm));

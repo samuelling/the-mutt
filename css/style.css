@@ -15,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 html { background: var(--panel); }
-body { margin: 0; color: var(--ink); font: 15px/1.5 var(--body); background: var(--panel); }
+body { --rail: clamp(2.6rem, 7vw, 5.4rem); margin: 0; padding-left: var(--rail); color: var(--ink); font: 15px/1.5 var(--body); background: var(--panel); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 0.3em 0.95em; }
 button:hover { background: #fff; }
@@ -24,12 +24,13 @@ button.on { background: var(--ink); color: var(--sheet); }
 button.plain { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
 button:disabled { opacity: 0.45; cursor: default; }
 
-.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0.6rem; max-width: 1180px; margin: 0 auto; }
-.brand h1 { font: 500 clamp(2.6rem, 7vw, 4.2rem)/0.9 var(--head); letter-spacing: -0.02em; margin: 0; }
-.brand p { margin: 0.5rem 0 0; color: var(--ink-2); max-width: 34rem; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0.6rem clamp(0.4rem, 2vw, 1.5rem); max-width: 1180px; margin: 0 auto; }
+/* The name runs up the left edge like the lettering on an instrument's end cheek: it reads bottom to top and stays put while the page scrolls. */
+.spine { position: fixed; z-index: 2; left: 0; top: 1.3rem; width: var(--rail); margin: 0; display: flex; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 500 clamp(1.9rem, 5.4vw, 4.2rem)/1 var(--head); letter-spacing: -0.02em; }
+.brand p { margin: 0; color: var(--ink-2); max-width: 34rem; }
 .views { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
-main { max-width: 1180px; margin: 0 auto; padding: 0.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+main { max-width: 1180px; margin: 0 auto; padding: 0.5rem clamp(1rem, 4vw, 3rem) 4rem clamp(0.4rem, 2vw, 1.5rem); }
 .step { border-top: 1.5px solid var(--ink); padding: 1.1rem 0 1.5rem; }
 .step h2 { font: 500 1.35rem/1.2 var(--head); margin: 0 0 0.15rem; display: flex; align-items: center; gap: 0.6rem; }
 .num { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: 0.8em; }

@@ -1,0 +1,173 @@
+{
+ "title": "Harmonica (Hohner Special 20)",
+ "source": "VCSL, Versilian Studios and contributors, CC0",
+ "license": "CC0 1.0",
+ "kind": "pitched",
+ "release": 0.1,
+ "zones": [
+  {
+   "root": 60,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "60_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "60_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 64,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "64_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "64_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 67,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "67_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "72_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "72_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 76,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "76_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "76_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 79,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "79_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "79_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 84,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "84_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "84_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 88,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "88_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "88_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 91,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "91_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "91_127_0.mp3"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 96,
+   "layers": [
+    {
+     "top": 80,
+     "files": [
+      "96_80_0.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "96_127_0.mp3"
+     ]
+    }
+   ]
+  }
+ ]
+}

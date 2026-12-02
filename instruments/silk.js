@@ -53,6 +53,10 @@ const PRESETS = {
   piri: P({ kind: 1, bright: 0.8, noise: 0.12, f1: 850, f2: 1700, f3: 2900, fq: 5, fmix: 0.7, vib: 50, vibRate: 4.5, vibDelay: 0.1, scoop: 90, scoopT: 0.12, glide: 0.1, drift: 8 }),
   shehnai: P({ kind: 1, bright: 0.9, noise: 0.08, f1: 1000, f2: 2200, f3: 3300, fq: 4.5, fmix: 0.65, vib: 30, vibRate: 5.5, scoop: 60, scoopT: 0.1, glide: 0.1 }),
   pinai: P({ kind: 1, bright: 0.8, noise: 0.1, f1: 800, f2: 1700, f3: 2900, fq: 5, fmix: 0.7, vib: 18, vibRate: 5.5, scoop: 40, glide: 0.07 }),
+  // Western double reeds, on the same reed source: the oboe's nasal peaks, the bassoon's dark low ones
+  oboe: P({ kind: 1, bright: 0.75, noise: 0.06, f1: 1100, f2: 2800, f3: 3800, fq: 5, fmix: 0.6, vib: 18, vibRate: 5.5, vibDelay: 0.2, scoop: 15, scoopT: 0.05, glide: 0.04, drift: 2, attack: 0.03 }),
+  englishhorn: P({ kind: 1, bright: 0.6, noise: 0.06, f1: 950, f2: 2300, f3: 3400, fq: 5, fmix: 0.6, vib: 14, vibRate: 5.2, scoop: 15, glide: 0.05, drift: 2, attack: 0.035 }),
+  bassoon: P({ kind: 1, bright: 0.5, noise: 0.07, f1: 450, f2: 1150, f3: 2600, fq: 4.5, fmix: 0.6, vib: 10, vibRate: 5, scoop: 10, glide: 0.05, drift: 2, attack: 0.04 }),
   dungchen: P({ kind: 1, bright: 0.35, noise: 0.12, f1: 220, f2: 500, f3: 1200, fq: 3, fmix: 0.5, vib: 0, scoop: 150, scoopT: 0.3, glide: 0.2, drift: 15, attack: 0.25, release: 0.4 }),
   // bamboo flutes
   shakuhachi: P({ kind: 2, bright: 0.6, noise: 0.5, f1: 900, f2: 1800, f3: 3600, fmix: 0.25, vib: 35, vibRate: 4.2, vibDelay: 0.35, scoop: 90, scoopT: 0.12, glide: 0.1, attack: 0.07, drift: 6 }),

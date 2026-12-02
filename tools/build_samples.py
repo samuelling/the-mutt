@@ -158,7 +158,7 @@ NOTE = {'c': 0, 'c#': 1, 'db': 1, 'd': 2, 'd#': 3, 'eb': 3, 'e': 4, 'f': 5, 'f#'
 
 
 def named(path: str) -> int:
-    m = re.search(r'(?:^|[/_])([A-Ga-g](?:#|b)?)(-?\d)_', path)
+    m = re.search(r'(?:^|[/_])([A-Ga-g](?:#|b)?)(-?\d)[_.]', path)
     return 12 * (int(m.group(2)) + 1) + NOTE[m.group(1).lower()]
 
 
@@ -224,6 +224,22 @@ def piano() -> None:
         if m:
             pick.append((p, {'2': 74, '4': 127}[m.group(3)]))
     pitched('piano', 'VCSL', pick, lambda r: float(np.clip(9 - (r - 36) * 0.09, 2.5, 8)), 96, 0.35, 'Grand piano (Steinway B)', 'VCSL, Versilian Studios and contributors, CC0', lo=24, hi=104)
+
+
+def saxes() -> None:
+    pick = [(p, {'p': 80, 'f': 127}[m.group(1)]) for p in tree('k-weresax') if (m := re.match(r'Samples/alto/[a-g]b?\d_(p|f)_rr1_cnd\.wav$', p))]
+    pitched('altosax', 'k-weresax', pick, 5.0, 96, 0.12, 'Alto saxophone', 'Weresax by Karoryfer Lecolds, CC0')
+    pick = [(p, {'2': 80, '3': 127}[m.group(1)]) for p in tree('VCSL') if (m := re.match(r'Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_[A-G]#?\d_vl([23])_rr1\.wav$', p))]
+    pitched('tenorsax', 'VCSL', pick, 5.0, 96, 0.12, 'Tenor saxophone', 'VCSL, Versilian Studios and contributors, CC0')
+    pick = [(p, {'2': 80, '4': 127}[m.group(1)]) for p in tree('k-bear-sax') if (m := re.match(r'Samples/[a-g]b?\d_vl([24])_rr1\.wav$', p))]
+    pitched('barisax', 'k-bear-sax', pick, 4.0, 96, 0.12, 'Baritone saxophone (1926 Conn)', 'Bear Sax by Karoryfer Lecolds, CC0')
+
+
+def harmonica() -> None:
+    base = 'Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/'
+    pick = [(p, 80) for p in tree('VCSL') if p.startswith(base + 'Normal/') and p.endswith('.wav')]
+    pick += [(p, 127) for p in tree('VCSL') if p.startswith(base + 'Vib/') and p.endswith('.wav')]
+    pitched('harmonica', 'VCSL', pick, 5.0, 96, 0.1, 'Harmonica (Hohner Special 20)', 'VCSL, Versilian Studios and contributors, CC0')
 
 
 # ------------------------------------------------------------------------------------------------- kits
@@ -375,9 +391,13 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['saxes', 'harmonica', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     want = set(sys.argv[1:]) or set(ALL)
+    if 'saxes' in want:
+        saxes()
+    if 'harmonica' in want:
+        harmonica()
     if 'ebass' in want:
         ebass()
     if 'upright' in want:

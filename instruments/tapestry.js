@@ -111,7 +111,7 @@ class Tapestry extends AudioWorkletProcessor {
     const mul = kind === 5 ? [1, 3.93, 9.6] : null;   // vibes: a bar's partials, each with its own phase
     v.ns = mul ? 3 : det.length;
     for (let j = 0; j < 4; j++) { v.dm[j] = mul ? mul[j] || 1 : Math.pow(2, (det[j] || 0) / 1200); v.ph[j] = Math.abs(r(v)); v.vph[j] = Math.abs(r(v)) * TAU; v.vr[j] = 4.8 + 1.4 * Math.abs(r(v)); }
-    for (let j = 0; j < 4; j++) { v.re[j] = Math.cos(TAU * v.ph[j]); v.im[j] = Math.sin(TAU * v.ph[j]); }
+    for (let j = 0; j < 4; j++) { v.re[j] = Math.cos(TAU * v.ph[j]); v.im[j] = Math.sin(TAU * v.ph[j]); v.cr[j] = 1; v.ci[j] = 0; }   // The Mutt: hold the phasor still until the next control tick sets its rate (a zero rotation collapsed it, and the renormalisation then made NaN)
     v.lp[0] = 0; v.lp[1] = 0; v.nz = 0; v.d0 = 0; v.d1 = 0; v.d2 = 0; v.rec = 0; v.fg = 0; v.a2 = 0;
     v.nextDrop = this.dropGap(v);
   }
@@ -160,7 +160,7 @@ class Tapestry extends AudioWorkletProcessor {
             v.inc[j] = base * v.dm[j] * (1 + vibD * vibOn * Math.sin(v.vph[j] + TAU * v.vr[j] * ts) / 1731);
             // the sine recordings run as rotating phasors: a multiply-add a sample, no sin()
             v.cr[j] = Math.cos(TAU * v.inc[j]); v.ci[j] = Math.sin(TAU * v.inc[j]);
-            const m = 1 / Math.hypot(v.re[j], v.im[j]); v.re[j] *= m; v.im[j] *= m;
+            const h = Math.hypot(v.re[j], v.im[j]); if (h > 1e-9) { v.re[j] /= h; v.im[j] /= h; } else { v.re[j] = 1; v.im[j] = 0; }
           }
         }
       }

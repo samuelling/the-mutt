@@ -158,13 +158,18 @@ export function chordName(c, key) {
 const RN = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
 export function roman(c) { const r = RN[c.root]; return c.third === 3 ? r.toLowerCase() : r; }
 
-// ---- percussion sets. voice -> [pads kit, pad note, General MIDI note for export]
+// ---- percussion sets. voice -> [pads kit or instrument:preset, note, General MIDI note for export]
+// HP is the recorded hand percussion (instruments/samples/handperc): tumba 60, conga 62, quinto 64, bongos 66 and
+// 68 (each with its muted stroke one note above), darbuka dum 70 to tek 74, cajon 75-77, frame drums 78-81, djembe
+// 82, clave 83, cowbell 84, agogo 86-87, guiro 88-89, cabasa 90, shaker 91-92, tambourine 93-94, claps 95-96,
+// triangle 97-98.
+const HP = 'sampler:handperc';
 export const PERC = {
-  latin: { low: ['hands', 36, 64], mid: ['hands', 37, 63], high: ['hands', 41, 60], slap: ['hands', 39, 62], time: ['shakers', 44, 75], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56], scrape: ['shakers', 42, 73] },
-  afro: { low: ['hands', 36, 64], mid: ['hands', 37, 63], high: ['hands', 40, 61], slap: ['hands', 39, 62], time: ['shakers', 46, 68], time2: ['shakers', 47, 67], shake: ['shakers', 39, 69], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 49, 56] },
-  tabla: { low: ['tabla', 36, 64], mid: ['tabla', 37, 63], high: ['tabla', 39, 60], slap: ['tabla', 41, 62], time: ['tabla', 45, 61], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 50, 81] },
-  frame: { low: ['hands', 46, 64], mid: ['hands', 47, 63], high: ['hands', 48, 60], slap: ['hands', 51, 62], time: ['hands', 47, 75], shake: ['shakers', 41, 54], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 50, 81] },
-  cajon: { low: ['hands', 43, 64], mid: ['hands', 44, 63], high: ['hands', 45, 60], slap: ['hands', 44, 62], time: ['shakers', 45, 76], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56] },
+  latin: { low: [HP, 60, 64], mid: [HP, 62, 63], high: [HP, 63, 60], slap: [HP, 68, 62], time: [HP, 83, 75], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56], scrape: [HP, 89, 73] },
+  afro: { low: [HP, 82, 64], mid: [HP, 62, 63], high: [HP, 64, 61], slap: [HP, 68, 62], time: [HP, 87, 68], time2: [HP, 86, 67], shake: [HP, 90, 69], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56] },
+  tabla: { low: ['tabla', 36, 64], mid: ['tabla', 37, 63], high: ['tabla', 39, 60], slap: ['tabla', 41, 62], time: ['tabla', 45, 61], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  frame: { low: [HP, 78, 64], mid: [HP, 79, 63], high: [HP, 80, 60], slap: [HP, 81, 62], time: [HP, 81, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  cajon: { low: [HP, 75, 64], mid: [HP, 76, 63], high: [HP, 77, 60], slap: [HP, 77, 62], time: [HP, 96, 39], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 95, 39] },
   orch: { low: ['orchestra', 36, 35], mid: ['orchestra', 43, 47], high: ['orchestra', 37, 38], slap: ['orchestra', 38, 40], time: ['orchestra', 49, 76], shake: ['orchestra', 48, 54], tamb: ['orchestra', 48, 54], bell: ['orchestra', 47, 81], gong: ['orchestra', 46, 52], cym: ['orchestra', 44, 49] },
   junk: { low: ['junkyard', 36, 64], mid: ['junkyard', 38, 63], high: ['junkyard', 42, 60], slap: ['junkyard', 49, 62], time: ['junkyard', 44, 56], shake: ['junkyard', 50, 70], tamb: ['junkyard', 45, 54], bell: ['junkyard', 40, 56] },
   // the synthesized Asian kits (instruments/skins.js): pad notes 60-81
@@ -179,9 +184,13 @@ export const PERC = {
   tibet: { low: ['skins:tibet', 60, 64], mid: ['skins:tibet', 61, 63], high: ['skins:tibet', 62, 60], slap: ['skins:tibet', 63, 62], time: ['skins:tibet', 64, 81], bell: ['skins:tibet', 65, 81], gong: ['skins:tibet', 66, 35], tick: ['skins:tibet', 67, 80], cym: ['skins:tibet', 68, 55] },
   // West African: talking drum, dundun, shekere and bell (synthesized), with the recorded hand drums for chatter
   talking: { low: ['skins:afro', 60, 64], mid: ['skins:afro', 61, 63], high: ['skins:afro', 62, 60], slap: ['skins:afro', 63, 62], time: ['skins:afro', 64, 67], time2: ['skins:afro', 73, 68], bell: ['skins:afro', 65, 67], shake: ['skins:afro', 69, 69], shake2: ['skins:afro', 70, 69], tamb: ['skins:afro', 70, 69] },
+  // the darbuka (doumbek): dum in the middle of the head, tek and ka at the rim, with a riq-like tambourine
+  darbuka: { low: [HP, 70, 64], mid: [HP, 72, 63], high: [HP, 73, 60], slap: [HP, 74, 62], time: [HP, 73, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  // zydeco: the rubboard is scraped (a guiro stands in), and the triangle rings the beat as it does in Cajun bands
+  rubboard: { time: [HP, 88, 74], shake: [HP, 89, 73], shake2: [HP, 89, 73], tamb: [HP, 93, 54], bell: [HP, 97, 81], scrape: [HP, 89, 73] },
   // the salsa band: recorded congas, synthesized timbales on the backbeats and paila on the clave, cowbell
-  timbales: { low: ['hands', 36, 64], mid: ['hands', 37, 63], high: ['hands', 41, 60], slap: ['skins:salsa', 63, 65], time: ['skins:salsa', 64, 75], bell: ['skins:salsa', 65, 56], shake: ['shakers', 36, 70], shake2: ['shakers', 37, 70], tamb: ['skins:salsa', 61, 66], scrape: ['shakers', 42, 73], cym: ['skins:salsa', 68, 49] },
-  shaker: { time: ['shakers', 45, 76], shake: ['shakers', 43, 74], shake2: ['shakers', 42, 73], tamb: ['shakers', 40, 54], bell: ['shakers', 48, 56], scrape: ['shakers', 42, 73] },
+  timbales: { low: [HP, 60, 64], mid: [HP, 62, 63], high: [HP, 63, 60], slap: ['skins:salsa', 63, 65], time: ['skins:salsa', 64, 75], bell: ['skins:salsa', 65, 56], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: ['skins:salsa', 61, 66], scrape: [HP, 89, 73], cym: ['skins:salsa', 68, 49] },
+  shaker: { time: [HP, 83, 75], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56], scrape: [HP, 89, 73] },
 };
 
 // General MIDI drum notes for the kit voices

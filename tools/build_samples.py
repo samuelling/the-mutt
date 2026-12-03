@@ -220,7 +220,7 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
 # back by that much lower, so every note lands on the song's pitch. comb: harmonic sounds, fitted on eight partials;
 # peak: tines and bars, whose overtones are not harmonic, so only the fundamental counts. Piano stays as recorded
 # (its top octaves are stretched on purpose), and timpani and bells have no single partial to trust.
-RETUNE = {'eguitar': 'comb', 'eguitarmute': 'comb', 'jazzguitar': 'comb', 'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'harmonica': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
+RETUNE = {'dantranh': 'comb', 'eguitar': 'comb', 'eguitarmute': 'comb', 'jazzguitar': 'comb', 'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'harmonica': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
 
 
 def decoded(path: Path) -> np.ndarray:
@@ -302,12 +302,143 @@ def guitars() -> None:
     pitched('jazzguitar', 'k-emilyguitar', pick, 4.0, 96, 0.1, 'Electric guitar, hollow body, flatwound strings, recorded direct', 'Emilyguitar by Karoryfer Lecolds, CC0', onset=0.25, pre=0.004, even=0.8)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Hand percussion, a marching kit and a rack of snares: voices gathered by file-name pattern from libraries whose
+# folders are laid out in other ways than the drum kits above.
+DYN = {'pp': 1, 'p': 2, 'mp': 3, 'mf': 4, 'f': 5, 'ff': 6, 'fff': 7}
+
+
+def voice(repo: str, folder: str, pattern: str | None = None, files: list[list[str]] | None = None, maxlen: float = 1.2, notes: list[int] = (), want: int = 3, rr: int = 2,
+          mics: dict[str, float] | None = None, choke: str | None = None) -> dict:
+    """pattern: a regex on the file name with optional named groups v (velocity: a number or pp..fff), r (round
+    robin) and m (microphone, weighed by mics). files: the layers spelled out, softest first, each a list of takes."""
+    if files is not None:
+        layers = [(i + 1, [[(f'{folder}/{f}', 1.0)] for f in takes[:max(rr, 1)]]) for i, takes in enumerate(files)]
+    else:
+        by: dict[int, dict[str, list]] = {}
+        for pth in tree(repo):
+            if not pth.startswith(folder + '/'):
+                continue
+            m = re.fullmatch(pattern + r'\.(?:wav|flac)', pth[len(folder) + 1:])
+            if not m:
+                continue
+            g = m.groupdict()
+            v = g.get('v') or '1'
+            vl = DYN[v] if v in DYN else int(v)
+            mic = g.get('m')
+            if mics is not None and mic not in mics:
+                continue
+            by.setdefault(vl, {}).setdefault(g.get('r') or '1', []).append((pth, mics[mic] if mics else 1.0))
+        vls = sorted(by)
+        if not vls:
+            raise SystemExit(f'nothing for {repo} {folder} {pattern}')
+        chosen = sorted({vls[round(i * (len(vls) - 1) / max(1, want - 1))] for i in range(want)})
+        layers = [(vl, [by[vl][r] for r in sorted(by[vl])[:rr]]) for vl in chosen]
+    return {'repo': repo, 'layers': layers, 'maxlen': maxlen, 'notes': list(notes), **({'choke': choke} if choke else {})}
+
+
+V, SW, FS = 'VCSL', 'k-swirly-drums', 'k-frankensnare'
+MEM, IDI = 'Membranophones/Struck Membranophones', 'Idiophones/Struck Idiophones'
+VR = r'_v(?P<v>\d)_rr(?P<r>\d)'
+
+
+def handperc() -> None:
+    """Congas, bongos, darbuka, frame drums, cajon, djembe and the small percussion of a Latin, African or Middle
+    Eastern band, each with soft-to-loud layers and alternating takes so a pattern never repeats one recording."""
+    c, bo, da, fr, ca = MEM + '/Conga', MEM + '/Bongos', MEM + '/Darbuka', MEM + '/Frame Drum', IDI + '/Cajon'
+    vs = {
+        'tumba': voice(V, c, 'Tumba_HitN' + VR + '_Sum', notes=[60]), 'tumbaMute': voice(V, c, 'Tumba_HitFM' + VR + '_Sum', notes=[61]),
+        'conga': voice(V, c, 'Conga_HitN' + VR + '_Sum', notes=[62]), 'congaMute': voice(V, c, 'Conga_HitFM' + VR + '_Sum', notes=[63]),
+        'quinto': voice(V, c, 'Quinto_HitN' + VR + '_Sum', notes=[64]), 'quintoMute': voice(V, c, 'Quinto_HitFM1' + VR + '_Sum', notes=[65]),
+        'bongoL': voice(V, bo, 'BongoL_Hit1' + VR + '_Mid', notes=[66]), 'bongoLMute': voice(V, bo, 'BongoL_HitMuted2' + VR + '_Mid', notes=[67]),
+        'bongoH': voice(V, bo, 'BongoH_Hit1' + VR + '_Mid', notes=[68]), 'bongoHMute': voice(V, bo, 'BongoH_HitMuted1' + VR + '_Mid', notes=[69]),
+        # the darbuka's strokes from the deep open dum to the sharp tek at the rim (ordered by how bright they measure)
+        'dum': voice(V, da, r'Darbuka_1_hit_vl(?P<v>\d)_rr(?P<r>\d)', notes=[70]), 'dumMute': voice(V, da, r'Darbuka_4_hit_vl(?P<v>\d)_rr(?P<r>\d)', notes=[71]),
+        'darMid': voice(V, da, r'Darbuka_5_hit_vl(?P<v>\d)_rr(?P<r>\d)', notes=[72]), 'ka': voice(V, da, r'Darbuka_3_hit_vl(?P<v>\d)_rr(?P<r>\d)', notes=[73]),
+        'tek': voice(V, da, r'Darbuka_2_hit_vl(?P<v>\d)_rr(?P<r>\d)', notes=[74]),
+        'cajonBass': voice(V, ca, r'Cajon_hit3_(?P<v>pp|p|mp|mf|f|ff|fff)_rr(?P<r>\d)', notes=[75]), 'cajonLow': voice(V, ca, r'Cajon_hit2_(?P<v>pp|p|mp|mf|f|ff|fff)_rr(?P<r>\d)', notes=[76]),
+        'cajonSlap': voice(V, ca, r'Cajon_hit1_(?P<v>pp|p|mp|mf|f|ff|fff)_rr(?P<r>\d)', notes=[77]),
+        'frame': voice(V, fr, 'HDrumL_Hit' + VR + '_Sum', maxlen=1.8, notes=[78]), 'frameMute': voice(V, fr, 'HDrumL_HitMuted' + VR + '_Sum', notes=[79]),
+        'frameS': voice(V, fr, 'HDrumS_Hit' + VR + '_Sum', maxlen=1.5, notes=[80]), 'frameSMute': voice(V, fr, 'HDrumS_HitMuted' + VR + '_Sum', notes=[81]),
+        'djembe': voice(SW, 'Samples/djembe', r'djembe_vl(?P<v>\d+)_rr(?P<r>\d)', want=4, notes=[82]),
+        'clave': voice(V, IDI + '/Claves', r'Claves1_Hit_v(?P<v>\d)_rr1_Mid', maxlen=0.6, notes=[83]),
+        'cowbell': voice(V, IDI + '/Cowbells', r'Cowbell1_Normal_v(?P<v>\d)_rr1_Mid', notes=[84]), 'cowbellMute': voice(V, IDI + '/Cowbells', r'Cowbell1_Muted_v(?P<v>\d)_rr1_Mid', maxlen=0.6, notes=[85]),
+        'agogoH': voice(V, IDI + '/Agogo Bells', r'Agogo_High_v(?P<v>\d)_rr1_Mid', notes=[86]), 'agogoL': voice(V, IDI + '/Agogo Bells', r'Agogo_Low_v(?P<v>\d)_rr1_Mid', notes=[87]),
+        'guiro': voice(V, IDI + '/Guiro', files=[['Guiro_Med_rr1_Mid.wav', 'Guiro_Slow_rr2_Mid.wav', 'Legacy/guiro_long.wav']], rr=3, maxlen=0.9, notes=[88]),
+        'guiroShort': voice(V, IDI + '/Guiro', files=[['Guiro_Hit_rr1_Mid.wav', 'Guiro_Hit_rr2_Mid.wav', 'Guiro_Fast_rr1_Mid.wav', 'Legacy/guiro_short2.wav']], rr=4, maxlen=0.4, notes=[89]),
+        'cabasa': voice(V, IDI + '/Cabasa', r'Cabasa1_Hit_rr(?P<r>\d)_Mid', maxlen=0.4, notes=[90]),
+        'shakerDown': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Down_rr(?P<r>\d)', maxlen=0.4, notes=[91]),
+        'shakerUp': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Up_rr(?P<r>\d)', maxlen=0.4, notes=[92]),
+        'tamb': voice(V, IDI + '/Tambourine 1', r'Tamb1_Hit_v(?P<v>\d)_rr1_Mid', maxlen=0.7, notes=[93]), 'tambShake': voice(V, IDI + '/Tambourine 1', r'Tamb1_Shake_rr(?P<r>\d)_Mid', maxlen=0.6, notes=[94]),
+        'claps': voice(V, IDI + '/Claps', r'Clap_rr(?P<r>\d)', rr=6, maxlen=0.6, notes=[95]), 'clap': voice(V, IDI + '/Claps', r'SoloClap_vl(?P<v>\d)', want=4, maxlen=0.5, notes=[96]),
+        'triangle': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp.wav'], ['Legacy/1/triangle1_hit_mp.wav', 'Legacy/1/triangle1_hit_mp_pt3.wav'], ['Legacy/1/triangle1_hit_mf_pt2.wav']], maxlen=1.6, notes=[97]),
+        'triangleMute': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp_muted.wav'], ['Legacy/1/triangle1_hit_mp_muted1.wav', 'Legacy/1/triangle1_hit_mp_muted2.wav']], maxlen=0.4, notes=[98]),
+    }
+    kit('handperc', 'Hand drums and small percussion', 'VCSL by Versilian Studios and contributors (CC0); djembe from Swirly Drums by Karoryfer Lecolds (CC0)', vs)
+
+
+def marching() -> None:
+    """A drum line: a rope-tensioned field snare, a marching bass drum and a pair of clash cymbals. There is no
+    hi-hat in a parade, so the notes a kit would put on one are soft taps on the snare, as the drum line plays them."""
+    rs = MEM + '/Snare Drum, Rope Tension'
+    mk = {'beater': 1.0, 'reso': 0.7}
+    taps = voice(V, rs, r'(?:Hi|Low)/RopeSnare_hi_sn_Main_vl(?P<v>[12])_rr(?P<r>\d)', want=2, maxlen=0.5)
+    vs = {
+        'kick': voice(SW, 'Samples/marching_kick', r'marching_kick_vl(?P<v>\d+)_rr(?P<r>\d)_(?P<m>beater|reso)', mics=mk, want=4, maxlen=1.0, notes=[35, 36]),
+        'snare': voice(V, rs, r'(?:Hi|Low)/RopeSnare_hi_sn_Main_vl(?P<v>\d)_rr(?P<r>\d)', want=4, maxlen=1.0, notes=[38, 40]),
+        'rim': voice(V, rs, r'RopeSnare_sidestick_Main_vl(?P<v>\d)_rr(?P<r>\d)', maxlen=0.4, notes=[37]),
+        'clap': voice(V, rs, r'RopeSnare_stick_Main_vl(?P<v>\d)_rr(?P<r>\d)', maxlen=0.3, notes=[39]),
+        'chh': {**taps, 'notes': [42]}, 'phh': {**taps, 'notes': [44]}, 'ohh': {**voice(V, rs, r'(?:Hi|Low)/RopeSnare_low_tsn_Main_vl(?P<v>[12])_rr(?P<r>\d)', want=2, maxlen=0.6), 'notes': [46]},
+        'ride': {**taps, 'notes': [51, 53, 59]},
+        'tomL': voice(V, rs, r'(?:Hi|Low)/RopeSnare_low_ns_Main_vl(?P<v>\d)_rr(?P<r>\d)', maxlen=1.0, notes=[41, 43, 45]),
+        'tomH': voice(V, rs, r'(?:Hi|Low)/RopeSnare_low_sn_Main_vl(?P<v>\d)_rr(?P<r>\d)', maxlen=1.0, notes=[47, 48, 50]),
+        'crash': voice(V, IDI + '/Clash Cymbals 1', files=[['cymbal_crash1_pp1.wav', 'cymbal_crash1_pp2.wav'], ['cymbal_crash1_mf1.wav', 'cymbal_crash1_mf2.wav'], ['cymbal_crash1_ff2.wav', 'cymbal_crash1_ff3.wav']], maxlen=2.6, notes=[49, 52, 55, 57]),
+    }
+    kit('marching', 'Field drums (rope-tension snare, marching bass drum, clash cymbals)', 'Rope-tension snare and clash cymbals from VCSL (CC0); marching bass drum from Swirly Drums by Karoryfer Lecolds (CC0)', vs)
+    # the modern corps: the rope drum is deep and dark, so this line has a deep metal snare in its place, the rope
+    # drum with its snares off for the tenors, and soft taps on that same snare where a kit would have a hi-hat
+    fm = {'top': 1.0, 'btm': 0.35, 'oh': 0.5}
+    tap = voice(FS, 'Samples/14a_basic', r'(?P<m>top|btm|oh)/sn_vl(?P<v>[123])_rr(?P<r>\d)', mics=fm, want=2, maxlen=0.5)
+    line = {**vs, 'snare': {**piece(FS, 'Samples/14a_basic', 'sn', fm, 4, 2, 1.0), 'notes': [38, 40]}, 'rim': {**piece(FS, 'Samples/14a_basic', 'ss', fm, 2, 2, 0.5), 'notes': [37]},
+            'chh': {**tap, 'notes': [42]}, 'phh': {**tap, 'notes': [44]}, 'ohh': {**voice(FS, 'Samples/14a_basic', r'(?P<m>top|btm|oh)/sn_vl(?P<v>[45])_rr(?P<r>\d)', mics=fm, want=2, maxlen=0.6), 'notes': [46]},
+            'ride': {**tap, 'notes': [51, 53, 59]}, 'clap': {**piece(FS, 'Samples/14a_rimshot', 'sr', fm, 3, 2, 1.0), 'notes': [39]}}   # the accent a kit claps is a rimshot here
+    kit('drumline', 'Marching drum line (corps snare, tenors, bass drum, clash cymbals)', 'Snare from Frankensnare and bass drum from Swirly Drums, both by Karoryfer Lecolds (CC0); tenors and clash cymbals from VCSL (CC0)', line)
+
+
+# A rack of other snare drums. A style's kit can swap one in for its own snare (and its cross-stick): the drum itself
+# changes, which tuning and equalising one snare cannot do.
+SNARES = {
+    'snare_small': ('10_basic', 'sn', '10_basic', '10 x 6 inch ash: small, high and short'),
+    'snare_piccolo': ('12_basic', 'sn', '12_basic', '12 x 5 inch steel: bright, ringing crack'),
+    'snare_maple': ('14d_basic', 'sn', '14d_basic', '14 x 5 inch maple: the all-round snare'),
+    'snare_dead': ('14p_muted', 'sm', '14p_basic', '14 x 6.5 inch maple, muted: the dry, fat snare of the 1970s'),
+    'snare_deep': ('14a_basic', 'sn', '14a_basic', '14 x 8 inch aluminium: deep and loud'),
+    'snare_tamb': ('13b_tamb', 'sn', '13b_basic', '13 x 9 inch birch with a tambourine on the head'),
+}
+
+
+def snares() -> None:
+    mics = {'top': 1.0, 'btm': 0.35, 'oh': 0.5}
+    for name, (folder, art, ssfolder, what) in SNARES.items():
+        vs = {'snare': {**piece(FS, 'Samples/' + folder, art, mics, 4, 2, 1.0), 'notes': [38, 40]}}
+        try:
+            vs['rim'] = {**piece(FS, 'Samples/' + ssfolder, 'ss', mics, 2, 2, 0.5), 'notes': [37]}
+        except SystemExit:
+            pass
+        kit(name, 'Snare drum, ' + what, 'Frankensnare by Karoryfer Lecolds (CC0)', vs)
+
+
 # The balance of a kit, as an engineer would set it: the libraries give every microphone at its recorded level, so a
 # hi-hat's close mic comes out as loud as the snare. Each voice's loudness is measured the way the ear weighs it
 # (A-weighted, first 150 ms, loudest layer) against the snare and moved to its place in a mix; the kick is matched to
 # the snare by peak. The gains go in the kit's map and the sampler applies them, so nothing is re-encoded.
 MIX = {'rim': -5, 'clap': -1, 'chh': -12, 'phh': -16, 'ohh': -8, 'ride': -11, 'bell': -9, 'crash': -5, 'tomH': -1, 'tomM': -1, 'tomL': -1}
-KITS = ['rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+KITS = ['rock', 'brushes', 'funk', 'gated', 'linn', 'sp', 'marching', 'drumline', 'handperc'] + ['snare_' + x for x in ('small', 'piccolo', 'maple', 'dead', 'deep', 'tamb')]
+# Hand percussion, in dB against a kit's snare: open drum tones sit just under it, muted strokes and bells further
+# back, and anything shaken or scraped well behind, where a percussionist's own hands would leave it.
+PERC_MIX = {**{k: -5 for k in ('tumbaMute', 'congaMute', 'quintoMute', 'bongoLMute', 'bongoHMute', 'dumMute', 'frameMute', 'frameSMute', 'darMid', 'cajonLow')},
+            'clave': -6, 'cowbell': -7, 'cowbellMute': -8, 'agogoH': -7, 'agogoL': -7, 'guiro': -6, 'guiroShort': -10, 'cabasa': -10, 'shakerDown': -11, 'shakerUp': -12,
+            'tamb': -8, 'tambShake': -10, 'claps': -3, 'clap': -4, 'triangle': -9, 'triangleMute': -11}
 
 
 def aweighted(x: np.ndarray) -> np.ndarray:
@@ -329,15 +460,34 @@ def balance(name: str) -> None:
 
     def peak(v: dict) -> float:
         return float(np.mean([20 * np.log10(np.max(np.abs(x)) + 1e-9) for x in top(v)]))
+    if 'snare' not in m['voices']:
+        # hand percussion has no snare to hang the mix on: each voice is set against the funk kit's balanced snare.
+        # A scrape or a shake swells after it starts, so these are measured over their loudest 150 ms, not their first.
+        def loudest(v: dict) -> float:
+            r = []
+            for x in top(v):
+                e = np.cumsum(aweighted(np.pad(x, (0, SR))[:SR]) ** 2)
+                n = int(0.15 * SR)
+                r.append(10 * np.log10(np.max(e[n:] - e[:-n]) / n + 1e-18))
+            return float(np.mean(r))
+        ref = json.loads((OUT / 'funk' / 'map.json').read_text())['snareLoud']
+        for vn, v in m['voices'].items():
+            v['gain'] = round(10 ** (min(ref + PERC_MIX.get(vn, -3) - loudest(v), -1 - peak(v)) / 20), 3)   # and no voice peaks above a kit's kick
+        (out / 'map.json').write_text(json.dumps(m, indent=1))
+        print(f'{name}: balanced against the funk snare, gains', {k: v['gain'] for k, v in m['voices'].items()})
+        return
     sn = m['voices']['snare']
     sl, sp = loud(sn), peak(sn)
-    db = {'snare': 0.0, 'kick': sp + 1.0 - peak(m['voices']['kick'])}
+    db = {'snare': 0.0}
+    if 'kick' in m['voices']:
+        db['kick'] = sp + 1.0 - peak(m['voices']['kick'])
     for vn, v in m['voices'].items():
         if vn in MIX:
             db[vn] = MIX[vn] - (loud(v) - sl)
     lift = -2 - sp                                          # the whole kit is then set so its snare peaks 2 dB under full scale
     for vn, v in m['voices'].items():
         v['gain'] = round(10 ** ((db.get(vn, 0) + lift) / 20), 3)
+    m['snareLoud'] = round(sl + lift, 1)                    # how loud the balanced snare is: a swapped-in snare is matched to it
     (out / 'map.json').write_text(json.dumps(m, indent=1))
     print(f'{name}: balanced (dB)', {k: round(v + lift, 1) for k, v in db.items()})
 
@@ -412,6 +562,13 @@ def african() -> None:
     pick = [(p, {'1': 70, '3': 127}.get(m.group(1), 100)) for p in tree('VCSL') if p.startswith(B) and (m := re.search(r'_vl([13])_rr1_', p))]
     pick = pick or [(p, 110) for p in tree('VCSL') if p.startswith(B) and p.endswith('.wav')]
     pitched('balafon', 'VCSL', pick, 2.0, 96, 0.5, 'Balafon', 'VCSL, Versilian Studios and contributors, CC0')
+
+
+def dantranh() -> None:
+    """The Vietnamese zither, plucked: every third string or so, three dynamics."""
+    vel = {'mf': 80, 'f': 105, 'ff': 127}
+    fs = [(p, vel[m.group(1)]) for p in tree(V) if (m := re.search(r'Zithers/Dan Tranh/Normal/[A-Ga-g]#?\d_(mf|f|ff)_1\.wav$', p))]
+    pitched('dantranh', V, fs, 4.0, 80, 0.5, 'Dan tranh (Vietnamese zither)', 'VCSL by Versilian Studios and contributors, CC0', onset=0.25, pre=0.004, even=0.8)
 
 
 def harmonica() -> None:
@@ -570,7 +727,7 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     if sys.argv[1:2] == ['balance']:                         # set each kit's mix from the built MP3s
         for nm in sys.argv[2:] or KITS:
@@ -589,6 +746,14 @@ if __name__ == '__main__':
         saxes()
     if 'harmonica' in want:
         harmonica()
+    if 'dantranh' in want:
+        dantranh()
+    if 'handperc' in want:
+        handperc()
+    if 'marching' in want:
+        marching()
+    if 'snares' in want:
+        snares()
     if 'guitars' in want:
         guitars()
     if 'ebass' in want:
@@ -598,7 +763,7 @@ if __name__ == '__main__':
     if 'piano' in want:
         piano()
     kits(want)
-    built = {'guitars': ['eguitar', 'eguitarmute', 'jazzguitar'], 'ebass': ['ebass', 'ebassmute'], 'upright': ['upright'], 'saxes': ['barisax'], 'african': ['kalimba', 'mbira', 'balafon']}
+    built = {'dantranh': ['dantranh'], 'guitars': ['eguitar', 'eguitarmute', 'jazzguitar'], 'ebass': ['ebass', 'ebassmute'], 'upright': ['upright'], 'saxes': ['barisax'], 'african': ['kalimba', 'mbira', 'balafon']}
     for step, names in built.items():                       # every build ends by recording the tuning it measured
         if step in want:
             for nm in names:

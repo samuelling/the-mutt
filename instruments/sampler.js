@@ -43,34 +43,54 @@ const PRESETS = {
   // sampling drum machines: real drums through the early converters (linn and sp are built that way), voiced as the
   // DMX (punchier, drier than the Linn) and the MPC60 (cleaner and rounder than the SP-1200)
   dmx: P('linn', { desk: 'dmx' }), mpc: P('sp', { desk: 'mpc', tone: 14000 }),
+  // drum lines: the old field drums (a deep rope-tension snare, marching bass drum, clash cymbals), the modern corps
+  // with a metal snare, and that corps cranked high and dry as a pipe band's side drums are
+  marching: P('marching', { desk: 'march' }), drumline: P('drumline', { desk: 'corps' }), pipeband: P('drumline', { desk: 'pipes' }),
+  // congas, bongos, darbuka, frame drums, cajon, djembe and the small percussion, recorded (notes 60 to 98)
+  handperc: P('handperc'),
+  // the Vietnamese zither, with the left hand's vibrato on a ringing string
+  dantranh: P('dantranh', { release: 2, vib: 12 }),
+};
+// The snare a style's drummer would bring. A desk can name one of these and it replaces the kit's own snare and
+// cross-stick: a different drum, not the same drum retuned (see SNARES in tools/build_samples.py).
+const SWAP = {
+  reggae: 'snare_piccolo', afro: 'snare_piccolo', breaks: 'snare_piccolo', fusion: 'snare_piccolo', latin: 'snare_small',
+  motown: 'snare_tamb', soul: 'snare_dead', disco: 'snare_dead', pop: 'snare_maple', indie: 'snare_maple', garage: 'snare_maple', punk: 'snare_maple', country: 'snare_maple',
+  metal: 'snare_deep', arena: 'snare_deep',
 };
 
 // The mixing desk for a recorded kit: what a drummer and an engineer do to make one kit suit a style. Per group of
 // voices: tune (semitones), gain (dB), damp (seconds: tape or a wallet on the head shortens the ring), and an
 // equaliser. kick: low = the thump around 65 Hz, click = the beater around 3.5 kHz. snare: body around 200 Hz,
 // crack = the wires and stick above 5 kHz. hats and cym: gain, and tone = a low-pass that takes the edge off.
+// The snare tunings are for the drum each style swaps in (SWAP above): measured, the funk kit's own snare sits at
+// 177 Hz and the swapped ones at 205 (deep), 260 (maple and the muted one), 275 (piccolo) and 293 Hz (the 10-inch).
 const DESK = {
   // rock family (the big 24-inch kit)
-  metal: { kick: { tune: 1, low: 2, click: 9, damp: 0.16 }, snare: { tune: 2, body: 1, crack: 4 }, hats: { gain: -2, tone: 11000 }, cym: { gain: 1 }, toms: { tune: -1, gain: 1 } },
-  punk: { kick: { click: 4, damp: 0.2 }, snare: { tune: 3, crack: 3, damp: 0.25 }, hats: { gain: 1 }, cym: { gain: 2 } },
-  arena: { kick: { tune: -1, low: 4, click: 3 }, snare: { tune: -2, body: 4, crack: 2 }, toms: { tune: -2, gain: 2 }, cym: { gain: 1 } },
-  garage: { kick: { low: 1, click: -2 }, snare: { tune: 1, body: 2, crack: -1 }, hats: { tone: 9000 }, cym: { tone: 10000 } },
-  indie: { kick: { low: 1, damp: 0.25 }, snare: { tune: 1, crack: 1, damp: 0.3 }, hats: { gain: -1 } },
+  metal: { kick: { tune: 1, low: 2, click: 9, damp: 0.16 }, snare: { tune: 1, body: 1, crack: 3 }, hats: { gain: -2, tone: 11000 }, cym: { gain: 1 }, toms: { tune: -1, gain: 1 } },
+  punk: { kick: { click: 4, damp: 0.2 }, snare: { tune: 1, crack: 1, damp: 0.25, gain: -1.5 }, hats: { gain: 1 }, cym: { gain: 2 } },
+  arena: { kick: { tune: -1, low: 4, click: 3 }, snare: { tune: -2, body: 4, crack: 2, gain: -1 }, toms: { tune: -2, gain: 2 }, cym: { gain: 1 } },
+  garage: { kick: { low: 1, click: -2 }, snare: { tune: -1, body: 2, crack: -2, gain: -1.5 }, hats: { tone: 9000 }, cym: { tone: 10000 } },
+  indie: { kick: { low: 1, damp: 0.25 }, snare: { damp: 0.3, gain: -1.5 }, hats: { gain: -1 } },
   // funk family (the tight 20-inch kit)
-  soul: { kick: { tune: -2, low: 4, click: -3 }, snare: { tune: -2, body: 4, crack: -1 }, hats: { gain: -1, tone: 9000 } },
-  motown: { kick: { tune: -1, low: 2, click: -4, gain: -1 }, snare: { tune: 2, body: 1, crack: 2 }, hats: { gain: -2, tone: 9500 } },
-  reggae: { kick: { tune: -3, low: 6, click: -8, damp: 0.3 }, snare: { tune: 5, body: -2, crack: 3, damp: 0.5 }, hats: { gain: -1, tone: 10000 }, toms: { tune: 3 } },
-  disco: { kick: { low: 3, click: 2, damp: 0.16 }, snare: { tune: -1, body: 3, crack: 1, damp: 0.18 }, hats: { gain: 2 }, toms: { tune: 2 } },
-  latin: { kick: { gain: -3, click: -2, damp: 0.18 }, snare: { tune: 4, crack: 3, gain: -1 }, hats: { gain: -1 }, toms: { tune: 4 } },
-  afro: { kick: { low: 1, damp: 0.18 }, snare: { tune: 3, crack: 2, gain: -1, damp: 0.2 }, hats: { gain: 1 } },
-  breaks: { kick: { tune: 1, low: 2, click: 3, damp: 0.14 }, snare: { tune: 4, body: 1, crack: 5, damp: 0.2 }, hats: { gain: 1 } },
-  fusion: { kick: { low: 1, click: 3, damp: 0.16 }, snare: { tune: 3, crack: 3 }, toms: { tune: 2 } },
-  country: { kick: { low: 2, click: -3 }, snare: { tune: 1, body: 2 }, hats: { gain: -2, tone: 9000 } },
-  pop: { kick: { low: 3, click: 2, damp: 0.2 }, snare: { body: 2, crack: 3 }, hats: { gain: -1 } },
+  soul: { kick: { tune: -2, low: 4, click: -3 }, snare: { tune: -4, body: 4, crack: -1, gain: -2 }, hats: { gain: -1, tone: 9000 } },
+  motown: { kick: { tune: -1, low: 2, click: -4, gain: -1 }, snare: { tune: 4, body: 1 }, hats: { gain: -2, tone: 9500 } },
+  reggae: { kick: { tune: -3, low: 6, click: -8, damp: 0.3 }, snare: { tune: 2, body: -2, crack: 1, damp: 0.5 }, hats: { gain: -1, tone: 10000 }, toms: { tune: 3 } },
+  disco: { kick: { low: 3, click: 2, damp: 0.16 }, snare: { tune: -2, body: 3, crack: 1, damp: 0.18, gain: -1 }, hats: { gain: 2 }, toms: { tune: 2 } },
+  latin: { kick: { gain: -3, click: -2, damp: 0.18 }, snare: { tune: 2, crack: 1, gain: -1 }, hats: { gain: -1 }, toms: { tune: 4 } },
+  afro: { kick: { low: 1, damp: 0.18 }, snare: { tune: 1, gain: -1, damp: 0.2 }, hats: { gain: 1 } },
+  breaks: { kick: { tune: 1, low: 2, click: 3, damp: 0.14 }, snare: { tune: 1, body: 1, crack: 3, damp: 0.2 }, hats: { gain: 1 } },
+  fusion: { kick: { low: 1, click: 3, damp: 0.16 }, snare: { crack: 1 }, toms: { tune: 2 } },
+  country: { kick: { low: 2, click: -3 }, snare: { tune: -1, body: 2, gain: -2 }, hats: { gain: -2, tone: 9000 } },
+  pop: { kick: { low: 3, click: 2, damp: 0.2 }, snare: { body: 2, crack: 1, gain: -2 }, hats: { gain: -1 } },
   // the brush kit with the bass drum tuned up and left to sing, as a jazz drummer has it
   dmx: { kick: { tune: 2, low: 2, click: 4, damp: 0.13 }, snare: { tune: -1, body: 3, crack: 2, damp: 0.16 }, hats: { gain: -1, tone: 9500 }, toms: { tune: 1 } },
   mpc: { kick: { low: 4, click: 1 }, snare: { body: 2, crack: 2 }, hats: { gain: -1 } },
   jazz: { kick: { tune: 5, gain: -4, click: -4 }, snare: { tune: 1 }, hats: { gain: -2 }, cym: { gain: 3 } },
+  // the field drums with their wires brought forward; the corps snare tuned up; a pipe band's side drums, cranked high and dry
+  march: { kick: { low: 2 }, snare: { tune: 2, body: -3, crack: 6 }, hats: { tune: 2 } },
+  corps: { kick: { low: 2 }, snare: { tune: 3, crack: 2 }, hats: { tune: 3 } },
+  pipes: { kick: { low: 2 }, snare: { tune: 6, body: -3, crack: 4, damp: 0.22 }, hats: { tune: 6 }, toms: { tune: 3 } },
 };
 // These kits' bass drums are big and tuned very low: their fundamental sits near 29 Hz, under what most speakers
 // (and all laptops and phones) can play, so the kick was felt on a subwoofer and missing everywhere else. Each kit's
@@ -116,12 +136,19 @@ export default {
   id: 'sampler', name: 'Sampler', family: 'Recorded instruments', micro: true, perPreset: true,
   blurb: 'Recorded electric and upright bass, a Steinway grand, and acoustic drum kits from rock to brushes, plus the same drums through early PCM drum machines. All CC0.',
   params: PARAMS, presets: PRESETS,
-  async init(ctx, params) { await setFor(ctx, (params && params.set) || 'piano'); },
+  async init(ctx, params) { const sw = params && SWAP[params.desk]; await Promise.all([setFor(ctx, (params && params.set) || 'piano'), sw ? setFor(ctx, sw).catch(() => null) : null]); },
   create(ctx, out, init = {}) {
     const p = { ...PRESETS.piano, ...init };
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = p.tone;
     const master = ctx.createGain(); master.gain.value = p.level; lp.connect(master); master.connect(out);
     let S = null; setFor(ctx, p.set).then((s) => { S = s; }).catch(() => {});
+    // the style's own snare, if its desk names one: matched in loudness to the snare it replaces, so the rest of
+    // the kit's balance still holds. If it fails to load, the kit's own snare plays.
+    let W = null;
+    if (SWAP[p.desk]) Promise.all([setFor(ctx, p.set), setFor(ctx, SWAP[p.desk])]).then(([s, w]) => {
+      const match = Math.pow(10, ((s.map.snareLoud ?? 0) - (w.map.snareLoud ?? 0)) / 20);
+      W = new Map(); for (const [n, v] of w.byNote) W.set(n, { ...v, gain: (v.gain ?? 1) * match, bufs: w.bufs });
+    }).catch(() => {});
     // a kit with a desk: each group of drums gets its own equaliser on the way to the kit's output
     const desk = p.desk ? DESK[p.desk] : null, strip = {};
     if (desk) {
@@ -156,9 +183,9 @@ export default {
         t = t ?? ctx.currentTime;
         const k = Math.max(1, vel);
         if (S.map.kind === 'kit') {
-          const voice = S.byNote.get(Math.round(note)) || S.byNote.get(STANDIN[Math.round(note)]); if (!voice) return;
+          const n = Math.round(note), voice = (W && W.get(n)) || S.byNote.get(n) || S.byNote.get(STANDIN[n]); if (!voice) return;
           const layer = voice.layers.find((l) => k <= l.top) || voice.layers[voice.layers.length - 1];
-          const buf = S.bufs.get(layer.files[rr++ % layer.files.length]); if (!buf) return;
+          const buf = (voice.bufs || S.bufs).get(layer.files[rr++ % layer.files.length]); if (!buf) return;
           if (voice.choke === 'hh') { for (const v of hats) stop(v, t, 0.01); hats.clear(); }
           // the balance an engineer sets (voice.gain, measured by tools/build_samples.py balance), then the desk
           const grp = GROUP[voice.name], d = (desk && desk[grp]) || {};

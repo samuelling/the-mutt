@@ -129,7 +129,7 @@ export const BANDS = {
   celtic: { drums: 'sampler:brushes|sampler:country', perc: 'frame', bass: 'sampler:upright|sampler:ebass', comp: 'acoustic:dreadnought*2|pluck:harp|pluck:mandolin', lead: 'silk:fiddle*2|silk:tinwhistle|silk:uilleann|silk:accordion', pad: 'tonewheel:flutes' },
   polka: { drums: 'sampler:country', perc: 'latin', bass: 'horns:tuba*2|sampler:upright', comp: 'silk:accordion|hammerwork:honky', lead: 'silk:accordion|blown:clarinet|horns:trumpetlead', pad: 'tonewheel:ballad' },
   klezmer: { drums: 'sampler:country|sampler:brushes', perc: 'latin', bass: 'horns:tuba|sampler:upright', comp: 'silk:accordion|hammerwork:upright', lead: 'blown:clarinet*2|silk:fiddle', pad: 'tonewheel:ballad' },
-  zydeco: { drums: 'sampler:country|sampler:funk', perc: 'shaker', bass: 'sampler:ebass', comp: 'silk:accordion|acoustic:dreadnought', lead: 'silk:accordion*2|silk:fiddle', pad: 'tonewheel:ballad' },
+  zydeco: { drums: 'sampler:country|sampler:funk', perc: 'rubboard', bass: 'sampler:ebass', comp: 'silk:accordion|acoustic:dreadnought', lead: 'silk:accordion*2|silk:fiddle', pad: 'tonewheel:ballad' },
   norteno: { drums: 'sampler:country', perc: 'latin', bass: 'sampler:ebass', comp: 'pluck:twelve|acoustic:dreadnought', lead: 'silk:accordion*2', pad: 'tonewheel:ballad' },
   shanty: { drums: 'sampler:brushes', perc: 'frame', bass: 'sampler:upright', comp: 'silk:concertina|acoustic:parlor', lead: 'voice:gang*2|voice:baritone|tapestry:choir', pad: 'voice:aahs' },
   // pop
@@ -151,16 +151,16 @@ export const BANDS = {
   baroque: { drums: 'machina:breathing', perc: 'latin', bass: 'silk:celli|silk:bassoon', comp: 'pluck:harpsi*2|tonewheel:flutes', lead: 'silk:violins|silk:oboe|blown:flute', pad: 'silk:strings|tonewheel:flutes' },
   waltz: { drums: 'machina:breathing', perc: 'latin', bass: 'silk:basses|sampler:upright', comp: 'silk:strings|sampler:piano', lead: 'silk:violins*2|silk:oboe', pad: 'ensemble:lush' },
   ragtime: { drums: 'machina:breathing', perc: 'latin', bass: 'sampler:piano*2|hammerwork:honky', comp: 'sampler:piano*2|hammerwork:honky', lead: 'sampler:piano*2|hammerwork:honky', pad: 'sampler:pianosoft' },
-  march: { drums: 'sampler:punk|studio:sticks', perc: 'orch', bass: 'horns:tuba', comp: 'horns:section|horns:frenchhorn', lead: 'horns:trumpetlead|blown:flute|sampler:glock', pad: 'horns:bonesection|silk:strings' },
+  march: { drums: 'sampler:drumline*2|sampler:marching', perc: 'orch', bass: 'horns:tuba', comp: 'horns:section|horns:frenchhorn', lead: 'horns:trumpetlead|blown:flute|sampler:glock', pad: 'horns:bonesection|silk:strings' },
   filmscore: { drums: 'sampler:arena|studio:dark', perc: 'orch', bass: 'silk:basses*2|sampler:timpani', comp: 'silk:celli*2|silk:strings', lead: 'horns:frenchhorn*2|ensemble:violins|horns:trumpet', pad: 'silk:strings*2|ensemble:lush|voice:choir' },
   newage: { drums: 'machina:breathing', perc: 'latin', bass: 'juniper:bass|tine:bass', comp: 'sampler:pianosoft*2|pluck:harp|tine:keys', lead: 'blown:flute|sampler:pianosoft|tine:bell', pad: 'juniper:pad|tapestry:choir' },
   // modal
   raga: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'pluck:sitar', pad: 'complexosc:drone|tonewheel:flutes' },
   filmi: { drums: 'sampler:pop|sampler:latin', perc: 'tabla', bass: 'sampler:ebass', comp: 'tonewheel:flutes|hammerwork:bright|pluck:sitar', lead: 'voice:soprano*2|silk:violins|blown:flute|pluck:sitar', pad: 'silk:strings|silk:violins' },
   bhangra: { drums: 'boxes:808|sampler:pop', perc: 'tabla', bass: 'monolith:bass|tine:bass', comp: 'silk:harmonium|juniper:brass', lead: 'pluck:banjo|pluck:sitar|voice:tenor', pad: 'complexosc:drone|tonewheel:flutes' },
-  maqsum: { drums: 'sampler:pop|sampler:latin', perc: 'frame', bass: 'sampler:ebass|pluck:oud', comp: 'pluck:oud|ensemble:strings', lead: 'pluck:oud|ensemble:violins|silk:ney|voice:tenor', pad: 'ensemble:strings' },
-  aksak9: { drums: 'sampler:latin', perc: 'frame', bass: 'sampler:ebass', comp: 'pluck:oud|pluck:banjo', lead: 'blown:clarinet|ensemble:violins|pluck:oud', pad: 'complexosc:drone|tonewheel:flutes' },
-  balkan7: { drums: 'sampler:country|studio:sticks', perc: 'tabla', bass: 'horns:tuba', comp: 'horns:section|horns:bonesection', lead: 'horns:trumpetlead|blown:clarinet', pad: 'complexosc:drone|tonewheel:flutes' },
+  maqsum: { drums: 'sampler:pop|sampler:latin', perc: 'darbuka', bass: 'sampler:ebass|pluck:oud', comp: 'pluck:oud|ensemble:strings', lead: 'pluck:oud|ensemble:violins|silk:ney|voice:tenor', pad: 'ensemble:strings' },
+  aksak9: { drums: 'sampler:latin', perc: 'darbuka', bass: 'sampler:ebass', comp: 'pluck:oud|pluck:banjo', lead: 'blown:clarinet|ensemble:violins|pluck:oud', pad: 'complexosc:drone|tonewheel:flutes' },
+  balkan7: { drums: 'sampler:country|studio:sticks', perc: 'darbuka', bass: 'horns:tuba', comp: 'horns:section|horns:bonesection', lead: 'horns:trumpetlead|blown:clarinet', pad: 'complexosc:drone|tonewheel:flutes' },
   bulerias: { drums: 'sampler:latin', perc: 'cajon', bass: 'sampler:upright|complexosc:drone', comp: 'acoustic:classical|pluck:nylon', lead: 'pluck:nylon|voice:chant', pad: 'complexosc:drone|tonewheel:flutes' },
   rumba68: { drums: 'sampler:latin', perc: 'latin', bass: 'sampler:upright', comp: 'pluck:tres', lead: 'voice:chant*2|voice:gang|blown:flute', pad: 'complexosc:drone|tonewheel:flutes' },
   gamelan: { drums: 'studio:tight', perc: 'orch', bass: 'bronze:kempul|bronze:gong', comp: 'bronze:saron|tapestry:vibes|bigmacro:marimba', lead: 'bronze:gender|bronze:bonang|tine:bell', pad: 'bronze:gender|bigmacro:pad' },
@@ -194,12 +194,12 @@ export const BANDS = {
   pelog: { drums: 'studio:tight', perc: 'gamelan', bass: 'bronze:kempul|bronze:gong', comp: 'bronze:saron', lead: 'bronze:bonang|silk:rebab', pad: 'bronze:gender' },
   kebyar: { drums: 'studio:tight', perc: 'gamelan', bass: 'bronze:gong|bronze:kempul', comp: 'bronze:gangsa', lead: 'bronze:gangsa', pad: 'bronze:gender' },
   piphat: { drums: 'studio:tight', perc: 'thai', bass: 'bronze:khong', comp: 'bronze:ranat', lead: 'silk:pinai', pad: 'bronze:gender' },
-  vietnam: { drums: 'studio:tight', perc: 'none', bass: 'bronze:kempul|bronze:gong', comp: 'pluck:dantranh', lead: 'silk:danbau|pluck:dantranh|silk:dizi', pad: 'bronze:gender' },
+  vietnam: { drums: 'studio:tight', perc: 'none', bass: 'bronze:kempul|bronze:gong', comp: 'sampler:dantranh', lead: 'silk:danbau|sampler:dantranh|silk:dizi', pad: 'bronze:gender' },
   kulintang: { drums: 'studio:tight', perc: 'kulintang', bass: 'bronze:kempul', comp: 'bronze:saron', lead: 'bronze:kulintang', pad: 'bronze:gender' },
   khaen: { drums: 'studio:tight', perc: 'thai', bass: 'bronze:kempul|bronze:gong', comp: 'silk:khaen', lead: 'silk:khaen|voice:chant', pad: 'bronze:gender' },
   // centralasia
-  persian: { drums: 'studio:tight', perc: 'frame', bass: 'pluck:oud', comp: 'pluck:santur', lead: 'silk:kamancheh|silk:ney', pad: 'complexosc:drone' },
-  muqam: { drums: 'studio:tight', perc: 'frame', bass: 'pluck:oud', comp: 'pluck:rawap', lead: 'silk:kamancheh|pluck:rawap', pad: 'complexosc:drone' },
+  persian: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:santur', lead: 'silk:kamancheh|silk:ney', pad: 'complexosc:drone' },
+  muqam: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:rawap', lead: 'silk:kamancheh|pluck:rawap', pad: 'complexosc:drone' },
   kazakh: { drums: 'studio:tight', perc: 'none', bass: 'pluck:oud', comp: 'pluck:dombra', lead: 'pluck:dombra', pad: 'complexosc:drone' },
   // african
   kora: { drums: 'sampler:afro', perc: 'talking', bass: 'pluck:kora', comp: 'pluck:kora', lead: 'pluck:kora|voice:chant', pad: 'tonewheel:soul|tine:keys' },
@@ -209,6 +209,6 @@ export const BANDS = {
   son: { drums: 'sampler:latin', perc: 'latin', bass: 'sampler:upright', comp: 'pluck:tres', lead: 'horns:trumpetlead|voice:tenor|pluck:tres', pad: 'ensemble:strings' },
   // country
   hawaiian: { drums: 'sampler:brushes', perc: 'latin', bass: 'sampler:upright', comp: 'pluck:ukulele*2|acoustic:parlor', lead: 'pluck:lapsteel*2|pluck:pedalsteel', pad: 'tonewheel:ballad' },
-  pipeband: { drums: 'sampler:punk|studio:sticks', perc: 'latin', bass: 'sampler:upright|sampler:ebass', comp: 'acoustic:dreadnought', lead: 'silk:bagpipe', pad: 'silk:pipedrones' },
+  pipeband: { drums: 'sampler:pipeband', perc: 'none', bass: 'sampler:upright|sampler:ebass', comp: 'acoustic:dreadnought', lead: 'silk:bagpipe', pad: 'silk:pipedrones' },
   musette: { drums: 'sampler:brushes', perc: 'latin', bass: 'sampler:upright', comp: 'silk:accordion|acoustic:parlor', lead: 'silk:accordion*2', pad: 'tonewheel:ballad' },
 };

@@ -1,0 +1,70 @@
+{
+ "title": "Snare drum, 14 x 5 inch maple: the all-round snare",
+ "source": "Frankensnare by Karoryfer Lecolds (CC0)",
+ "license": "CC0 1.0",
+ "kind": "kit",
+ "voices": {
+  "snare": {
+   "notes": [
+    38,
+    40
+   ],
+   "layers": [
+    {
+     "top": 32,
+     "files": [
+      "snare_1_1.mp3",
+      "snare_1_2.mp3"
+     ]
+    },
+    {
+     "top": 64,
+     "files": [
+      "snare_2_1.mp3",
+      "snare_2_2.mp3"
+     ]
+    },
+    {
+     "top": 95,
+     "files": [
+      "snare_3_1.mp3",
+      "snare_3_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "snare_4_1.mp3",
+      "snare_4_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 1.09
+  },
+  "rim": {
+   "notes": [
+    37
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "rim_1_1.mp3",
+      "rim_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "rim_2_1.mp3",
+      "rim_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 1.428
+  }
+ },
+ "snareLoud": -22.5
+}

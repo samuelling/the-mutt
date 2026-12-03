@@ -1,0 +1,308 @@
+{
+ "title": "Field drums (rope-tension snare, marching bass drum, clash cymbals)",
+ "source": "Rope-tension snare and clash cymbals from VCSL (CC0); marching bass drum from Swirly Drums by Karoryfer Lecolds (CC0)",
+ "license": "CC0 1.0",
+ "kind": "kit",
+ "voices": {
+  "kick": {
+   "notes": [
+    35,
+    36
+   ],
+   "layers": [
+    {
+     "top": 32,
+     "files": [
+      "kick_1_1.mp3",
+      "kick_1_2.mp3"
+     ]
+    },
+    {
+     "top": 64,
+     "files": [
+      "kick_2_1.mp3",
+      "kick_2_2.mp3"
+     ]
+    },
+    {
+     "top": 95,
+     "files": [
+      "kick_3_1.mp3",
+      "kick_3_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "kick_4_1.mp3",
+      "kick_4_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 1.088
+  },
+  "snare": {
+   "notes": [
+    38,
+    40
+   ],
+   "layers": [
+    {
+     "top": 32,
+     "files": [
+      "snare_1_1.mp3",
+      "snare_1_2.mp3"
+     ]
+    },
+    {
+     "top": 64,
+     "files": [
+      "snare_2_1.mp3",
+      "snare_2_2.mp3"
+     ]
+    },
+    {
+     "top": 95,
+     "files": [
+      "snare_3_1.mp3",
+      "snare_3_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "snare_4_1.mp3",
+      "snare_4_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 2.83
+  },
+  "rim": {
+   "notes": [
+    37
+   ],
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "rim_1_1.mp3",
+      "rim_1_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 6.5
+  },
+  "clap": {
+   "notes": [
+    39
+   ],
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "clap_1_1.mp3",
+      "clap_1_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 17.676
+  },
+  "chh": {
+   "notes": [
+    42
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "chh_1_1.mp3",
+      "chh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "chh_2_1.mp3",
+      "chh_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 6.125
+  },
+  "phh": {
+   "notes": [
+    44
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "phh_1_1.mp3",
+      "phh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "phh_2_1.mp3",
+      "phh_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 3.865
+  },
+  "ohh": {
+   "notes": [
+    46
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "ohh_1_1.mp3",
+      "ohh_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "ohh_2_1.mp3",
+      "ohh_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 5.324
+  },
+  "ride": {
+   "notes": [
+    51,
+    53,
+    59
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "ride_1_1.mp3",
+      "ride_1_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "ride_2_1.mp3",
+      "ride_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 6.872
+  },
+  "tomL": {
+   "notes": [
+    41,
+    43,
+    45
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "tomL_1_1.mp3",
+      "tomL_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "tomL_2_1.mp3",
+      "tomL_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "tomL_3_1.mp3",
+      "tomL_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 3.874
+  },
+  "tomH": {
+   "notes": [
+    47,
+    48,
+    50
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "tomH_1_1.mp3",
+      "tomH_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "tomH_2_1.mp3",
+      "tomH_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "tomH_3_1.mp3",
+      "tomH_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 2.755
+  },
+  "crash": {
+   "notes": [
+    49,
+    52,
+    55,
+    57
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "crash_1_1.mp3",
+      "crash_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "crash_2_1.mp3",
+      "crash_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "crash_3_1.mp3",
+      "crash_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 0.268
+  }
+ },
+ "snareLoud": -25.5
+}

@@ -34,6 +34,9 @@ const PRESETS = {
   808: kit({}),
   909: kit({ bdModel: 1, bdTune: 50, bdDecay: 0.42, bdSweep: 30, bdSweepT: 0.028, bdClick: 0.55, sdModel: 1, sdTune: 220, sdDecay: 0.18, sdSnappy: 0.75, sdSnapDecay: 0.2,
     tomTune: [100, 145, 200], tomDecay: 0.32, cpDecay: 0.24, metal: 1.12, chDecay: 0.06, ohDecay: 0.42, hhTone: 8200, cyDecay: 1.8, drive: 0.2 }),
+  // the 707 played samples, dry and short where the 909 booms: here the 909's circuits pulled tight to stand in for it
+  707: kit({ bdModel: 1, bdTune: 58, bdDecay: 0.24, bdSweep: 18, bdSweepT: 0.018, bdClick: 0.5, sdModel: 1, sdTune: 245, sdDecay: 0.11, sdSnappy: 0.8, sdSnapDecay: 0.12,
+    tomTune: [110, 160, 220], tomDecay: 0.22, cpDecay: 0.18, metal: 1.1, chDecay: 0.04, ohDecay: 0.26, hhTone: 9000, cyDecay: 1.0, drive: 0.05 }),
   606: kit({ bdTune: 62, bdDecay: 0.22, bdTone: 0.5, sdTune: 240, sdDecay: 0.09, sdSnappy: 0.85, sdSnapDecay: 0.1, tomTune: [130, 180, 240], tomDecay: 0.2, metal: 1.2,
     chDecay: 0.035, ohDecay: 0.22, hhTone: 8800, hhLevel: 0.42, cyDecay: 0.9 }),
   cr78: kit({ bdTune: 64, bdDecay: 0.24, bdTone: 0.25, bdAttack: 0.2, sdTune: 260, sdDecay: 0.08, sdSnappy: 0.35, sdSnapDecay: 0.08, sdLevel: 0.6, tomTune: [160, 220, 300], tomDecay: 0.18,
@@ -52,7 +55,7 @@ const TRIM = {
   808: { hhLevel: 3, cyLevel: 1.8, tomLevel: 0.85 }, 606: { hhLevel: 4, cyLevel: 1.8, tomLevel: 0.85 }, cr78: { hhLevel: 6, cyLevel: 2, tomLevel: 0.8 },
   electro: { hhLevel: 2.7, cyLevel: 1.7, tomLevel: 0.85 }, trap: { hhLevel: 3.8, cyLevel: 1.6, tomLevel: 0.85 },
   909: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.5, tomLevel: 0.45 }, house: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.4, cyLevel: 0.5, tomLevel: 0.4 },
-  techno: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.45, tomLevel: 0.5 },
+  techno: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.45, tomLevel: 0.5 }, 707: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.5, tomLevel: 0.45 },
 };
 for (const k in TRIM) if (PRESETS[k]) for (const id in TRIM[k]) PRESETS[k][id] = +(PRESETS[k][id] * TRIM[k][id]).toFixed(3);
 
@@ -221,7 +224,7 @@ registerProcessor('${NAME}', Boxes);
 
 export default {
   id: 'boxes', name: 'Boxes', family: 'Analog drum machines', drums: true, params: PARAMS, presets: PRESETS,
-  blurb: 'The analog drum machines as circuits: 808, 909, 606 and CR-78 voicings, and kits for trap, electro, house and techno. After SynthLand\'s drum engine.',
+  blurb: 'The analog drum machines as circuits: 808, 909, 606 and CR-78 voicings, a 707-style kit, and kits for trap, electro, house and techno. After SynthLand\'s drum engine.',
   async init(ctx) {
     ctx.__muttWorklets = ctx.__muttWorklets || new Set();
     if (ctx.__muttWorklets.has(NAME)) return;

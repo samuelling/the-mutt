@@ -40,6 +40,9 @@ const PRESETS = {
   soul: P('funk', { desk: 'soul' }), motown: P('funk', { desk: 'motown' }), reggae: P('funk', { desk: 'reggae' }), disco: P('funk', { desk: 'disco' }), latin: P('funk', { desk: 'latin' }),
   afro: P('funk', { desk: 'afro' }), breaks: P('funk', { desk: 'breaks' }), fusion: P('funk', { desk: 'fusion' }), country: P('funk', { desk: 'country' }), pop: P('funk', { desk: 'pop' }),
   jazzkit: P('brushes', { desk: 'jazz' }),
+  // sampling drum machines: real drums through the early converters (linn and sp are built that way), voiced as the
+  // DMX (punchier, drier than the Linn) and the MPC60 (cleaner and rounder than the SP-1200)
+  dmx: P('linn', { desk: 'dmx' }), mpc: P('sp', { desk: 'mpc', tone: 14000 }),
 };
 
 // The mixing desk for a recorded kit: what a drummer and an engineer do to make one kit suit a style. Per group of
@@ -65,6 +68,8 @@ const DESK = {
   country: { kick: { low: 2, click: -3 }, snare: { tune: 1, body: 2 }, hats: { gain: -2, tone: 9000 } },
   pop: { kick: { low: 3, click: 2, damp: 0.2 }, snare: { body: 2, crack: 3 }, hats: { gain: -1 } },
   // the brush kit with the bass drum tuned up and left to sing, as a jazz drummer has it
+  dmx: { kick: { tune: 2, low: 2, click: 4, damp: 0.13 }, snare: { tune: -1, body: 3, crack: 2, damp: 0.16 }, hats: { gain: -1, tone: 9500 }, toms: { tune: 1 } },
+  mpc: { kick: { low: 4, click: 1 }, snare: { body: 2, crack: 2 }, hats: { gain: -1 } },
   jazz: { kick: { tune: 5, gain: -4, click: -4 }, snare: { tune: 1 }, hats: { gain: -2 }, cym: { gain: 3 } },
 };
 // These kits' bass drums are big and tuned very low: their fundamental sits near 29 Hz, under what most speakers

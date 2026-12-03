@@ -335,11 +335,11 @@ def balance(name: str) -> None:
     for vn, v in m['voices'].items():
         if vn in MIX:
             db[vn] = MIX[vn] - (loud(v) - sl)
-    hi = max(db.values())                                   # nothing is boosted past the loudest: the rest come down
+    lift = -2 - sp                                          # the whole kit is then set so its snare peaks 2 dB under full scale
     for vn, v in m['voices'].items():
-        v['gain'] = round(10 ** ((db.get(vn, 0) - hi) / 20), 3)
+        v['gain'] = round(10 ** ((db.get(vn, 0) + lift) / 20), 3)
     (out / 'map.json').write_text(json.dumps(m, indent=1))
-    print(f'{name}: balanced (dB)', {k: round(v - hi, 1) for k, v in db.items()})
+    print(f'{name}: balanced (dB)', {k: round(v + lift, 1) for k, v in db.items()})
 
 
 def ebass() -> None:

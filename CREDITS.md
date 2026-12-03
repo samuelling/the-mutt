@@ -2,7 +2,7 @@
 
 ## Instruments
 
-- **MEGAjam instrument library** (`instruments/*.js`, `bigmacro.wasm`, `pads/`, `studio/`), copied from samuelling/JamJam at commit e1361ed, unchanged except one fix in Tapestry (a vibes or flute note started between control ticks could turn to NaN; to report upstream): Juniper, Monolith, Machina, Studio, Pads, Poly, Tine, Tonewheel, Chip, Hammerwork, Blown, Complex Osc, Analog, Big Macro, Wobbler, Tapestry, Acid, Ensemble. The SynthLand "lite" instruments among them are new code written for MEGAjam after Matt Crump's SynthLand, as agreed with him; none of SynthLand's own code is here.
+- **MEGAjam instrument library** (`instruments/*.js`, `bigmacro.wasm`, `pads/`, `studio/`), copied from samuelling/JamJam at commit e1361ed, unchanged except these: the mix of the drum instruments (hi-hat and cymbal levels in Studio and Analog, voice levels in Machina's kits; each marked "The Mutt" in the file), a softer release click in Tonewheel, a narrower detune in Wobbler's reese preset, the tuning and attack of Blown, a tighter Big Macro swarm preset, the vibes overtone in Tapestry, and one fix in Tapestry (a vibes or flute note started between control ticks could turn to NaN; to report upstream): Juniper, Monolith, Machina, Studio, Pads, Poly, Tine, Tonewheel, Chip, Hammerwork, Blown, Complex Osc, Analog, Big Macro, Wobbler, Tapestry, Acid, Ensemble. The SynthLand "lite" instruments among them are new code written for MEGAjam after Matt Crump's SynthLand, as agreed with him; none of SynthLand's own code is here.
 - **Big Macro** uses DSP from Plaits by Émilie Gillet / Mutable Instruments (MIT), compiled to WebAssembly.
 - **Acoustic** (`instruments/acoustic/`), copied unchanged from samuelling/Acoustic at commit a400863.
 - **BanJo** (`instruments/banjo/`), its MEGAjam adapter and engine copied unchanged from samuelling/BanJo at commit 6ad11f7.
@@ -10,7 +10,7 @@
 - **Boxes** (`instruments/boxes.js`, analog drum machines) and **VA Poly** (`instruments/vapoly.js`, analog and virtual-analog polysynth) were written for this project after the designs of SynthLand's Drums (Analog mode) and VA Poly engines by Matt Crump, as lite versions in new code, with his agreement. No SynthLand code is copied.
 - **808 Bass** (`instruments/bass808.js`) was written for this project. Silk & Bamboo also gained string sections, a fiddle, squeezeboxes and pipes; Pluck gained clavinet, mandolin, ukulele, 12-string, tres, cuatro, kora and slide steel; Bronze gained the steel pan; Skins gained West African and timbales kits.
 - **Horns** (`instruments/horns.js`, additive brass after Risset's trumpet analysis) was written for this project.
-- **Sampler** (`instruments/sampler.js`) plays the recorded sets below.
+- **Sampler** (`instruments/sampler.js`) plays the recorded sets below. **Electric guitar** (`instruments/guitar.js`, the amplifier) and **Voice** (`instruments/voice.js`, a formant singer) were written for this project.
 
 ## Samples (all CC0 / public domain)
 

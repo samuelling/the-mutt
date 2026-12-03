@@ -302,6 +302,46 @@ def guitars() -> None:
     pitched('jazzguitar', 'k-emilyguitar', pick, 4.0, 96, 0.1, 'Electric guitar, hollow body, flatwound strings, recorded direct', 'Emilyguitar by Karoryfer Lecolds, CC0', onset=0.25, pre=0.004, even=0.8)
 
 
+# The balance of a kit, as an engineer would set it: the libraries give every microphone at its recorded level, so a
+# hi-hat's close mic comes out as loud as the snare. Each voice's loudness is measured the way the ear weighs it
+# (A-weighted, first 150 ms, loudest layer) against the snare and moved to its place in a mix; the kick is matched to
+# the snare by peak. The gains go in the kit's map and the sampler applies them, so nothing is re-encoded.
+MIX = {'rim': -5, 'clap': -1, 'chh': -12, 'phh': -16, 'ohh': -8, 'ride': -11, 'bell': -9, 'crash': -5, 'tomH': -1, 'tomM': -1, 'tomL': -1}
+KITS = ['rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+
+
+def aweighted(x: np.ndarray) -> np.ndarray:
+    s = np.fft.rfft(x)
+    f2 = np.fft.rfftfreq(len(x), 1 / SR) ** 2
+    a = (12194 ** 2 * f2 * f2) / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2) + 1e-30) * 1.2589
+    return np.fft.irfft(s * a, len(x))
+
+
+def balance(name: str) -> None:
+    out = OUT / name
+    m = json.loads((out / 'map.json').read_text())
+
+    def top(v: dict) -> list[np.ndarray]:
+        return [decoded(out / f) for f in v['layers'][-1]['files']]
+
+    def loud(v: dict) -> float:
+        return float(np.mean([20 * np.log10(np.sqrt(np.mean(aweighted(np.pad(x, (0, SR))[:SR])[:int(0.15 * SR)] ** 2)) + 1e-9) for x in top(v)]))
+
+    def peak(v: dict) -> float:
+        return float(np.mean([20 * np.log10(np.max(np.abs(x)) + 1e-9) for x in top(v)]))
+    sn = m['voices']['snare']
+    sl, sp = loud(sn), peak(sn)
+    db = {'snare': 0.0, 'kick': sp + 1.0 - peak(m['voices']['kick'])}
+    for vn, v in m['voices'].items():
+        if vn in MIX:
+            db[vn] = MIX[vn] - (loud(v) - sl)
+    hi = max(db.values())                                   # nothing is boosted past the loudest: the rest come down
+    for vn, v in m['voices'].items():
+        v['gain'] = round(10 ** ((db.get(vn, 0) - hi) / 20), 3)
+    (out / 'map.json').write_text(json.dumps(m, indent=1))
+    print(f'{name}: balanced (dB)', {k: round(v - hi, 1) for k, v in db.items()})
+
+
 def ebass() -> None:
     fs = [p for p in tree('k-growlybass') if p.startswith('sustain/') and p.endswith('_rr1.wav')]
     vel = {'pp': 48, 'p': 80, 'f': 108, 'ff': 127}
@@ -532,6 +572,10 @@ def kits(which: set[str]) -> None:
 
 ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['balance']:                         # set each kit's mix from the built MP3s
+        for nm in sys.argv[2:] or KITS:
+            balance(nm)
+        sys.exit()
     if sys.argv[1:2] == ['retune']:                          # measure and record tuning only, from the built MP3s
         for nm in sys.argv[2:] or RETUNE:
             retune(nm)

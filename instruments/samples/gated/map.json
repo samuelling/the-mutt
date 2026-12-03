@@ -39,7 +39,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.179
   },
   "snare": {
    "notes": [
@@ -76,7 +77,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.456
   },
   "rim": {
    "notes": [
@@ -98,7 +100,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 1.0
   },
   "clap": {
    "notes": [
@@ -118,7 +121,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.116
   },
   "chh": {
    "notes": [
@@ -147,7 +151,8 @@
      ]
     }
    ],
-   "choke": "hh"
+   "choke": "hh",
+   "gain": 0.271
   },
   "phh": {
    "notes": [
@@ -169,7 +174,8 @@
      ]
     }
    ],
-   "choke": "hh"
+   "choke": "hh",
+   "gain": 0.182
   },
   "ohh": {
    "notes": [
@@ -191,7 +197,8 @@
      ]
     }
    ],
-   "choke": "hh"
+   "choke": "hh",
+   "gain": 0.464
   },
   "tomH": {
    "notes": [
@@ -212,7 +219,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.59
   },
   "tomM": {
    "notes": [
@@ -232,7 +240,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.505
   },
   "tomL": {
    "notes": [
@@ -254,7 +263,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.698
   },
   "ride": {
    "notes": [
@@ -284,7 +294,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.294
   },
   "bell": {
    "notes": [
@@ -304,7 +315,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.538
   },
   "crash": {
    "notes": [
@@ -327,7 +339,8 @@
      ]
     }
    ],
-   "choke": null
+   "choke": null,
+   "gain": 0.813
   }
  }
 }

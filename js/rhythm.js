@@ -117,10 +117,12 @@ export function drumCell(S, c, G, TL, kick) {
       if (ride) { if (lvl === 2) hp *= m.backG[m.grp[s]] && off8 ? 0.85 : 0.2; if (lvl === 3) hp *= 0.15; }
       if (G.hOff > 0) { if (lvl <= 1) hp *= 1 - G.hOff; if (off8) hp = Math.max(hp, G.hOff); }
       const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) && !ride;
-      if (open) hit('ohh', i, 0.72);
+      if (open) hit('ohh', i, 0.66);
       else if (US('h', s) < hp) {
-        const acc = 1 - G.hAcc * (lvl === 2 ? 0.3 : lvl === 3 ? 0.5 : 0);
-        hit(ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.68) * acc);
+        // a hand on a hi-hat is never even: the beat is leaned on, the notes between are lighter (more so the finer
+        // they are), and no two strokes land alike
+        const acc = (1 - G.hAcc * (lvl === 2 ? 0.36 : lvl === 3 ? 0.58 : 0)) * (0.93 + 0.14 * u(seed, 'hv', T, i));
+        hit(ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.66) * acc);
         if (!ride && G.hRoll > 0.05 && u(seed, 'roll', T, c % 2, i) < G.hRoll * 0.28) { hit('chh', i, 0.5 * acc, 'drums', 1 / 3); hit('chh', i, 0.42 * acc, 'drums', 2 / 3); }
       }
       if (ride && m.back[s] && U('p', i) < G.hRide) hit('phh', i, 0.5);

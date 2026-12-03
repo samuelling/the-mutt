@@ -93,7 +93,7 @@ class Analog extends AudioWorkletProcessor {
         } else if (v.kind === 'rim') { v.ph += v.f / SR; s = Math.sin(TAU * v.ph) * v.e * 0.7 + this.rnd(v) * v.e * 0.15; pan = 0.1; }
         else if (v.kind === 'ch' || v.kind === 'oh' || v.kind === 'cym') {
           const f = v.kind === 'cym' ? hatF * 0.7 : hatF, b = this.svf(v, metal + this.rnd(v) * (v.kind === 'cym' ? 0.4 : 0.15), f, 0.7);
-          v.lp += (b.bp - v.lp) * 0.5; s = (b.bp - v.lp * 0.3) * v.e * (v.kind === 'cym' ? 1.2 : 1.6); pan = v.kind === 'cym' ? 0.35 : -0.3;
+          v.lp += (b.bp - v.lp) * 0.5; s = (b.bp - v.lp * 0.3) * v.e * (v.kind === 'cym' ? 0.4 : v.kind === 'oh' ? 0.9 : 1.35);   // The Mutt: was 1.2 for the cymbal and 1.6 for both hats, 5 to 10 dB over a mix balance pan = v.kind === 'cym' ? 0.35 : -0.3;
         } else if (v.kind === 'bell') {
           v.ph += 540 / SR; v.ph2 += 800 / SR;
           const sq = (v.ph % 1 < 0.5 ? 1 : -1) + (v.ph2 % 1 < 0.5 ? 1 : -1);

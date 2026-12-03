@@ -15,7 +15,9 @@ const PARAMS = [
 const PRESETS = { sticks: {}, dark: { tone: 6000, cymbals: 0.8 }, tight: { tune: 2, tone: 12000 }, fat: { tune: -3, tone: 9000 } };
 const CYMBALS = new Set(['ride', 'bell', 'crash', 'hhopen']);
 // the overheads caught the cymbals and hats quieter than the drums: a mix balance, as an engineer would set it
-const BAL = { ride: 2.6, bell: 2, crash: 1.7, hhclosed: 1.6, hhpedal: 1.8, hhopen: 1.4, xstick: 1.3 };
+const BAL = { ride: 1.48, bell: 1.15, crash: 0.86, hhclosed: 0.69, hhpedal: 1.02, hhopen: 0.39, xstick: 1.15, kick: 0.63 };
+// The Mutt: rebalanced from the original (ride 2.6, bell 2, crash 1.7, hats 1.6/1.8/1.4): measured against the snare the
+// way the ear weighs it, the hats sat 6 to 12 dB above where a mix puts them and the kick 4 dB over (tools/drumvet.py).
 
 let kitP = null;   // { map, raw: Map(file -> ArrayBuffer) }, fetched once per page
 function base() { return new URL('instruments/studio/', globalThis.location?.href || 'http://localhost/'); }

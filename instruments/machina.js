@@ -115,6 +115,14 @@ const PRESETS = {
   industrial: kit([1, 0, 0, 3, 0, 1, 1, 0, 1], { 'kick.sweep': 2.2, 'kick.stime': 0.6, 'kick.drive': 0.6, 'kick.snap': 0.8, 'snare.drive': 0.5, 'snare.color': 0.7, 'snare.ndecay': 0.7, 'clap.bursts': 5, 'clap.spread': 6, 'chh.drive': 0.4, 'chh.color': 0.5, 'tom.drive': 0.5, glue: 0.7, drive: 0.45,
     'lfo1.dest': dest('snare.color'), 'lfo1.shape': 2, 'lfo1.rate': 8, 'lfo1.depth': 0.25, 'lfo2.dest': dest('chh.pitch'), 'lfo2.shape': 3, 'lfo2.rate': 5, 'lfo2.depth': 0.08 }),
 };
+// The Mutt: each kit's mix set by measurement (tools/drumvet.py: every voice against the snare, weighed as the ear
+// does). Cymbals sat 8 to 13 dB over where a mix puts them in every kit, and some kits' hats, claps and rims 4 to 12.
+const TRIM = {
+  hybrid: { cym: 0.36, rim: 0.7 }, 808: { cym: 0.42, clap: 0.6, rim: 0.65, chh: 1.25 }, 909: { cym: 0.4 }, efm: { cym: 0.5 }, acoustic: { cym: 0.4 },
+  jazz: { cym: 0.36, ohh: 0.4 }, brushes: { cym: 0.36, ohh: 0.25, chh: 0.6, rim: 0.5, clap: 0.7 }, lofi: { cym: 0.55, chh: 0.5, ohh: 0.4 },
+  rolling: { cym: 0.42, clap: 0.6, rim: 0.7 }, wonky: { cym: 0.36 }, breathing: { cym: 0.33, clap: 0.5, rim: 0.5, ohh: 0.75 }, industrial: { cym: 0.42, chh: 0.45, ohh: 0.5, clap: 0.63 },
+};
+for (const k in TRIM) if (PRESETS[k]) for (const slot in TRIM[k]) PRESETS[k][slot + '.level'] = +Math.min(1, (PRESETS[k][slot + '.level'] ?? 0.8) * TRIM[k][slot]).toFixed(3);
 
 const PROC = `
 const SR = sampleRate;

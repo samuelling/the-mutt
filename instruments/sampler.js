@@ -35,7 +35,43 @@ const PRESETS = {
   mbira: P('mbira', { release: 2 }), kalimba: P('kalimba', { release: 2 }), balafon: P('balafon'),
   // drum kits
   rock: P('rock'), brushes: P('brushes'), funk: P('funk'), gated: P('gated'), linn: P('linn'), sp: P('sp', { tone: 11000 }),
+  // the same recorded kits tuned, damped and equalised the way each style's drums are (see DESK below)
+  metal: P('rock', { desk: 'metal' }), punk: P('rock', { desk: 'punk' }), arena: P('rock', { desk: 'arena' }), garage: P('rock', { desk: 'garage' }), indie: P('rock', { desk: 'indie' }),
+  soul: P('funk', { desk: 'soul' }), motown: P('funk', { desk: 'motown' }), reggae: P('funk', { desk: 'reggae' }), disco: P('funk', { desk: 'disco' }), latin: P('funk', { desk: 'latin' }),
+  afro: P('funk', { desk: 'afro' }), breaks: P('funk', { desk: 'breaks' }), fusion: P('funk', { desk: 'fusion' }), country: P('funk', { desk: 'country' }), pop: P('funk', { desk: 'pop' }),
+  jazzkit: P('brushes', { desk: 'jazz' }),
 };
+
+// The mixing desk for a recorded kit: what a drummer and an engineer do to make one kit suit a style. Per group of
+// voices: tune (semitones), gain (dB), damp (seconds: tape or a wallet on the head shortens the ring), and an
+// equaliser. kick: low = the thump around 65 Hz, click = the beater around 3.5 kHz. snare: body around 200 Hz,
+// crack = the wires and stick above 5 kHz. hats and cym: gain, and tone = a low-pass that takes the edge off.
+const DESK = {
+  // rock family (the big 24-inch kit)
+  metal: { kick: { tune: 1, low: 2, click: 9, damp: 0.16 }, snare: { tune: 2, body: 1, crack: 4 }, hats: { gain: -2, tone: 11000 }, cym: { gain: 1 }, toms: { tune: -1, gain: 1 } },
+  punk: { kick: { click: 4, damp: 0.2 }, snare: { tune: 3, crack: 3, damp: 0.25 }, hats: { gain: 1 }, cym: { gain: 2 } },
+  arena: { kick: { tune: -1, low: 4, click: 3 }, snare: { tune: -2, body: 4, crack: 2 }, toms: { tune: -2, gain: 2 }, cym: { gain: 1 } },
+  garage: { kick: { low: 1, click: -2 }, snare: { tune: 1, body: 2, crack: -1 }, hats: { tone: 9000 }, cym: { tone: 10000 } },
+  indie: { kick: { low: 1, damp: 0.25 }, snare: { tune: 1, crack: 1, damp: 0.3 }, hats: { gain: -1 } },
+  // funk family (the tight 20-inch kit)
+  soul: { kick: { tune: -2, low: 4, click: -3 }, snare: { tune: -2, body: 4, crack: -1 }, hats: { gain: -1, tone: 9000 } },
+  motown: { kick: { tune: -1, low: 2, click: -4, gain: -1 }, snare: { tune: 2, body: 1, crack: 2 }, hats: { gain: -2, tone: 9500 } },
+  reggae: { kick: { tune: -3, low: 6, click: -8, damp: 0.3 }, snare: { tune: 5, body: -2, crack: 3, damp: 0.5 }, hats: { gain: -1, tone: 10000 }, toms: { tune: 3 } },
+  disco: { kick: { low: 3, click: 2, damp: 0.16 }, snare: { tune: -1, body: 3, crack: 1, damp: 0.18 }, hats: { gain: 2 }, toms: { tune: 2 } },
+  latin: { kick: { gain: -3, click: -2, damp: 0.18 }, snare: { tune: 4, crack: 3, gain: -1 }, hats: { gain: -1 }, toms: { tune: 4 } },
+  afro: { kick: { low: 1, damp: 0.18 }, snare: { tune: 3, crack: 2, gain: -1, damp: 0.2 }, hats: { gain: 1 } },
+  breaks: { kick: { tune: 1, low: 2, click: 3, damp: 0.14 }, snare: { tune: 4, body: 1, crack: 5, damp: 0.2 }, hats: { gain: 1 } },
+  fusion: { kick: { low: 1, click: 3, damp: 0.16 }, snare: { tune: 3, crack: 3 }, toms: { tune: 2 } },
+  country: { kick: { low: 2, click: -3 }, snare: { tune: 1, body: 2 }, hats: { gain: -2, tone: 9000 } },
+  pop: { kick: { low: 3, click: 2, damp: 0.2 }, snare: { body: 2, crack: 3 }, hats: { gain: -1 } },
+  // the brush kit with the bass drum tuned up and left to sing, as a jazz drummer has it
+  jazz: { kick: { tune: 5, gain: -4, click: -4 }, snare: { tune: 1 }, hats: { gain: -2 }, cym: { gain: 3 } },
+};
+// These kits' bass drums are big and tuned very low: their fundamental sits near 29 Hz, under what most speakers
+// (and all laptops and phones) can play, so the kick was felt on a subwoofer and missing everywhere else. Each kit's
+// kick is raised to where a kick of its kind is tuned: about 50 Hz for the rock and funk drums, 65 for the jazz one.
+const KICK_UP = { rock: 9, sp: 9, gated: 9, funk: 10, linn: 10, brushes: 14 };
+const GROUP = { kick: 'kick', snare: 'snare', rim: 'snare', clap: 'snare', chh: 'hats', phh: 'hats', ohh: 'hats', ride: 'cym', bell: 'cym', crash: 'cym', tomH: 'toms', tomM: 'toms', tomL: 'toms' };
 
 // a kit without a voice plays its nearest relative: no clap on a brush kit, so the cross-stick answers
 const STANDIN = { 39: 37, 37: 38, 46: 42, 51: 42, 49: 51, 45: 41, 47: 45, 48: 45, 50: 45, 43: 41, 41: 45, 54: 42, 56: 37 };
@@ -81,17 +117,29 @@ export default {
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = p.tone;
     const master = ctx.createGain(); master.gain.value = p.level; lp.connect(master); master.connect(out);
     let S = null; setFor(ctx, p.set).then((s) => { S = s; }).catch(() => {});
+    // a kit with a desk: each group of drums gets its own equaliser on the way to the kit's output
+    const desk = p.desk ? DESK[p.desk] : null, strip = {};
+    if (desk) {
+      const bq = (type, f, g, q = 0.8) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.gain.value = g; b.Q.value = q; return b; };
+      const chain = (nodes) => { const live2 = nodes.filter(Boolean); if (!live2.length) return null; for (let i = 0; i < live2.length - 1; i++) live2[i].connect(live2[i + 1]); live2[live2.length - 1].connect(lp); return live2[0]; };
+      const k = desk.kick || {}, sn = desk.snare || {}, h = desk.hats || {}, c = desk.cym || {};
+      strip.kick = chain([k.low ? bq('lowshelf', 90, k.low) : null, k.click ? bq('peaking', 3500, k.click, 0.9) : null]);
+      strip.snare = chain([sn.body ? bq('peaking', 210, sn.body, 1) : null, sn.crack ? bq('highshelf', 5000, sn.crack) : null]);
+      strip.hats = chain([h.tone ? bq('lowpass', h.tone, 0, 0.6) : null]);
+      strip.cym = chain([c.tone ? bq('lowpass', c.tone, 0, 0.6) : null]);
+    }
     const live = new Set(), byNote = new Map(), hats = new Set();
     let last = null, rr = 0;
     const stop = (v, t, tau = 0.015) => { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, tau); v.src.stop(t + tau * 8 + 0.02); } catch (_) { /* gone */ } };
     // vibrato: one slow oscillator bends every held note, coming in after the note has settled, as a finger does
     let vibOsc = null;
     if (p.vib > 0) { vibOsc = ctx.createOscillator(); vibOsc.frequency.value = 5.4; vibOsc.start(); }
-    const play = (buf, rate, gain, t) => {
+    const play = (buf, rate, gain, t, to = lp, damp = 0) => {
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       const g = ctx.createGain(); g.gain.value = gain;
       const at = Math.max(t, ctx.currentTime);
-      src.connect(g).connect(lp); src.start(at);
+      if (damp > 0) { g.gain.setValueAtTime(gain, at + damp * 0.35); g.gain.setTargetAtTime(0, at + damp * 0.35, damp * 0.4); }
+      src.connect(g).connect(to); src.start(at);
       const v = { src, g }; live.add(v);
       if (vibOsc) { const vg = ctx.createGain(); vg.gain.value = 0; vg.gain.setValueAtTime(0, at + 0.2); vg.gain.linearRampToValueAtTime(p.vib, at + 0.65); vibOsc.connect(vg); vg.connect(src.detune); v.vg = vg; }
       src.onended = () => { live.delete(v); hats.delete(v); try { g.disconnect(); if (v.vg) { vibOsc.disconnect(v.vg); v.vg.disconnect(); } } catch (_) { /* gone */ } };
@@ -107,7 +155,9 @@ export default {
           const layer = voice.layers.find((l) => k <= l.top) || voice.layers[voice.layers.length - 1];
           const buf = S.bufs.get(layer.files[rr++ % layer.files.length]); if (!buf) return;
           if (voice.choke === 'hh') { for (const v of hats) stop(v, t, 0.01); hats.clear(); }
-          const v = play(buf, Math.pow(2, p.tune / 12), Math.pow(k / layer.top, 0.6) * 1.1, t);
+          // the balance an engineer sets (voice.gain, measured by tools/build_samples.py balance), then the desk
+          const grp = GROUP[voice.name], d = (desk && desk[grp]) || {};
+          const v = play(buf, Math.pow(2, (p.tune + (d.tune || 0) + (grp === 'kick' ? KICK_UP[p.set] || 0 : 0)) / 12), Math.pow(k / layer.top, 0.6) * 1.1 * (voice.gain ?? 1) * Math.pow(10, (d.gain || 0) / 20), t, strip[grp] || lp, d.damp || 0);
           if (voice.name === 'ohh') hats.add(v);
           return;
         }

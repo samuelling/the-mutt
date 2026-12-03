@@ -45,6 +45,16 @@ const PRESETS = {
   techno: kit({ bdModel: 1, bdTune: 47, bdDecay: 0.62, bdSweep: 34, bdSweepT: 0.034, bdClick: 0.7, bdLevel: 1.1, sdModel: 1, sdTune: 200, sdDecay: 0.2, sdSnappy: 0.8, metal: 1.18,
     chDecay: 0.055, ohDecay: 0.34, hhTone: 9000, cyDecay: 2.2, drive: 0.45 }),
 };
+// The mix of each machine, set by measurement (tools/drumvet.py: every voice against the snare, weighed as the ear
+// does). The 808 family's hats and cymbals sat 7 to 18 dB under where a mix puts them; the 909 family's rimshot, clap,
+// toms and cymbals 6 to 12 dB over.
+const TRIM = {
+  808: { hhLevel: 3, cyLevel: 1.8, tomLevel: 0.85 }, 606: { hhLevel: 4, cyLevel: 1.8, tomLevel: 0.85 }, cr78: { hhLevel: 6, cyLevel: 2, tomLevel: 0.8 },
+  electro: { hhLevel: 2.7, cyLevel: 1.7, tomLevel: 0.85 }, trap: { hhLevel: 3.8, cyLevel: 1.6, tomLevel: 0.85 },
+  909: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.5, tomLevel: 0.45 }, house: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.4, cyLevel: 0.5, tomLevel: 0.4 },
+  techno: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.45, tomLevel: 0.5 },
+};
+for (const k in TRIM) if (PRESETS[k]) for (const id in TRIM[k]) PRESETS[k][id] = +(PRESETS[k][id] * TRIM[k][id]).toFixed(3);
 
 const PROCESSOR = `
 const TAU = Math.PI * 2, LN1000 = 6.907755;

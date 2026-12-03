@@ -99,7 +99,7 @@ class Pluck extends AudioWorkletProcessor {
     // slide: the last string still ringing glides to the new pitch instead of being plucked again (steel, dobro)
     if (p.slide > 0.005 && this.last && this.last.on && this.last.gate && Math.abs(note - this.last.note) <= 7) {
       const v = this.last, f = 440 * Math.pow(2, (note - 69) / 12), period = sampleRate / f;
-      v.Dt = Math.max(4, Math.min(MAXLEN - 4, period - v.a / (1 - v.a) - 0.5)); v.note = note; v.f = f;
+      v.Dt = Math.max(4, Math.min(MAXLEN - 4, period - v.a / (1 - v.a))); v.note = note; v.f = f;
       v.g = Math.pow(10, -3 / (f * Math.max(0.08, p.sustain * Math.pow(220 / f, 0.4))));
       return;
     }
@@ -112,7 +112,7 @@ class Pluck extends AudioWorkletProcessor {
     v.g = Math.pow(10, -3 / (f * T60));
     v.gRel = Math.pow(10, -3 / (f * Math.max(0.02, p.release)));
     const period = sampleRate / f;
-    v.D = Math.max(4, Math.min(MAXLEN - 4, period - v.a / (1 - v.a) - 0.5));
+    v.D = Math.max(4, Math.min(MAXLEN - 4, period - v.a / (1 - v.a)));
     v.D2 = Math.max(4, v.D / 2);
     const L = Math.ceil(period), pk = Math.max(1, Math.round(p.pick * period));
     v.seed = 9173 + note * 131 + Math.round(vel) * 7;
@@ -125,7 +125,7 @@ class Pluck extends AudioWorkletProcessor {
     for (let i = 0; i < L; i++) { const x = tmp[i] - tmp[(i + L - pk) % L]; v.buf[i] = x; mean += x; }
     mean /= L; let pkv = 0;
     for (let i = 0; i < L; i++) { v.buf[i] -= mean; pkv = Math.max(pkv, Math.abs(v.buf[i])); }
-    const amp = (0.25 + 0.75 * k * k) / (pkv || 1);
+    const amp = (0.25 + 0.75 * k * k) / (pkv || 1) * Math.min(2.6, Math.max(1, Math.pow(f / 196, 0.42)));   // a short string holds less energy here, so the high notes are lifted
     for (let i = 0; i < L; i++) v.buf[i] *= amp;
     v.buf2.fill(0);
     if (p.oct > 0) for (let i = 0; i < Math.ceil(v.D2) + 2; i++) v.buf2[i] = v.buf[(i * 2) % L] * p.oct * 0.6;

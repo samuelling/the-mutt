@@ -17,15 +17,15 @@ const PARAMS = [
   { id: 'level', name: 'Level', min: 0, max: 1, def: 0.7, cc: 7, group: 'Expression' },
 ];
 const PRESETS = {
-  clarinet: { kind: 0, breath: 0.8, attack: 0.04, noise: 0.2, vib: 0.15, tone: 0.55 },
-  flute: { kind: 1, breath: 0.85, attack: 0.06, noise: 0.45, vib: 0.45, tone: 0.7 },
-  reed: { kind: 2, breath: 0.95, attack: 0.03, noise: 0.3, vib: 0.35, tone: 0.75 },
-  breathy: { kind: 1, breath: 0.6, attack: 0.15, noise: 0.9, vib: 0.2, tone: 0.5 },
+  clarinet: { kind: 0, breath: 0.8, attack: 0.02, noise: 0.2, vib: 0.15, tone: 0.42 },
+  flute: { kind: 1, breath: 0.8, attack: 0.02, noise: 0.45, vib: 0.45, tone: 0.5 },
+  reed: { kind: 2, breath: 0.82, attack: 0.015, noise: 0.3, vib: 0.35, tone: 0.6 },
+  breathy: { kind: 1, breath: 0.72, attack: 0.05, noise: 0.8, vib: 0.2, tone: 0.42 },
   lowreed: { kind: 0, breath: 0.95, attack: 0.02, noise: 0.15, vib: 0, tone: 0.35 },
 };
 
 const PROC = `
-const SR = sampleRate, TAU = Math.PI * 2, NV = 4, MAXD = 4096;
+const SR = sampleRate, TAU = Math.PI * 2, NV = 4, MAXD = 4096, FL = -0.63, RD = 0.08, JET = 0.5;
 class Bore {
   constructor() { this.b = new Float32Array(MAXD); this.w = 0; this.len = 100; }
   read() { const r = this.w - this.len + MAXD * 2, i = Math.floor(r), f = r - i; return this.b[i % MAXD] * (1 - f) + this.b[(i + 1) % MAXD] * f; }
@@ -45,15 +45,17 @@ class Blown extends AudioWorkletProcessor {
   tune(v) {
     const f = v.f * Math.pow(2, this.bend / 12), kind = this.p.kind | 0;
     // a clarinet's closed tube sounds an octave below its length: half the period in each direction
-    if (kind === 1) { v.bore.len = Math.max(2, SR / f - 2); v.jet.len = Math.max(2, v.bore.len * 0.32); }
-    else v.bore.len = Math.max(2, SR / f / 2 - 1.5);
+    // the loop is the delay line plus the delay of the low-pass in it, so the line is shortened by exactly that
+    const c = 0.15 + 0.8 * this.p.tone, lpDelay = (1 - c) / c;
+    if (kind === 1) { v.bore.len = Math.max(2, SR / f - lpDelay - FL); v.jet.len = Math.max(2, v.bore.len * JET); }
+    else v.bore.len = Math.max(2, SR / f / 2 - lpDelay + RD);
   }
   event(m) {
     const [type, , a, b] = m;
     if (type === 1) {
       let v = this.v.find((x) => x.note === a);
       if (!v) { const free = this.v.filter((x) => !x.gate); v = (free.length ? free : this.v).reduce((x, y) => (y.age < x.age ? y : x)); }
-      if (!v.on) { v.bore.clear(); v.jet.clear(); v.lp = 0; v.dc = 0; v.dcx = 0; }
+      if (!v.on) { v.bore.clear(); v.jet.clear(); v.lp = 0; v.dc = 0; v.dcx = 0; v.env = 0.6 * (0.55 + 0.45 * (b / 127)); }   // tongued: the breath arrives as a step, so the tube speaks at once
       v.note = a; v.f = 440 * Math.pow(2, (a - 69) / 12); v.vel = 0.55 + 0.45 * (b / 127); v.gate = true; v.on = true; v.age = ++this.clock; v.vibPh = 0; v.vibAmt = 0; v.seed = 31337 + a * 113 + b;
       this.tune(v);
     } else if (type === 0) { const v = this.v.find((x) => x.note === a && x.gate); if (v) v.gate = false; }

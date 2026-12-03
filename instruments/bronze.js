@@ -71,7 +71,7 @@ class Bronze extends AudioWorkletProcessor {
     for (let i = 0; i < n; i++) norm += A[i];
     for (let i = 0; i < n; i++) {
       for (let h = 0; h < 2; h++) {
-        const j = i * 2 + h, fi = (f + (h ? p.beat : 0)) * R[i];
+        const j = i * 2 + h, fi = (f + (pair ? (h ? 0.5 : -0.5) * p.beat : 0)) * R[i];   // the pair straddles the note: one a little under, one a little over
         if (fi > sr * 0.45 || (h && !pair)) { v.c[j] = 0; v.r2[j] = 0; v.s1[j] = 0; v.s2[j] = 0; continue; }
         const w = 2 * Math.PI * fi / sr, T60 = Math.max(0.03, T0 * D[i]), r = Math.pow(10, -3 / (T60 * sr));
         const a = (A[i] / norm) * Math.pow(k, 1 + (1 - p.hard) * i * 0.9 + i * 0.25) * (pair ? 0.6 : 1) * (0.3 + 0.7 * k);

@@ -52,7 +52,7 @@ const PRESETS = {
   bass:     { model: model('Analog + filter'), harmonics: 0.2, timbre: 0.35, morph: 0.25, transpose: -12, decay: 0.45, colour: 0.8, envTimbre: 0.35, level: 1 },
   chip:     { model: model('Chiptune'), harmonics: 0.5, timbre: 0.5, morph: 0.3, gate: 1, decay: 0.4, colour: 0.1, level: 0.4 },
   kick:     { model: model('Bass drum'), harmonics: 0.4, timbre: 0.45, morph: 0.55, decay: 0.5, transpose: -24 },
-  swarm:    { model: model('Swarm'), harmonics: 0.4, timbre: 0.5, morph: 0.5, gate: 1, decay: 0.75, colour: 0.3, spread: 0.7 },
+  swarm:    { model: model('Swarm'), harmonics: 0.16, timbre: 0.5, morph: 0.5, gate: 1, decay: 0.75, colour: 0.3, spread: 0.7 },
 };
 const PRESET_NAMES = { pluck: 'Analog pluck', pad: 'Wavetable pad', bell: 'FM bell', chords: 'Chord stack', string: 'Plucked string', marimba: 'Modal marimba', voice: 'Speaking voice', dx: 'Six-op keys', bass: 'Filter bass', chip: 'Chiptune', kick: 'Pitched kick', swarm: 'Swarm drone' };
 

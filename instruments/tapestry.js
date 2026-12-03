@@ -108,7 +108,7 @@ class Tapestry extends AudioWorkletProcessor {
     // each key's own tape: a static tuning offset and level, and its own wow
     v.tune = r(v) * (2 + 14 * age); v.lvl = Math.pow(10, r(v) * (0.5 + 2.5 * age) / 20); v.wr = 0.45 + 0.4 * Math.abs(r(v)); v.wp = Math.abs(r(v)) * TAU;
     const det = kind === 0 ? [-8, 0, 7] : kind === 2 ? [-12, 2, 11] : kind === 3 ? [-5, 5] : kind === 4 ? [-4, 3] : [0];
-    const mul = kind === 5 ? [1, 3.93, 9.6] : null;   // vibes: a bar's partials, each with its own phase
+    const mul = kind === 5 ? [1, 4, 9.9] : null;   // vibes: a bar's partials, each with its own phase
     v.ns = mul ? 3 : det.length;
     for (let j = 0; j < 4; j++) { v.dm[j] = mul ? mul[j] || 1 : Math.pow(2, (det[j] || 0) / 1200); v.ph[j] = Math.abs(r(v)); v.vph[j] = Math.abs(r(v)) * TAU; v.vr[j] = 4.8 + 1.4 * Math.abs(r(v)); }
     for (let j = 0; j < 4; j++) { v.re[j] = Math.cos(TAU * v.ph[j]); v.im[j] = Math.sin(TAU * v.ph[j]); v.cr[j] = 1; v.ci[j] = 0; }   // The Mutt: hold the phasor still until the next control tick sets its rate (a zero rotation collapsed it, and the renormalisation then made NaN)

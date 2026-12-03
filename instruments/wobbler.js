@@ -84,7 +84,7 @@ const PARAMS = [
 const PRESETS = {
   classic: {},
   yoi: { mode: 1, depth: 0.85, reso: 0.6, growl: 0.35, saw: 0.9, square: 0.2, sub: 0.5, drive: 0.6, shape: 1 },
-  reese: { map: 2, rate: 4, depth: 0.45, detune: 38, saw: 1, square: 0, sub: 0.7, cutoff: 260, reso: 0.25, drive: 0.35, glide: 0.08, ampWub: 0 },
+  reese: { map: 2, rate: 4, depth: 0.45, detune: 20, saw: 1, square: 0, sub: 0.7, cutoff: 260, reso: 0.25, drive: 0.35, glide: 0.08, ampWub: 0 },
   drop: { map: 2, rate: 1, depth: 0.95, cutoff: 70, reso: 0.55, drive: 0.75, growl: 0.2, sub: 0.75, ampWub: 0.05 },
   triplet: { map: 1, shape: 4, depth: 0.7, ampWub: 0.55, cutoff: 160, reso: 0.35, drive: 0.55, voice: 1, release: 0.05 },
   beef: { saw: 1, square: 0.45, sub: 0.95, subWave: 2, beef: 0.75, detune: 18, drive: 0.75, cutoff: 130, reso: 0.4, depth: 0.8, growl: 0.15 },

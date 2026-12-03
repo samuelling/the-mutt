@@ -42,9 +42,16 @@ def tree(repo: str) -> list[str]:
 
 
 def fetch(repo: str, paths: list[str]) -> None:
-    missing = [p for p in paths if not (SRC / repo / p).exists()]
-    for i in range(0, len(missing), 150):
-        subprocess.run(['git', '-C', str(SRC / repo), 'checkout', 'HEAD', '--', *missing[i:i + 150]], check=True, capture_output=True)
+    """Write the wanted files straight from the repository's objects: a checkout would apply the repo's own
+    end-of-line rules, and one library marks every file as text, which corrupts its audio."""
+    for p in paths:
+        dst = SRC / repo / p
+        if dst.exists() and dst.stat().st_size > 0 and (dst.parent / ('.raw-' + dst.name)).exists():
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with open(dst, 'wb') as f:
+            subprocess.run(['git', '-C', str(SRC / repo), 'cat-file', 'blob', 'HEAD:' + p], check=True, stdout=f)
+        (dst.parent / ('.raw-' + dst.name)).touch()
 
 
 def load(repo: str, path: str) -> np.ndarray:
@@ -90,10 +97,15 @@ def midi_of(hz: float) -> float:
     return 69 + 12 * np.log2(hz / 440)
 
 
-def prep(x: np.ndarray, maxlen: float, fade: float = 0.25, pre: float = 0.002) -> np.ndarray:
+def prep(x: np.ndarray, maxlen: float, fade: float = 0.25, pre: float = 0.002, onset: float = 0.02) -> np.ndarray:
+    """onset: the share of the peak that counts as the note starting. A picked guitar needs a high one: the pick
+    rests on the string for 15 to 20 ms before it lets go, and it is the letting go that belongs on the beat."""
     pk = np.max(np.abs(x)) + 1e-12
-    on = int(np.argmax(np.abs(x) > 0.02 * pk))
-    x = x[max(0, on - int(pre * SR)):]
+    on = int(np.argmax(np.abs(x) > onset * pk))
+    x = x[max(0, on - int(pre * SR)):].copy()
+    if onset > 0.05:
+        k = min(len(x), int(0.001 * SR))
+        x[:k] *= np.linspace(0, 1, k)
     env = np.abs(x)
     thr = pk * 10 ** (-60 / 20)
     above = np.nonzero(env > thr)[0]
@@ -162,7 +174,7 @@ def named(path: str) -> int:
     return 12 * (int(m.group(2)) + 1) + NOTE[m.group(1).lower()] if m else None
 
 
-def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int, release: float, title: str, src: str, lo: float = 0, hi: float = 127) -> dict:
+def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int, release: float, title: str, src: str, lo: float = 0, hi: float = 127, onset: float = 0.02, pre: float = 0.002, even: float = 0) -> dict:
     """pick: (path, velocity-top). The note name gives the root; the measured pitches decide which octave the
     library's naming means (a majority vote, so one misread sample cannot move the set)."""
     fetch(repo, [p for p, _ in pick])
@@ -179,7 +191,15 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
         if root < lo or root > hi:
             continue
         ml = maxlen(root) if callable(maxlen) else maxlen
-        zones.setdefault(root, []).append((top, prep(x, ml)))
+        zones.setdefault(root, []).append((top, prep(x, ml, pre=pre, onset=onset)))
+    if even > 0:
+        # level the notes against each other (a direct-recorded guitar is far louder on its low strings): each
+        # root moves most of the way to the middle loudness, and its dynamic layers move together
+        loud = {r: max(float(np.sqrt(np.mean(x[:SR] ** 2))) for _, x in z) for r, z in zones.items()}
+        mid = float(np.median(list(loud.values())))
+        for r, z in zones.items():
+            g = float(np.clip((mid / loud[r]) ** even, 0.35, 4))
+            zones[r] = [(top, x * g) for top, x in z]
     gain = 0.89 / max(np.max(np.abs(x)) for z in zones.values() for _, x in z)
     roots = sorted(zones)
     m = {'title': title, 'source': src, 'license': 'CC0 1.0', 'kind': 'pitched', 'release': release, 'zones': []}
@@ -200,7 +220,7 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
 # back by that much lower, so every note lands on the song's pitch. comb: harmonic sounds, fitted on eight partials;
 # peak: tines and bars, whose overtones are not harmonic, so only the fundamental counts. Piano stays as recorded
 # (its top octaves are stretched on purpose), and timpani and bells have no single partial to trust.
-RETUNE = {'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
+RETUNE = {'eguitar': 'comb', 'eguitarmute': 'comb', 'jazzguitar': 'comb', 'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'harmonica': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
 
 
 def decoded(path: Path) -> np.ndarray:
@@ -264,6 +284,22 @@ def retune(name: str) -> None:
                 lay.pop('cents', None)
     (out / 'map.json').write_text(json.dumps(m, indent=1))
     print(f'{name}: retuned', {z['root']: [c for lay in z['layers'] for c in lay.get('cents', [0] * len(lay['files']))] for z in m['zones']})
+
+
+def guitars() -> None:
+    """Electric guitars recorded straight from the pickups (no amplifier), so the amp in instruments/guitar.js
+    shapes them: a bright solid-body and a dark hollow-body with flatwound strings. Every third semitone,
+    three dynamics, two takes of the louder ones."""
+    vel = {'p': 60, 'mf': 100, 'f': 127}
+    bg = tree('k-bg-guitars')
+    roots = sorted({m.group(1) for p in bg if (m := re.match(r'Samples/black/ord/twang_([a-g]b?\d)_f_rr1\.wav', p))}, key=lambda n: named('x/' + n + '_.wav') or 0)[::3]
+    pick = [(f'Samples/black/ord/twang_{n}_{d}_rr{r}.wav', vel[d]) for n in roots for d, rrs in (('f', (1, 2)), ('mf', (1, 2)), ('p', (1,))) for r in rrs]
+    pitched('eguitar', 'k-bg-guitars', [q for q in pick if q[0] in bg], 5.0, 112, 0.08, 'Electric guitar, solid body, recorded direct', 'Black And Green Guitars by Karoryfer Lecolds, CC0', onset=0.25, pre=0.004, even=0.8)
+    st = [(f'Samples/black/stac/staccato_{n}_rr{r}.wav', 127) for n in roots for r in (1, 2, 3)]
+    pitched('eguitarmute', 'k-bg-guitars', [q for q in st if q[0] in bg], 0.8, 112, 0.04, 'Electric guitar, muted staccato', 'Black And Green Guitars by Karoryfer Lecolds, CC0', onset=0.25, pre=0.004, even=0.8)
+    em = tree('k-emilyguitar')
+    pick = [(p, vel[m.group(1)]) for p in em if (m := re.match(r'notes/[a-g]b?\d_(p|mf|f)_rr([12])\.wav', p)) and not (m.group(1) == 'p' and m.group(2) == '2')]
+    pitched('jazzguitar', 'k-emilyguitar', pick, 4.0, 96, 0.1, 'Electric guitar, hollow body, flatwound strings, recorded direct', 'Emilyguitar by Karoryfer Lecolds, CC0', onset=0.25, pre=0.004, even=0.8)
 
 
 def ebass() -> None:
@@ -494,7 +530,7 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     if sys.argv[1:2] == ['retune']:                          # measure and record tuning only, from the built MP3s
         for nm in sys.argv[2:] or RETUNE:
@@ -509,6 +545,8 @@ if __name__ == '__main__':
         saxes()
     if 'harmonica' in want:
         harmonica()
+    if 'guitars' in want:
+        guitars()
     if 'ebass' in want:
         ebass()
     if 'upright' in want:
@@ -516,6 +554,8 @@ if __name__ == '__main__':
     if 'piano' in want:
         piano()
     kits(want)
-    for nm in RETUNE:                                       # every build ends by recording what it measured
-        if (OUT / nm / 'map.json').exists():
-            retune(nm)
+    built = {'guitars': ['eguitar', 'eguitarmute', 'jazzguitar'], 'ebass': ['ebass', 'ebassmute'], 'upright': ['upright'], 'saxes': ['barisax'], 'african': ['kalimba', 'mbira', 'balafon']}
+    for step, names in built.items():                       # every build ends by recording the tuning it measured
+        if step in want:
+            for nm in names:
+                retune(nm)

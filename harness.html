@@ -35,6 +35,21 @@ window.H = {
     const buf = await ctx.startRendering(); await hold;
     return stats(buf);
   },
+  // development: one instrument preset playing a list of [note, velocity, start, length] -> raw mono samples (base64 float32)
+  async phrase(key, role, events, seconds) {
+    const sr = 48000, ctx = new OfflineAudioContext(2, Math.ceil(sr * seconds), sr), rig = new Rig(ctx, { offline: true });
+    const tr = { id: role + '|' + key, role, inst: key };
+    await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
+    const T = rig.tracks.get(tr.id); if (!T || T.failed) return { failed: true };
+    T.g.disconnect(); T.g.gain.value = 1; T.g.connect(ctx.destination);
+    for (const [n, v, t, d] of events) { T.inst.noteOn(n, v, t, t * 1000); if (!T.drums) T.inst.noteOff(n, t + d, 0); }
+    const hold = ctx.suspend(256 / sr).then(async () => { await new Promise((r) => setTimeout(r, 120)); ctx.resume(); });
+    const buf = await ctx.startRendering(); await hold;
+    const a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a, m = new Float32Array(a.length);
+    for (let i = 0; i < a.length; i++) m[i] = 0.5 * (a[i] + b[i]);
+    const u = new Uint8Array(m.buffer); let str = ''; for (let i = 0; i < u.length; i += 0x8000) str += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return { drums: !!T.drums, f32: btoa(str) };
+  },
 };
 document.title = 'ready';
 </script>

@@ -47,13 +47,13 @@ const PRESETS = {
   // Poly Five and Jove Eight territory
   brass: P({ w1: 0, w2: 0, det: 9, cut: 900, res: 0.1, fenv: 0.55, fa: 0.06, fd: 0.5, fs: 0.45, aa: 0.03, ar: 0.25, chorus: 0.2 }),
   strings: P({ w1: 0, w2: 1, pw: 0.3, lpw: 0.15, lrate: 0.6, det: 6, cut: 3800, res: 0.05, fenv: 0, aa: 0.45, ad: 1, as: 1, ar: 1.2, chorus: 0.8, level: 0.55 }),
-  pad: P({ w1: 0, w2: 0, det: 12, uni: 2, spread: 0.2, cut: 1600, res: 0.15, fenv: 0.25, fa: 1.2, fd: 2, fs: 0.6, aa: 0.9, as: 1, ar: 2.2, chorus: 0.7, level: 0.5 }),
+  pad: P({ w1: 0, w2: 0, det: 9, uni: 2, spread: 0.1, cut: 1600, res: 0.15, fenv: 0.25, fa: 1.2, fd: 2, fs: 0.6, aa: 0.9, as: 1, ar: 2.2, chorus: 0.7, level: 0.5 }),
   stab: P({ w1: 0, w2: 0, det: 10, cut: 700, res: 0.3, fenv: 0.75, fd: 0.18, fs: 0, ad: 0.25, as: 0, ar: 0.12, chorus: 0.3 }),
   lead: P({ w1: 0, w2: 1, mix2: 0.3, pw: 0.25, cut: 4200, res: 0.25, fenv: 0.3, mono: 1, glide: 0.04, lpitch: 0.15, lrate: 5.5, drive: 0.4, chorus: 0.1, level: 0.5 }),
   bass: P({ w1: 0, w2: 1, oct2: -1, mix2: 0.6, pw: 0.4, sub: 0.4, cut: 480, res: 0.35, fenv: 0.55, fd: 0.22, fs: 0.1, ad: 0.4, as: 0.7, ar: 0.08, mono: 1, glide: 0.02, drive: 0.4, chorus: 0, level: 0.7 }),
   // virtual analog: trance and rave
-  supersaw: P({ w1: 0, w2: 0, det: 0, mix2: 0.5, uni: 7, spread: 0.55, cut: 7000, res: 0.1, fenv: 0.1, aa: 0.01, ad: 1, as: 0.9, ar: 0.5, drive: 0.25, chorus: 0.5, level: 0.42 }),
-  trancepluck: P({ w1: 0, w2: 0, uni: 5, spread: 0.35, cut: 900, res: 0.3, fenv: 0.8, fd: 0.16, fs: 0, ad: 0.3, as: 0, ar: 0.25, chorus: 0.5, level: 0.5 }),
+  supersaw: P({ w1: 0, w2: 0, det: 0, mix2: 0.5, uni: 7, spread: 0.42, cut: 7000, res: 0.1, fenv: 0.1, aa: 0.01, ad: 1, as: 0.9, ar: 0.5, drive: 0.25, chorus: 0.5, level: 0.42 }),
+  trancepluck: P({ w1: 0, w2: 0, uni: 5, spread: 0.22, cut: 900, res: 0.3, fenv: 0.8, fd: 0.16, fs: 0, ad: 0.3, as: 0, ar: 0.25, chorus: 0.5, level: 0.5 }),
   hoover: P({ w1: 0, w2: 1, pw: 0.3, lpw: 0.2, lrate: 3.5, mix2: 0.8, oct2: -1, uni: 3, spread: 0.6, det: 15, cut: 2600, res: 0.2, fenv: 0.1, penv: -12, pt: 0.25, aa: 0.01, as: 1, ar: 0.3,
     mono: 1, glide: 0.08, drive: 0.5, chorus: 0.9, level: 0.45 }),
   solina: P({ w1: 0, w2: 0, oct2: 1, mix2: 0.6, det: 2, cut: 5000, res: 0, fenv: 0, aa: 0.25, as: 1, ar: 0.9, chorus: 1, lpitch: 0.05, lrate: 6, level: 0.5 }),

@@ -129,7 +129,10 @@ export class Rig {
         const g = this.ctx.createGain();
         g.gain.value = (LEVELS[(id === 'pads' ? 'pads' : id) + ':' + preset] ?? 1);
         g.connect(this.bus[t.role].g);
-        inst = def.create(this.ctx, g, params, this.env);
+        // every instrument passes a 24 Hz high-pass on its way in: several models leave a standing offset while a
+        // note sounds (an electric piano's pickup, a pulse wave), which eats headroom and thumps at note edges
+        const dcb = this.ctx.createBiquadFilter(); dcb.type = 'highpass'; dcb.frequency.value = 24; dcb.Q.value = 0.707; dcb.connect(g);
+        inst = def.create(this.ctx, dcb, params, this.env);
         this.tracks.set(t.id, { inst, g, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', micro: !!def.micro, id, preset });
       } catch (e) {
         console.warn('instrument failed', t.inst, e);

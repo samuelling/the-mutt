@@ -3,6 +3,9 @@ import { clamp } from './rng.js';
 
 // rough General MIDI program for each instrument preset
 const GM = {
+  guitar: 27, 'guitar:clean': 27, 'guitar:chorus': 27, 'guitar:funk': 27, 'guitar:mute': 28, 'guitar:twang': 27, 'guitar:surf': 27, 'guitar:trem': 27, 'guitar:jazz': 26, 'guitar:warm': 26,
+  'guitar:edge': 29, 'guitar:crunch': 29, 'guitar:blues': 29, 'guitar:dist': 30, 'guitar:metal': 30, 'guitar:chug': 28, 'guitar:lead': 30, 'guitar:fuzz': 30, 'guitar:bassrock': 34, 'guitar:bassfuzz': 34,
+  voice: 53, 'voice:oohs': 53, 'voice:breathy': 53, 'voice:croon': 53, 'voice:aahs': 52, 'voice:choir': 52, 'voice:gang': 52, 'voice:tenor': 54, 'voice:baritone': 54, 'voice:alto': 54, 'voice:soprano': 54, 'voice:soul': 54, 'voice:scat': 54, 'voice:chant': 54,
   'pluck:ebass': 33, 'pluck:pick': 34, 'pluck:slap': 36, 'pluck:upright': 32, 'pluck:clean': 27, 'pluck:jazz': 26, 'pluck:funk': 27, 'pluck:mute': 28, 'pluck:overdrive': 29, 'pluck:dist': 30,
   'pluck:lead': 30, 'pluck:nylon': 24, 'pluck:banjo': 105, 'pluck:harp': 46, 'pluck:harpsi': 6, 'pluck:koto': 107, 'pluck:oud': 24, 'pluck:sitar': 104,
   acoustic: 25, hammerwork: 0, 'hammerwork:honky': 3, tine: 4, 'tine:bell': 11, 'tine:bass': 39, 'tine:wurly': 4, 'tine:pad': 88, tonewheel: 16, 'tonewheel:rock': 18, 'tonewheel:flutes': 21,

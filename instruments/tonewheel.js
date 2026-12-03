@@ -59,7 +59,7 @@ class Tonewheel extends AudioWorkletProcessor {
       this.held++;
     } else if (type === 0) {
       const v = this.v.find((x) => x.note === a && x.gate);
-      if (v) { v.gate = false; v.click = Math.max(v.click, 0.5); this.held = Math.max(0, this.held - 1); }
+      if (v) { v.gate = false; v.click = Math.max(v.click, 0.22); this.held = Math.max(0, this.held - 1); }
     } else if (type === 2) this.p[a] = b;
     else if (type === 3) { for (const v of this.v) v.gate = false; this.held = 0; }
   }

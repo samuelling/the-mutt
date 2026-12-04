@@ -23,6 +23,8 @@ export function kickMap(S, G, TL) {
     if (s === 0) pS = Math.max(pS, G.kDown);
     if (lvl <= 1) pS = Math.max(pS, G.kFour);
     if (s === m.mid) pS = Math.max(pS, G.kThree);
+    if (m.back[s]) pS = Math.max(pS, G.kBack);          // the one drop: bass drum with the cross-stick
+    if (lvl <= 2) pS = Math.max(pS, G.k8);              // steppers counted slow: a kick on every eighth
     const tl = TL[i] ? G.kEuc : 0;
     // anticipations: the step or two before a beat, strong beats first
     const gi = m.grp[s], nextStart = gi + 1 < m.ng ? m.start[gi + 1] : N, dist = nextStart - s;
@@ -101,10 +103,13 @@ export function drumCell(S, c, G, TL, kick) {
           pV = 0.9 * rec(G.sAnt * (0.6 + 0.4 * E), Math.max(TIER_MIN, (near ? 0.2 : 0.42) + (u(seed, 'st', T, s) - 0.5) * 0.3 + (lvl === 2 ? 0 : 0.08)));
           if (lvl === 3) pV *= 1 - 0.9 * sw;
         }
-        if (US('s', s) < pS || u(seed, 'drt', T, 's', i) < tl || U('s', i) < pV) {
+        const onTl = u(seed, 'drt', T, 's', i) < tl;
+        if (US('s', s) < pS || onTl || U('s', i) < pV) {
           const strong = isBack || lvl <= 1;
-          if (!(clapOnly && clap && isBack)) hit(useRim ? 'rim' : 'snare', i, strong ? 0.95 : 0.7);
-          if (clap && isBack) hit('clap', i, 0.9);
+          // the clap doubles the backbeat, or the timeline's snares in a style that has no backbeat (dembow)
+          const clapHere = clap && (isBack || (onTl && G.sBack < 0.3));
+          if (!(clapOnly && clapHere)) hit(useRim ? 'rim' : 'snare', i, strong ? 0.95 : 0.7);
+          if (clapHere) hit('clap', i, 0.9);
         } else if (!kOn && lvl >= 2) {
           const gp = rec(G.sGhost * (0.5 + 0.6 * E), 0.12 + 0.75 * u(seed, 'gh', T, s)) * (lvl === 3 ? 1 - 0.9 * sw : 1);
           if (U('g', i) < gp * 0.9) hit(useRim ? 'rim' : 'snare', i, 0.22 + 0.14 * u(seed, 'ghv', T, i));
@@ -146,7 +151,10 @@ export function drumCell(S, c, G, TL, kick) {
         }
       }
     }
-    if (c === 0 && sec.crash && G.dCrash > u(seed, 'crash', si) * 0.9) { hit('crash', 0, 0.85); if (!out.some((h) => h.voice === 'kick' && h.i === 0)) hit('kick', 0, 0.95); }
+    if (c === 0 && sec.crash && G.dCrash > u(seed, 'crash', si) * 0.9) {
+      // a crash lands with a kick, except in the one drop, whose bar is built on an empty downbeat
+      hit('crash', 0, 0.85); if (!(G.kBack > 0.5 && G.kDown < 0.5) && !out.some((h) => h.voice === 'kick' && h.i === 0)) hit('kick', 0, 0.95);
+    }
   }
 
   // ---- percussion set

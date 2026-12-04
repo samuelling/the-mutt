@@ -6,6 +6,7 @@
 // Where the numbers come from: the genre's own teachable conventions (clave, one-drop, twelve-bar, la pompe),
 // plus general knowledge of each style. Drum settings for styles in the Groove MIDI Dataset can be re-fitted
 // to the measured grooves with tools/fit_drums.mjs.
+// The Jamaican family has been checked style by style against written sources: docs/genome/jamaican.md.
 
 import { defaults, SCALES, catOf, GENE } from './genes.js';
 import { BANDS } from './bands.js';
@@ -135,23 +136,32 @@ g('idm', 'IDM', 'breaks', { tempo: 135, dVar: 1, sAnt: 0.7, kAnt: 0.7, sGhost: 0
   xDelay: 0.4, xRev: 0.5, fThemes: 3, fArch: 'through|track', human: 0.05 });
 
 // =====================================================================================================
+// The whole family is counted the slow way, the way a dancer feels it: the chop falls on the "and" of every beat and
+// the one drop (bass drum and cross-stick together) on beats 2 and 4. Reggae charts are often written at twice that
+// count, chop on 2 and 4 and the drop on 3; writing one style each way would put half of them at half speed, and a
+// blend with any other family would not line up. Tempos are therefore the slow figures (74 here is 148 in a chart).
 fam('jamaican', 'Jamaican', 130, {
-  tempo: 76, sw16: 0.6, lag: 0.2, human: 0.4,
-  kDown: 0, kThree: 1, kAnt: 0.05, kOff8: 0, sHalf: 1, sRim: 0.7, sGhost: 0.2, hOpen: 0.15, hAcc: 0.7, dFill: 0.6, dTom: 0.6, dCrash: 0.3, pShaker: 0.3, pTamb: 0.2,
-  bDown: 0.7, bRest1: 0.35, b8: 0.35, bAnt: 0.4, bKick: 0.2, bFifth: 0.5, bChord: 0.5, bOct: 0.2, bWalk: 0.2, bLen: 0.7, bReg: 0.15, b16: 0.1,
-  scale: 'minor', hPerBar: 0.5, hLoop: 2, hChords: 2, mStep: 0.7, mPlagal: 0.4, mFifth: 0.2, h7: 0.15, hDom: 0.2,
-  cDown: 0, cBack: 1, c8: 0, cAnt: 0.05, cLen: 0.15, cStrum: 0.3, cPad: 0.25, cVoice: 0.2, cReg: 0.6,
-  mPres: 0.6, mDens: 0.35, mPenta: 0.6, mRest: 0.6, mSync: 0.5, mMotif: 0.7, xRev: 0.35, xDelay: 0.3, vBass: 0.95,
-  fArch: 'song', fThemes: 2, fBreak: 0.3, fContrast: 0.25
+  tempo: 74, sw16: 0.6, lag: 0.2, human: 0.4,
+  kDown: 0, kThree: 0, kBack: 1, kAnt: 0.05, kOff8: 0, sBack: 1, sRim: 0.7, sGhost: 0.2, hDens: 0.9, hOpen: 0.15, hAcc: 0.7, dFill: 0.6, dTom: 0.6, dCrash: 0.3, pShaker: 0.3, pTamb: 0.2,
+  bDown: 0.7, bRest1: 0.35, b8: 0.5, b16: 0.2, bAnt: 0.4, bKick: 0.2, bFifth: 0.5, bChord: 0.5, bOct: 0.2, bWalk: 0.2, bLen: 0.7, bReg: 0.15,
+  scale: 'minor', hPerBar: 1, hLoop: 2, hChords: 2, mStep: 0.7, mPlagal: 0.4, mFifth: 0.2, h7: 0.15, hDom: 0.2, hContrast: 0.25,
+  cDown: 0, cBack: 0, cOff8: 1, c8: 0, cAnt: 0.05, cLen: 0.15, cStrum: 0.3, cPad: 0.25, cVoice: 0.2, cReg: 0.6,
+  mPres: 0.6, mDens: 0.5, mPenta: 0.6, mRest: 0.6, mSync: 0.5, mMotif: 0.7, xRev: 0.35, xDelay: 0.3, vBass: 0.95,
+  fArch: 'song', fThemes: 2, fBreak: 0.3, fContrast: 0.25, fRiddim: 1, fMinutes: 3
 });
-g('ska', 'Ska', 'jamaican', { tempo: 130, sw16: 0.5, sw8: 0.56, kDown: 1, kThree: 0.8, kFour: 0.3, sHalf: 0, sRim: 0.2, cBack: 0, cOff8: 1, bFour: 0.9, bWalk: 0.8, bRest1: 0, b8: 0.1,
-  scale: 'major', hLoop: 4, hChords: 3, mFifth: 0.5, mPlagal: 0.6, hDom: 0.6, mPres: 0.85, mDens: 0.5, hOff: 0.4, h7: 0.2, lag: 0 });
-g('rocksteady', 'Rocksteady', 'jamaican', { tempo: 92, b8: 0.5, bChord: 0.6, bRest1: 0.15, scale: 'major', hChords: 3, hLoop: 4 });
-g('roots', 'Roots reggae (one-drop)', 'jamaican');
-g('steppers', 'Steppers', 'jamaican', { tempo: 136, sw16: 0.52, kDown: 1, kFour: 1, b8: 0.4, hDens: 0.66, pShaker: 0.5, lag: 0 });
-g('dub', 'Dub', 'jamaican', { tempo: 74, xDelay: 1, xRev: 0.8, mPres: 0.15, cPres: 0.6, fBreak: 1, fLayer: 0.6, fArch: 'track|through', vBass: 1, bLen: 0.85, xLofi: 0.3, sRim: 0.9, pHand: 0.2, dVar: 0.3 });
-g('dancehall', 'Dancehall', 'jamaican', { tempo: 96, sw16: 0.5, lag: 0, kDown: 1, sHalf: 0, sBack: 0, sEuc: 1, timeline: 'dembow', sClap: 0.5, sRim: 0.3, hDens: 0.5, cBack: 0, cOff8: 0.5, cAnt: 0.5, bKick: 0.8, bRest1: 0, bLen: 0.5,
-  mPres: 0.6, mRep: 0.5, xDelay: 0.2, xRev: 0.2, dFill: 0.25, dTom: 0.2 });
+g('ska', 'Ska', 'jamaican', { tempo: 123, sw16: 0.5, sw8: 0.56, lag: 0, kDown: 0.1, sRim: 0.8, hDens: 0.66, hOpen: 0.35, hOff: 0.4, bFour: 0.9, bWalk: 0.8, bRest1: 0, b8: 0.1, b16: 0,
+  scale: 'major', hLoop: 4, hChords: 3, mFifth: 0.5, mPlagal: 0.6, hDom: 0.6, hBlues: 0.3, h7: 0.2, hTonic: 1, mStep: 0.3, mThird: 0.05, hContrast: 0.5, mPres: 0.85, mBlue: 0.2, xDelay: 0.1,
+  fArch: 'jam|song', fMinutes: 2.7, fRiddim: 0, fBreak: 0.15 });
+g('rocksteady', 'Rocksteady', 'jamaican', { tempo: 92, hDens: 0.66, sRim: 0.85, b16: 0.15, bChord: 0.6, bRest1: 0.15,
+  scale: 'major', hChords: 3, hLoop: 4, mStep: 0.3, mPlagal: 0.6, mFifth: 0.5, hDom: 0.6, hTonic: 1, mThird: 0.05, hContrast: 0.5, mPres: 0.85, xDelay: 0.1, fBreak: 0.1, fMinutes: 2.5, fRiddim: 0 });
+g('roots', 'Roots reggae (one-drop)', 'jamaican', { pHand: 0.35, dCrash: 0.1, fMinutes: 3.2 });
+g('steppers', 'Steppers', 'jamaican', { tempo: 68, sw16: 0.52, lag: 0, kDown: 1, k8: 1, sRim: 0.5, sAnt: 0.15, hDens: 1, pShaker: 0.5, pHand: 0.2, bKick: 0.35,
+  fArch: 'song*2|track', fBreak: 0.5, fMinutes: 3.4 });
+g('dub', 'Dub', 'jamaican', { tempo: 70, kDown: 0.35, sRim: 0.6, xDelay: 1, xRev: 0.8, xDrive: 0.3, xLofi: 0.3, mPres: 0.5, cPres: 0.5, fBreak: 1, fLayer: 0.6, fArch: 'track', fFade: 0.6,
+  vBass: 1, bLen: 0.85, pHand: 0.2, dVar: 0.3 });
+g('dancehall', 'Dancehall', 'jamaican', { tempo: 96, sw16: 0.56, lag: 0, human: 0.2, kDown: 1, kBack: 0, kThree: 1, kFour: 0.85, sBack: 0, sEuc: 1, timeline: 'dembow', sClap: 0.5, sRim: 0.3, hDens: 0.66,
+  cOff8: 0.5, cAnt: 0.5, cPres: 0.5, bKick: 0.8, bRest1: 0, bLen: 0.5, bWalk: 0.05, bChord: 0.3, b16: 0.1,
+  mRep: 0.7, mRange: 0.3, xDelay: 0.2, xRev: 0.15, hContrast: 0.2, dFill: 0.25, dTom: 0.2, fThemes: 1, fBreak: 0.5, fMinutes: 3.5 });
 
 // =====================================================================================================
 fam('latin', 'Latin / Caribbean', 20, {

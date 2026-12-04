@@ -68,6 +68,12 @@ function loopFor(G, sk, seed, theme, nSlots) {
       if (!used.has(r) && used.size >= limit) v *= 0.015;
       return v;
     });
+    // a two-chord vamp has only two chances to say what key it is in: if the first chord was not the tonic, the
+    // second very likely is (without this, four in ten two-chord songs never played their tonic at all)
+    if (last && nSlots === 2 && !used.has(0)) {
+      const t = cands.findIndex((x) => x.c.root === 0), rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0), pT = clamp(0.2 + G.hTonic, 0, 0.97);
+      if (t >= 0) w[t] = (rest * pT) / (1 - pT);
+    }
     const ch = pick(seed, [...k, i], cands.map((x) => x.c.root), w);
     used.add(ch);
     const src = cands.find((x) => x.c.root === ch).c;

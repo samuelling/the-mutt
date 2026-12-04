@@ -24,6 +24,7 @@ usage:  python3 -I tools/mixset.py /tmp/mix/a_*.jsonl            writes js/mixes
                                                                   with the js/mixes.js now on disk (--baseline: with none;
                                                                   --rebase: also retake the yardsticks from it)
         python3 -I tools/mixset.py --check /tmp/mix/b_*.jsonl    how far each style now is from its target
+A measurement of only some styles re-solves those and leaves every other style's line as it is.
 """
 import json, math, re, statistics, subprocess, sys
 from pathlib import Path
@@ -72,7 +73,7 @@ BAL = {
     'disco': 'D+1 B+1 A+1', 'deephouse': 'D+2 B+1 C+1 A+2 L-1', 'acidhouse': 'D+2 B+3 L-1', 'amapiano': 'D-1 P+1 B+3 A+1', 'gqom': 'D+3 B+1 L-1',
     'dubtechno': 'D+1 B+1 C+2 A+2 L-2', 'trance': 'D+2 B+1 L+2 A+2', 'gabber': 'D+5 B+1 L-1', 'ebm': 'D+2 B+3 L-1', 'electro': 'D+2 B+1',
     'liquid': 'D+2 B+2 A+2', 'dubstep': 'D+2 B+4 L-1', 'triphop': 'D+1 B+2 A+1', 'idm': 'D+2 B+1',
-    'ska': 'D+1 B+1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
+    'ska': 'D+1 B+1 L+1', 'rocksteady': 'D+1 B+4 C-1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
     'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # the kit only ticks a rim here: the percussion carries the rhythm 'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
     'bachata': 'P+2 D-2 B+1 L+2', 'soca': 'D+1 P+2 B+1 L+1', 'zouk': 'D+1 P+2 B+1 L+1', 'steelband': 'P+2 D-1 C+1 L+2',
     'afrobeats': 'D+1 P+1 B+2', 'kora': 'L+2 C+1', 'mbira': 'L+2 C+1 P+1',
@@ -131,6 +132,8 @@ def main() -> None:
     files = [a for a in sys.argv[1:] if a.endswith('.jsonl')]
     if '--baseline' in sys.argv:                 # the measurement was taken before there was a js/mixes.js: read the genes as they were then
         (ROOT / 'js' / 'mixes.js').write_text('export const MIXES = {};\n')
+    # a style that is not in these measurements keeps the line it already has, so a few styles can be re-solved alone
+    kept = {} if check else {m.group(1): m.group(0) for m in re.finditer(r'(?m)^  (\w+): \{ .* \}', (ROOT / 'js' / 'mixes.js').read_text())}
     G, M = styles(), measured(files)
     # The yardsticks: where each part usually sits against the middle of its own band, and each family's median tilt.
     # They are taken once (--rebase, from a measurement made before any trims) and kept in tools/mixref.json: read
@@ -183,6 +186,9 @@ def main() -> None:
         for r, v in d.items():
             new[KG[r]] = round(max(-8, min(8, v)) * 2) / 2
             big.append((abs(v), i, r, v))
+        for r in ROLES:                                               # a part that was not in the songs measured keeps the trim it had
+            if r not in d and g[KG[r]]:
+                new[KG[r]] = g[KG[r]]
         out[i] = new
     for name, e, lim in (('tilt', err_t, 2.0), ('levels', err_l, 3.0)):
         a = sorted(x[0] for x in e)
@@ -194,9 +200,10 @@ def main() -> None:
             '// the hidden trims in dB that this engine was measured to need to deliver them (kTilt, kDrums ... kPad).\n'
             '// Do not edit by hand: change a target in tools/mixset.py, measure every style with tools/mixvet.cjs (SEEDS=2),\n'
             '// then run tools/mixset.py on the result.\n')
-    body = ',\n'.join(f"  {i}: {{ " + ', '.join(f'{k}: {v:g}' for k, v in o.items()) + ' }' for i, o in out.items())
+    line = lambda i, o: f"  {i}: {{ " + ', '.join(f'{k}: {v:g}' for k, v in o.items()) + ' }'
+    body = ',\n'.join(line(i, out[i]) if i in out else kept[i] for i in G if i in out or i in kept)
     (ROOT / 'js' / 'mixes.js').write_text(head + 'export const MIXES = {\n' + body + ',\n};\n')
-    print(f'wrote js/mixes.js for {len(out)} styles')
+    print(f'wrote js/mixes.js: {len(out)} styles solved, {sum(i in kept and i not in out for i in G)} kept as they were')
 
 
 if __name__ == '__main__':

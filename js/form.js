@@ -28,6 +28,10 @@ export function buildForm(G, seed, m, bpm) {
   const order = pick(seed, ['order'], orders, [G.dPres + 0.2, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0.5]);
   const upTo = (k, light) => { const o = {}; order.slice(0, k).forEach((r) => { o[r] = 1; }); if (o.drums) { o.perc = 1; if (light) o.drums = 0.5; } return o; };
   const layered = chance('layered', G.fLayer);
+  // a reggae or dub breakdown is the reverse of a dance one: the chords and the tune drop out and the drums and bass
+  // carry on alone (now and then with the chop left in), and there is no build back up, the band just returns
+  const riddim = chance('riddim', G.fRiddim);
+  const strip = (k) => ({ drums: 1, bass: 1, perc: 0.5, comp: chance('strip' + k, 0.3) ? 1 : 0 });
 
   if (arch === 'track') {
     const n = layered ? 3 : 1;
@@ -37,8 +41,9 @@ export function buildForm(G, seed, m, bpm) {
     let k = 0;
     while (total() < target - half * 2) {
       k++;
-      if (brk) add(k > 1 ? `Break ${k}` : 'Break', 'break', k % 2 ? B : 'A', half, 0.25, { pad: 1, comp: 1, lead: 1, perc: 0.5, bass: k % 2 ? 0 : 1 });
-      if (brk && total() < target - half) add('Build', 'build', k % 2 ? B : 'A', half, 0.55, { ...ALL, drums: 0.5, lead: 0.5 });
+      if (brk && riddim) add(k > 1 ? `Drum and bass ${k}` : 'Drum and bass', 'break', k % 2 ? B : 'A', P, 0.5, strip(k));
+      else if (brk) add(k > 1 ? `Break ${k}` : 'Break', 'break', k % 2 ? B : 'A', half, 0.25, { pad: 1, comp: 1, lead: 1, perc: 0.5, bass: k % 2 ? 0 : 1 });
+      if (brk && !riddim && total() < target - half) add('Build', 'build', k % 2 ? B : 'A', half, 0.55, { ...ALL, drums: 0.5, lead: 0.5 });
       add(k > 1 ? `Drop ${k}` : 'Drop', 'drop', k % 2 ? B : 'A', P, 0.8 + 0.2 * C, ALL);
       if (total() < target - P - half * 2 && !brk) add('Main', 'main', 'A', P, 0.65, { ...ALL, lead: 0.5 });
       if (k > 6) break;
@@ -53,7 +58,7 @@ export function buildForm(G, seed, m, bpm) {
     const want = Math.max(1, Math.round((target - total() - P - half) / P));
     for (; k < want && k < 8; k++) {
       const brk = k > 0 && k === want - 1 && chance('trade', G.fBreak);
-      if (brk) add('Breakdown', 'break', 'A', P, 0.35, { drums: 1, perc: 1, bass: chance('bb', 0.5) ? 1 : 0, lead: 0 });
+      if (brk) add('Breakdown', 'break', 'A', P, 0.35, riddim ? strip(0) : { drums: 1, perc: 1, bass: chance('bb', 0.5) ? 1 : 0, lead: 0 });
       else add(`Solo ${k + 1}`, 'solo', k % 3 === 2 && themes >= 2 ? 'B' : 'A', P, 0.6 + 0.3 * (k / Math.max(1, want - 1)) * (0.5 + C), ALL, { solo: k + 1 });
     }
     add('Head out', 'head', 'A', P, 0.75, ALL);
@@ -94,7 +99,7 @@ export function buildForm(G, seed, m, bpm) {
     const Ch = (i, lift) => ['Chorus' + (i > 1 ? ' ' + i : ''), 'chorus', B, P, eC + 0.03 * i, ALL, lift ? { lift } : {}];
     blocks.push(V(1), Ch(1), V(2), Ch(2));
     const bridge = themes >= 3 || chance('bridge', G.fBreak);
-    if (bridge) blocks.push(themes >= 3 ? ['Bridge', 'bridge', Cth, P, 0.5, { ...ALL, drums: chance('bd', 0.5) ? 0.5 : 1 }] : ['Breakdown', 'break', 'A', half, 0.28, { comp: 1, pad: 1, lead: 1, perc: 0.5 }]);
+    if (bridge) blocks.push(themes >= 3 ? ['Bridge', 'bridge', Cth, P, 0.5, { ...ALL, drums: chance('bd', 0.5) ? 0.5 : 1 }] : (riddim ? ['Drum and bass', 'break', 'A', P, 0.5, strip(0)] : ['Breakdown', 'break', 'A', half, 0.28, { comp: 1, pad: 1, lead: 1, perc: 0.5 }]));
     const lift = chance('lift', G.hLift) ? (chance('lift2', 0.5) ? 2 : 1) : 0;
     blocks.push(Ch(3, lift));
     let sum = total() + blocks.reduce((a, b) => a + b[3], 0) + half;

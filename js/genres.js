@@ -72,32 +72,42 @@ g('grime', 'Grime', 'hiphop', { tempo: 140, sw16: 0.5, human: 0.1, lag: 0, sAnt:
   mRep: 0.5, mDens: 0.4, xLofi: 0.2, xRev: 0.12, cPres: 0.45, cPad: 0.2, cLen: 0.25, cAnt: 0.5, bLen: 0.5, fArch: 'song|track', fRiddim: 0.5 });
 
 // =====================================================================================================
+// Four on the floor with the clap or snare on beats 2 and 4 of every bar (the two backbeats used to be drawn separately,
+// so most songs had one of them missing). A four-bar loop holds four chords, one a bar; disco and deep house change every
+// two bars over eight, acid and tech house mostly sit on one chord. The bass plays between the kicks unless a style says
+// otherwise. Lengths are those of radio edits (club mixes run past the four minutes the length gene allows), and the
+// styles whose sources describe long blocks use 16-bar sections, which leaves one or two breakdowns in a track.
+// Checked style by style against written sources: docs/genome/house.md.
 fam('house', 'House / disco', 320, {
   tempo: 122, human: 0.1,
-  kFour: 1, kThree: 0, kAnt: 0.05, kOff8: 0, sBack: 0.6, sClap: 0.9, hOff: 0.8, hOpen: 0.7, sGhost: 0.05, pShaker: 0.4, dFill: 0.25, dCrash: 0.5, dTom: 0.2,
-  bDown: 0.7, bOff8: 0.5, b8: 0.3, bOct: 0.5, bAnt: 0.3, bKick: 0.1, bLen: 0.4, bReg: 0.35,
-  scale: 'dorian', hPerBar: 0.5, hLoop: 4, hChords: 3, h7: 0.8, h9: 0.4, mStep: 0.4, mFifth: 0.3, hDom: 0.2,
+  kFour: 1, kThree: 0, kAnt: 0.05, kOff8: 0, sBack: 1, sClap: 0.9, hOff: 0.8, hOpen: 0.7, sGhost: 0.05, pShaker: 0.4, dFill: 0.25, dCrash: 0.5, dTom: 0.2,
+  bDown: 0.7, bOff8: 0.5, b8: 0.15, bOct: 0.5, bAnt: 0.3, bKick: 0.1, bLen: 0.4, bReg: 0.35,
+  scale: 'dorian', hPerBar: 1, hLoop: 4, hChords: 3, h7: 0.8, h9: 0.4, mStep: 0.4, mFifth: 0.3, hDom: 0.2,
   cDown: 0.5, cAnt: 0.7, cOff8: 0.3, c8: 0.1, cLen: 0.3, cPad: 0.4, cVoice: 0.5,
   mPres: 0.5, mDens: 0.3, mMotif: 0.9, mRest: 0.5, mSync: 0.6, xPump: 0.5, xRev: 0.3, xDelay: 0.2,
-  fArch: 'track', fBreak: 0.7, fLayer: 0.9, fContrast: 0.6, fMinutes: 2.6, fThemes: 2
+  fArch: 'track', fBreak: 0.7, fLayer: 0.9, fContrast: 0.6, fMinutes: 3.5, fThemes: 2
 });
-g('disco', 'Disco', 'house', { tempo: 118, human: 0.25, sClap: 0.2, sBack: 1, hOff: 0.6, hDens: 1, bOct: 0.9, b8: 0.7, bOff8: 0.6, scale: 'minor', h7: 0.7, hChords: 4, c16: 0.5, cPad: 0.7, pTamb: 0.5,
-  mPres: 0.8, fArch: 'song', xPump: 0.1, fThemes: 3 });
-g('italo', 'Italo disco', 'house', { tempo: 120, scale: 'minor', b8: 0.9, bOct: 0.7, bOff8: 0.2, h7: 0.2, hChords: 4, mStep: 0.6, mThird: 0.4, sClap: 0.7, mPres: 0.8, mArp: 0.4, mDens: 0.5, cArp: 0.7, c16: 0.5, fArch: 'song', xPump: 0.15, dTom: 0.7 });
-g('chicago', 'Chicago house', 'house', { cAnt: 0.8, xLofi: 0.15 });
-g('deephouse', 'Deep house', 'house', { tempo: 120, h7: 1, h9: 0.7, cLen: 0.6, xRev: 0.45,
-  sClap: 0.7, hOpen: 0.5, pShaker: 0.6, mPres: 0.35, hChords: 4 });
-g('acidhouse', 'Acid house', 'house', { tempo: 124, b16: 0.7, bOct: 0.4, bLen: 0.5, bChrom: 0.3, bOff8: 0.2, cPres: 0.3, mPres: 0.2,
-  hChords: 1.5, hDrone: 0.6, sClap: 1, scale: 'minor', vBass: 0.9 });
-g('techhouse', 'Tech house', 'house', { tempo: 126, hDens: 1, pShaker: 0.7, pHand: 0.3, b16: 0.5, bOff8: 0.6, hChords: 1.5, hDrone: 0.5, cPres: 0.4, cAnt: 0.6, cLen: 0.15, mPres: 0.25 });
-g('frenchfilter', 'French filter house', 'house', { tempo: 123, xPump: 0.9, h7: 0.9, hLoop: 2, hPerBar: 1, c16: 0.4, cAnt: 0.6,
-  xLofi: 0.25, bOct: 0.6, mPres: 0.3, scale: 'minor' });
-g('ukgarage', 'UK garage / 2-step', 'house', { tempo: 132, sw16: 0.62, kFour: 0.15, kAnt: 0.6, kOff8: 0.3, sBack: 1, sGhost: 0.3, sClap: 0.3, sRim: 0.3, hDens: 0.8, hOff: 0.3, hOpen: 0.4, bAnt: 0.7, bLen: 0.5, b16: 0.2, bOff8: 0.1, bKick: 0.6, cAnt: 0.8, mPres: 0.5, xPump: 0.2 });
-g('amapiano', 'Amapiano', 'house', { tempo: 113, kFour: 0.6, kAnt: 0.3, pShaker: 0.9, hDens: 0.8, hOff: 0.3, bAnt: 0.8, b16: 0.4, bOct: 0.5, bOff8: 0.1, h7: 0.9, h9: 0.6, cLen: 0.7, pHand: 0.4, sClap: 0.3, sBack: 0.3, sRim: 0.6, timeline: 'tresillo', sEuc: 0.5,
-  mPres: 0.5, xRev: 0.35, fLayer: 1, xPump: 0.15, hChords: 4 });
-g('gqom', 'Gqom', 'house', { xDrive: 0.35, tempo: 126, kFour: 0.2, kEuc: 0.9, timeline: 'tresillo', kAnt: 0.3, sBack: 0.2, sClap: 0.4, hDens: 0.4, hOff: 0.2, scale: 'phrygian',
-  hDrone: 0.9, hChords: 1, cPres: 0.2, cPad: 0.6, bKick: 1, bDown: 0.5, bOff8: 0, mPres: 0.15,
-  pHand: 0.5, xRev: 0.4, xPump: 0.2 });
+g('disco', 'Disco', 'house', { tempo: 118, human: 0.25, sClap: 0.4, hOff: 0, hOpen: 0.85, hDens: 1, pConga: 0.4, bOct: 0.9, b8: 0.7, b16: 0.25, bOff8: 0.6, scale: 'minor', hPerBar: 0.5, hLoop: 8, h7: 0.7, hSus: 0.15, hChords: 4, c16: 0.5, cPad: 0.7, pTamb: 0.5,
+  mPres: 0.8, mDens: 0.45, fArch: 'song', xPump: 0.1, fThemes: 2, fRiddim: 0.9 });
+g('italo', 'Italo disco', 'house', { tempo: 120, scale: 'minor', b8: 0.9, bOct: 1, bFifth: 0.15, bOff8: 0.2, h7: 0.2, hChords: 4, mStep: 0.6, mThird: 0.4, sClap: 0.7, mPres: 0.8, mArp: 0.4, mDens: 0.5, cArp: 0.7, c16: 0.5, fArch: 'song', xPump: 0.15, xRev: 0.4, xDelay: 0.3,
+  dFill: 0.45, dTom: 0.7, fMinutes: 3.8 });
+g('chicago', 'Chicago house', 'house', { sw16: 0.53, kAnt: 0.15, sClap: 0.8, sAnt: 0.25, hDens: 0.9, hOff: 0.3, hOpen: 0.85, pConga: 0.25, b8: 0.3, b16: 0.3, hTonic: 0.85, h7: 0.55, cPres: 0.5, cDown: 0.8, cFour: 0.35, cOff8: 0.1, c16: 0.3, cAnt: 0.8,
+  xLofi: 0.15, xPump: 0.15, fRiddim: 0.8 });
+g('deephouse', 'Deep house', 'house', { tempo: 120, sw16: 0.57, lag: -0.2, hPerBar: 0.5, hLoop: 8, hChords: 2.6, h7: 1, h9: 0.7, cLen: 0.6, xRev: 0.45, xDelay: 0.3,
+  hOpen: 0.85, pShaker: 0.6, mPres: 0.35, fPhrase: 16, fThemes: 1.4 });
+g('acidhouse', 'Acid house', 'house', { tempo: 124, sAnt: 0.3, sRim: 0.5, hDens: 0.9, hOff: 0.2, hOpen: 0.85, pConga: 0.25, pHand: 0.35, b8: 0.3, b16: 0.7, bOct: 0.4, bLen: 0.5, bChrom: 0.3, bOff8: 0.2, cPres: 0.2, cPad: 0.15, mPres: 0.2,
+  hPerBar: 0.5, hChords: 1, hDrone: 0.9, sClap: 1, scale: 'minor', xDrive: 0.3, xLofi: 0.15, xPump: 0.2, fThemes: 1.4, fRiddim: 0.9, vBass: 0.9 });
+g('techhouse', 'Tech house', 'house', { tempo: 126, sw16: 0.57, sGhost: 0.25, hDens: 0.75, pShaker: 0.7, pHand: 0.3, b16: 0.5, bOff8: 0.6, bOct: 0.25, scale: 'minor', hPerBar: 0.5, hChords: 1.5, hDrone: 0.65, cPres: 0.4, cAnt: 0.6, cLen: 0.15,
+  mPres: 0.32, mRep: 0.5, mRange: 0.15, xDrive: 0.2, fPhrase: 16, fThemes: 1.4 });
+g('frenchfilter', 'French filter house', 'house', { tempo: 124, sw16: 0.57, lag: -0.25, sClap: 0.8, pShaker: 0.6, xPump: 0.9, h7: 0.9, c16: 0.4, cAnt: 0.6,
+  xLofi: 0.25, xDrive: 0.25, b8: 0.3, bOct: 0.6, mPres: 0.3, scale: 'minor', fPhrase: 16, fThemes: 1 });
+g('ukgarage', 'UK garage / 2-step', 'house', { tempo: 132, sw16: 0.62, kFour: 0, kAnt: 0.1, kOff8: 0.45, sGhost: 0.45, sClap: 0.5, sRim: 0.3, hDens: 0.8, hOff: 0.5, hOpen: 0.6, pShaker: 0.6,
+  bAnt: 0.7, bLen: 0.5, b16: 0.35, bOff8: 0.3, bKick: 0.3, bRest1: 0.3, cAnt: 0.8, mPres: 0.65, mDens: 0.4, mSync: 0.75, mRep: 0.35, mLong: 0.15, xPump: 0.2, fPhrase: 16 });
+g('amapiano', 'Amapiano', 'house', { tempo: 113, kFour: 0.9, kAnt: 0.15, pShaker: 0.9, hDens: 0.5, hOff: 0.7, bAnt: 0.8, b8: 0.1, b16: 0.4, bOct: 0.5, bOff8: 0.1, scale: 'minor', h7: 0.9, h9: 0.6, cLen: 0.7, pHand: 0.4, sClap: 0.3, sBack: 0.3, sRim: 0.6, sGhost: 0.3, timeline: 'tresillo', sEuc: 0.5,
+  mPres: 0.5, xRev: 0.35, fLayer: 1, fPhrase: 16, xPump: 0.15, hChords: 4 });
+g('gqom', 'Gqom', 'house', { xDrive: 0.35, tempo: 126, kFour: 0.2, kEuc: 0.9, timeline: 'tresillo', kAnt: 0.3, sBack: 0.2, sAnt: 0.3, sClap: 0.4, hDens: 0.4, hOff: 0.2, dFill: 0.45, dTom: 0.8, scale: 'phrygian',
+  hDrone: 0.9, hChords: 1, h7: 0.1, h9: 0, hPower: 0.8, cPres: 0.2, cPad: 0.6, bKick: 1, bDown: 0.5, b8: 0, bOff8: 0, bOct: 0.1, bFifth: 0.1, bAnt: 0.1, bChord: 0, bWalk: 0, bChrom: 0, mPres: 0.35, mRep: 0.5, mRange: 0.25,
+  pHand: 0.5, xRev: 0.4, xPump: 0.2, fBreak: 0.3, fRiddim: 0.5 });
 
 // =====================================================================================================
 fam('techno', 'Techno / trance', 200, {

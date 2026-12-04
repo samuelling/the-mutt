@@ -107,6 +107,10 @@ export function buildForm(G, seed, m, bpm) {
     if (sum < target - P) { blocks.splice(1, 0, ['Verse 1b', 'verse', 'A', P, eV + 0.06, ALL]); sum += P; }
     if (sum < target - P) { blocks.splice(blocks.length - 1, 0, ['Solo', 'solo', 'A', P, eC - 0.05, ALL, { solo: 1 }]); sum += P; }
     if (sum < target - P) { blocks.push(['Chorus 4', 'chorus', B, P, 1, ALL, lift ? { lift } : {}]); sum += P; }
+    // a long song (four minutes of G-funk, new jack swing or disco) goes round again: before this the layout stopped
+    // at about three minutes whatever fMinutes asked for
+    for (let x = 3; sum < target - 2 * P && x < 7; x++) { blocks.splice(blocks.length - 1, 0, ['Verse ' + x, 'verse', 'A', P, eV + 0.1, ALL], ['Chorus', 'chorus', B, P, eC + 0.06, ALL]); sum += 2 * P; }
+    { let c = 0; for (const b of blocks) if (b[1] === 'chorus') b[0] = 'Chorus' + (++c > 1 ? ' ' + c : ''); }
     while (sum > target + P && blocks.length > 3) { const i = blocks.findIndex((b) => b[0] === 'Verse 2' || b[1] === 'bridge' || b[1] === 'break'); if (i < 0) break; sum -= blocks[i][3]; blocks.splice(i, 1); }
     for (const b of blocks) add(...b);
     add('Outro', 'outro', chance('outB', 0.4) ? B : 'A', half, 0.4, { ...ALL, lead: chance('outL', 0.5) ? 1 : 0 }, { end: true });

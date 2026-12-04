@@ -68,12 +68,16 @@ function loopFor(G, sk, seed, theme, nSlots) {
       if (!used.has(r) && used.size >= limit) v *= 0.015;
       return v;
     });
-    // a two-chord vamp has only two chances to say what key it is in: if the first chord was not the tonic, the
-    // second very likely is (without this, four in ten two-chord songs never played their tonic at all)
-    if (last && nSlots === 2 && !used.has(0)) {
-      const t = cands.findIndex((x) => x.c.root === 0), rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0), pT = clamp(0.2 + G.hTonic, 0, 0.97);
-      if (t >= 0) w[t] = (rest * pT) / (1 - pT);
-    }
+    // A loop has to say what key it is in. Left to the weights alone, the first theme opened on its tonic in about
+    // half of all songs whatever hTonic said, a one-chord song sat on some other degree as often as not, and four in
+    // ten two-chord songs (three in ten with four chords) never played their tonic at all. So the tonic's chance is
+    // set outright in three places, each scaled by hTonic: the first chord of the first theme, the only chord of a
+    // one-chord loop, and the last chord of a loop that has not had its tonic yet (surest in a two-chord vamp).
+    // A contrasting second theme is left freer.
+    const t = cands.findIndex((x) => x.c.root === 0), free = theme === 'A' ? 1 : 1 - 0.6 * contrast;
+    const atLeast = (pT) => { const rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0); pT = clamp(pT, 0, 0.98); if (t >= 0 && rest > 0) w[t] = Math.max(w[t], (rest * pT) / (1 - pT)); };
+    if (i === 0 && theme === 'A') atLeast(nSlots === 1 ? 0.5 + 0.8 * G.hTonic : 0.3 + 0.7 * G.hTonic);
+    if (last && !used.has(0)) atLeast((nSlots === 2 ? 0.2 + G.hTonic : G.hTonic - 0.1) * free);
     const ch = pick(seed, [...k, i], cands.map((x) => x.c.root), w);
     used.add(ch);
     const src = cands.find((x) => x.c.root === ch).c;

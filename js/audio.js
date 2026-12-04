@@ -127,7 +127,8 @@ export class Rig {
           await m.get(k);
         }
         const g = this.ctx.createGain();
-        g.gain.value = (LEVELS[(id === 'pads' ? 'pads' : id) + ':' + preset] ?? 1);
+        const lk = (id === 'pads' ? 'pads' : id) + ':' + preset;
+        g.gain.value = (LEVELS[t.role + '|' + lk] ?? LEVELS[lk] ?? 1);           // a part's own trim where it has one (tools/calibrate.cjs)
         g.connect(this.bus[t.role].g);
         // every instrument passes a 24 Hz high-pass on its way in: several models leave a standing offset while a
         // note sounds (an electric piano's pickup, a pulse wave), which eats headroom and thumps at note edges
@@ -175,7 +176,7 @@ export class Rig {
     this.driveWet.gain.setTargetAtTime(Math.min(0.55, f.drive * 0.6), tt, k); this.driveDry.gain.setTargetAtTime(1 - Math.min(0.5, f.drive * 0.5), tt, k);
     this.crushWet.gain.setTargetAtTime(f.lofi > 0.55 ? (f.lofi - 0.55) * 1.2 : 0, tt, k); this.crushDry.gain.setTargetAtTime(f.lofi > 0.55 ? 1 - (f.lofi - 0.55) * 1.2 : 1, tt, k);
     this.lofiLP.frequency.setTargetAtTime(20000 * Math.pow(0.11, f.lofi), tt, k);
-    this.lofiHP.frequency.setTargetAtTime(28 + 260 * f.lofi * f.lofi, tt, k);
+    this.lofiHP.frequency.setTargetAtTime(28 + 60 * f.lofi * f.lofi, tt, k);        // a cassette loses its bottom below about 90 Hz, not the whole bass line (it was 290)
     this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14, tt, k);
     this.pumpDepth = f.pump * 0.7;
   }

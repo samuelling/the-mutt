@@ -48,7 +48,7 @@ g('trap', 'Trap', 'hiphop', { tempo: 140, sw16: 0.5, lag: 0, sHalf: 1, kThree: 0
   bLen: 0.95, bKick: 0.9, bReg: 0.1, hChords: 2, mPenta: 0.5, mDens: 0.35, xLofi: 0.1 });
 g('drill', 'Drill', 'hiphop', { tempo: 142, sw16: 0.5, lag: 0, sHalf: 1, sAnt: 0.5, kThree: 0, kAnt: 0.7, hDens: 0.9, hRoll: 0.5, sClap: 0.4,
   bLen: 1, bOct: 0.4, bAnt: 0.6, bReg: 0.1, scale: 'harmonic', hChords: 2.5, xLofi: 0.15, mLong: 0.4 });
-g('lofi', 'Lo-fi hip-hop', 'hiphop', { tempo: 78, sw16: 0.62, human: 0.6, lag: 0.5, xLofi: 0.9, h7: 0.9, h9: 0.6, scale: 'dorian', mDens: 0.25, hChords: 3, hLoop: 4, mFifth: 0.5, xBright: 0.3 });
+g('lofi', 'Lo-fi hip-hop', 'hiphop', { vBass: 0.95, tempo: 78, sw16: 0.62, human: 0.6, lag: 0.5, xLofi: 0.9, h7: 0.9, h9: 0.6, scale: 'dorian', mDens: 0.25, hChords: 3, hLoop: 4, mFifth: 0.5, xBright: 0.3 });
 g('gfunk', 'G-funk', 'hiphop', { tempo: 94, sw16: 0.56, b16: 0.3, bOct: 0.4, sClap: 0.5, h7: 0.7, mLong: 0.7, mReg: 0.85, mDens: 0.3, mOrn: 0.3, xLofi: 0.15, pTamb: 0.3 });
 g('crunk', 'Crunk', 'hiphop', { tempo: 78, sw16: 0.5, lag: 0, sClap: 1, hDens: 1, hRoll: 0.3, hChords: 2, mRep: 0.5, mPres: 0.5, mDens: 0.45, cAnt: 0.5, cLen: 0.3, xLofi: 0.1, xDrive: 0.4 });
 g('newjack', 'New jack swing', 'hiphop', { tempo: 108, sw16: 0.64, lag: 0, kAnt: 0.6, sGhost: 0.2, hDens: 1, scale: 'dorian', h7: 0.7, hChords: 4, hLoop: 4, cAnt: 0.6, cLen: 0.3, mPres: 0.7, xLofi: 0.05, b16: 0.25, sClap: 0.3 });
@@ -80,7 +80,7 @@ g('frenchfilter', 'French filter house', 'house', { tempo: 123, xPump: 0.9, h7: 
 g('ukgarage', 'UK garage / 2-step', 'house', { tempo: 132, sw16: 0.62, kFour: 0.15, kAnt: 0.6, kOff8: 0.3, sBack: 1, sGhost: 0.3, sClap: 0.3, sRim: 0.3, hDens: 0.8, hOff: 0.3, hOpen: 0.4, bAnt: 0.7, bLen: 0.5, b16: 0.2, bOff8: 0.1, bKick: 0.6, cAnt: 0.8, mPres: 0.5, xPump: 0.2 });
 g('amapiano', 'Amapiano', 'house', { tempo: 113, kFour: 0.6, kAnt: 0.3, pShaker: 0.9, hDens: 0.8, hOff: 0.3, bAnt: 0.8, b16: 0.4, bOct: 0.5, bOff8: 0.1, h7: 0.9, h9: 0.6, cLen: 0.7, pHand: 0.4, sClap: 0.3, sBack: 0.3, sRim: 0.6, timeline: 'tresillo', sEuc: 0.5,
   mPres: 0.5, xRev: 0.35, fLayer: 1, xPump: 0.15, hChords: 4 });
-g('gqom', 'Gqom', 'house', { tempo: 126, kFour: 0.2, kEuc: 0.9, timeline: 'tresillo', kAnt: 0.3, sBack: 0.2, sClap: 0.4, hDens: 0.4, hOff: 0.2, scale: 'phrygian',
+g('gqom', 'Gqom', 'house', { xDrive: 0.35, tempo: 126, kFour: 0.2, kEuc: 0.9, timeline: 'tresillo', kAnt: 0.3, sBack: 0.2, sClap: 0.4, hDens: 0.4, hOff: 0.2, scale: 'phrygian',
   hDrone: 0.9, hChords: 1, cPres: 0.2, cPad: 0.6, bKick: 1, bDown: 0.5, bOff8: 0, mPres: 0.15,
   pHand: 0.5, xRev: 0.4, xPump: 0.2 });
 
@@ -216,7 +216,7 @@ g('ethiojazz', 'Ethio-jazz', 'african', { tempo: 96, sw8: 0.56, scale: 'tizita',
   hDrone: 0.5, mPenta: 1, mOrn: 0.5, mLong: 0.4, xRev: 0.4, fArch: 'jam' });
 g('gnawa', 'Gnawa', 'african', { tempo: 100, meter: '12/8', dPres: 0, pShaker: 1, pHand: 0.3, pEuc: 0, pConga: 0, b8: 0.9, b16: 0, bChord: 0.7, bLen: 0.5, bAnt: 0.5, bReg: 0.35, bOct: 0.4, vBass: 1,
   scale: 'minpent', hDrone: 1, hChords: 1, cPres: 0.1, mPres: 0.7, mRest: 0.8, mRep: 0.5, mPenta: 1, mDens: 0.4, fArch: 'through|jam', fLayer: 0.5, xRev: 0.3 });
-g('desertblues', 'Desert blues', 'african', { tempo: 96, sw8: 0.6, sw16: 0.5, scale: 'minpent', hDrone: 0.9, hChords: 1.5, c8: 0.8, cArp: 0.8, cAnt: 0.5, cLen: 0.4, c16: 0.2, mPenta: 1, mOrn: 0.6, mBlue: 0.5, mDens: 0.55, mRep: 0.3, mMotif: 0.7, bDown: 1, b8: 0.5, b16: 0, bPedal: 0.6, bLen: 0.6,
+g('desertblues', 'Desert blues', 'african', { xDrive: 0.3, tempo: 96, sw8: 0.6, sw16: 0.5, scale: 'minpent', hDrone: 0.9, hChords: 1.5, c8: 0.8, cArp: 0.8, cAnt: 0.5, cLen: 0.4, c16: 0.2, mPenta: 1, mOrn: 0.6, mBlue: 0.5, mDens: 0.55, mRep: 0.3, mMotif: 0.7, bDown: 1, b8: 0.5, b16: 0, bPedal: 0.6, bLen: 0.6,
   kThree: 0.8, kAnt: 0.1, kOff8: 0, sBack: 0.3, sRim: 0.5, sAnt: 0.1, sGhost: 0.1, sClap: 0.6, hDens: 0.3, pHand: 0.7, pShaker: 0.5, pEuc: 0, pConga: 0, xRev: 0.3, fArch: 'jam|through' });
 
 // =====================================================================================================
@@ -238,7 +238,7 @@ g('hardbop', 'Hard bop', 'jazz', { tempo: 170, hBlues: 0.4, mBlue: 0.7, mPenta: 
 g('jazzwaltz', 'Jazz waltz', 'jazz', { tempo: 150, meter: '3/4' });
 g('latinjazz', 'Latin jazz', 'jazz', { tempo: 100, sw8: 0.5, hRide: 0.6, pEuc: 1, timeline: 'son23', pConga: 1, pShaker: 0.4, kEuc: 0.3, kDown: 0.1, sRim: 0.8, sEuc: 0.3, sBack: 0, sAnt: 0.2,
   bEuc: 0.9, bAnt: 0.8, bRest1: 0.5, bFour: 0, bWalk: 0.2, cEuc: 0.8, cAnt: 0.8, c8: 0.4, hPerBar: 2, mSync: 0.8, h9: 0.8, vPerc: 0.8 });
-g('fusion', 'Jazz fusion', 'jazz', { tempo: 112, sw8: 0.5, sw16: 0.52, lag: 0, kDown: 1, kAnt: 0.7, kOff8: 0.3, kFour: 0, sBack: 0.9, sGhost: 0.7, sAnt: 0.3, hDens: 1, hOpen: 0.3, hRide: 0.3, bFour: 0, b16: 0.6, bAnt: 0.6, bKick: 0.7, bOct: 0.5, bWalk: 0.2, bLen: 0.4, cAnt: 0.8, c16: 0.3,
+g('fusion', 'Jazz fusion', 'jazz', { xDrive: 0.25, tempo: 112, sw8: 0.5, sw16: 0.52, lag: 0, kDown: 1, kAnt: 0.7, kOff8: 0.3, kFour: 0, sBack: 0.9, sGhost: 0.7, sAnt: 0.3, hDens: 1, hOpen: 0.3, hRide: 0.3, bFour: 0, b16: 0.6, bAnt: 0.6, bKick: 0.7, bOct: 0.5, bWalk: 0.2, bLen: 0.4, cAnt: 0.8, c16: 0.3,
   scale: 'dorian', hPerBar: 0.5, hChords: 4, mThird: 0.6, mStep: 0.5, mFifth: 0.3, hSus: 0.5, h9: 0.9, hSecDom: 0.2, mDens: 0.7, mSeq: 0.4, mRange: 0.9,
   meter: '4/4*3|7/8', dFill: 0.8, fArch: 'jam|song', vDrums: 0.75 });
 g('manouche', 'Gypsy jazz', 'jazz', { tempo: 190, sw8: 0.62, dPres: 0, cFour: 1, cBack: 0.5, cLen: 0.15, cStrum: 0.5, cAnt: 0.1, cDown: 1, cVoice: 0.4,
@@ -375,7 +375,7 @@ g('kpop', 'K-pop', 'pop', { tempo: 122, kAnt: 0.5, kThree: 0.3, sClap: 0.7, sHal
   cPad: 0.5, xPump: 0.3, fContrast: 1, fBreak: 0.6, hLift: 0.5, fArch: 'song|track' });
 g('hyperpop', 'Hyperpop', 'pop', { tempo: 160, xDrive: 0.9, xLofi: 0.4, xBright: 0.9, kAnt: 0.7, kFour: 0.5, kOff8: 0.4, sClap: 0.8, sAnt: 0.4, hDens: 1, hRoll: 0.8, b8: 0.5, bLen: 0.8, bAnt: 0.5, cArp: 0.7, c16: 0.7, cLen: 0.25,
   mDens: 0.7, mRep: 0.4, mOrn: 0.5, mReg: 0.85, mRange: 0.8, scale: 'major', mPlagal: 0.6, fContrast: 1, fBreak: 0.7, dVar: 0.7, fMinutes: 1.8 });
-g('vaporwave', 'Vaporwave', 'pop', { tempo: 78, xLofi: 1, xRev: 0.8, xBright: 0.25, sw16: 0.52, human: 0.2, lag: 0.3, kThree: 0.6, kFour: 0, kAnt: 0.4, sClap: 0.3, b16: 0.2, b8: 0.4, bAnt: 0.5, bOct: 0.4, cAnt: 0.6, cLen: 0.6, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.7, hLoop: 2, scale: 'major', mDens: 0.35, mMotif: 1, mOrn: 0.2, cPad: 0.7, fArch: 'track|through', fThemes: 1, dVar: 0.05, dFill: 0.1 });
+g('vaporwave', 'Vaporwave', 'pop', { vBass: 1, tempo: 78, xLofi: 1, xRev: 0.8, xBright: 0.25, sw16: 0.52, human: 0.2, lag: 0.3, kThree: 0.6, kFour: 0, kAnt: 0.4, sClap: 0.3, b16: 0.2, b8: 0.4, bAnt: 0.5, bOct: 0.4, cAnt: 0.6, cLen: 0.6, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.7, hLoop: 2, scale: 'major', mDens: 0.35, mMotif: 1, mOrn: 0.2, cPad: 0.7, fArch: 'track|through', fThemes: 1, dVar: 0.05, dFill: 0.1 });
 g('chiptune', 'Chiptune', 'pop', { tempo: 150, human: 0, dyn: 0.2, kAnt: 0.4, kFour: 0.3, sClap: 0, hDens: 1, bOct: 0.7, b16: 0.3, cArp: 1, c16: 1, c8: 0.5, cLen: 0.15, cPad: 0, mDens: 0.75, mArp: 0.5, mOrn: 0.4, mSeq: 0.4, mStepw: 0.6, mRange: 0.7, mStep: 0.6, mPlagal: 0.4, xRev: 0.1, xDelay: 0.2, xLofi: 0.3 });
 g('synthwave', 'Synthwave', 'pop', { tempo: 104, human: 0.05, kFour: 0.6, kThree: 0.8, kAnt: 0.1, sClap: 0.2, hDens: 1, hOpen: 0.2, dTom: 0.9, dFill: 0.5, b8: 1, b16: 0, bOct: 0.3, bLen: 0.4, cArp: 0.9, c16: 0.8, cLen: 0.3, cPad: 0.9, vPad: 0.6, mLong: 0.5, mDens: 0.4, mStep: 0.7, xRev: 0.6, xDelay: 0.35, xPump: 0.4, fArch: 'song|track' });
 
@@ -511,9 +511,9 @@ fam('seasia', 'Southeast Asian traditional', 75, {
   cPres: 1, cHet: 1, cHetDens: 0.2, cPad: 0,
   mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.2, mMotif: 0.9, mRest: 0.2, mSync: 0.1, mChord: 0.2, xRev: 0.45, fArch: 'through|song', fThemes: 2, fLayer: 0.7, fContrast: 0.6, fMinutes: 2.8
 });
-g('slendro', 'Javanese gamelan (slendro)', 'seasia', { tempo: 84 });
-g('pelog', 'Javanese gamelan (pelog)', 'seasia', { tempo: 76, scale: 'pelog7', tuning: 'pelog' });
-g('kebyar', 'Balinese gong kebyar', 'seasia', { tempo: 138, scale: 'pelog', tuning: 'pelog', cHetDens: 1, pHand: 0.9, pColo: 1, cycle: 2, dyn: 1,
+g('slendro', 'Javanese gamelan (slendro)', 'seasia', { tempo: 84, vPerc: 0.45 });     // the drum and gongs sat 10 dB over where percussion sits in other bands (tools/mixvet.py)
+g('pelog', 'Javanese gamelan (pelog)', 'seasia', { tempo: 76, scale: 'pelog7', tuning: 'pelog', vPerc: 0.45 });
+g('kebyar', 'Balinese gong kebyar', 'seasia', { tempo: 138, scale: 'pelog', tuning: 'pelog', vPerc: 0.45, cHetDens: 1, pHand: 0.9, pColo: 1, cycle: 2, dyn: 1,
   fContrast: 1, fBreak: 0.5, mDens: 0.6 });
 g('piphat', 'Thai piphat', 'seasia', { tempo: 120, scale: 'thai', tuning: 'thai', pColo: 0, pBell: 1, pEuc: 0.8, timeline: 'groups', pHand: 0.8, bColo: 0, bFour: 0.6, b8: 0.4,
   bLen: 0.5, bPedal: 0, bFifth: 0.6, cHetDens: 0.9, mDens: 0.65, mOrn: 0.7, cycle: 2 });

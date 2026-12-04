@@ -220,7 +220,7 @@ def pitched(name: str, repo: str, pick: list[tuple[str, int]], maxlen, kbps: int
 # back by that much lower, so every note lands on the song's pitch. comb: harmonic sounds, fitted on eight partials;
 # peak: tines and bars, whose overtones are not harmonic, so only the fundamental counts. Piano stays as recorded
 # (its top octaves are stretched on purpose), and timpani and bells have no single partial to trust.
-RETUNE = {'dantranh': 'comb', 'eguitar': 'comb', 'eguitarmute': 'comb', 'jazzguitar': 'comb', 'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'harmonica': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
+RETUNE = {'pbass': 'comb', 'pbassmute': 'comb', 'pickbass': 'comb', 'dantranh': 'comb', 'eguitar': 'comb', 'eguitarmute': 'comb', 'jazzguitar': 'comb', 'ebass': 'comb', 'ebassmute': 'comb', 'upright': 'comb', 'barisax': 'comb', 'harmonica': 'comb', 'kalimba': 'peak', 'mbira': 'peak', 'balafon': 'peak'}
 
 
 def decoded(path: Path) -> np.ndarray:
@@ -309,11 +309,12 @@ DYN = {'pp': 1, 'p': 2, 'mp': 3, 'mf': 4, 'f': 5, 'ff': 6, 'fff': 7}
 
 
 def voice(repo: str, folder: str, pattern: str | None = None, files: list[list[str]] | None = None, maxlen: float = 1.2, notes: list[int] = (), want: int = 3, rr: int = 2,
-          mics: dict[str, float] | None = None, choke: str | None = None) -> dict:
+          mics: dict[str, float] | None = None, choke: str | None = None, boost: float = 1.0) -> dict:
     """pattern: a regex on the file name with optional named groups v (velocity: a number or pp..fff), r (round
-    robin) and m (microphone, weighed by mics). files: the layers spelled out, softest first, each a list of takes."""
+    robin) and m (microphone, weighed by mics). files: the layers spelled out, softest first, each a list of takes.
+    boost: a quiet recording (a shaker beside a conga) is raised before it is encoded, so it is not stored 30 dB down."""
     if files is not None:
-        layers = [(i + 1, [[(f'{folder}/{f}', 1.0)] for f in takes[:max(rr, 1)]]) for i, takes in enumerate(files)]
+        layers = [(i + 1, [[(f'{folder}/{f}', boost)] for f in takes[:max(rr, 1)]]) for i, takes in enumerate(files)]
     else:
         by: dict[int, dict[str, list]] = {}
         for pth in tree(repo):
@@ -328,7 +329,7 @@ def voice(repo: str, folder: str, pattern: str | None = None, files: list[list[s
             mic = g.get('m')
             if mics is not None and mic not in mics:
                 continue
-            by.setdefault(vl, {}).setdefault(g.get('r') or '1', []).append((pth, mics[mic] if mics else 1.0))
+            by.setdefault(vl, {}).setdefault(g.get('r') or '1', []).append((pth, (mics[mic] if mics else 1.0) * boost))
         vls = sorted(by)
         if not vls:
             raise SystemExit(f'nothing for {repo} {folder} {pattern}')
@@ -347,7 +348,7 @@ def handperc() -> None:
     Eastern band, each with soft-to-loud layers and alternating takes so a pattern never repeats one recording."""
     c, bo, da, fr, ca = MEM + '/Conga', MEM + '/Bongos', MEM + '/Darbuka', MEM + '/Frame Drum', IDI + '/Cajon'
     vs = {
-        'tumba': voice(V, c, 'Tumba_HitN' + VR + '_Sum', notes=[60]), 'tumbaMute': voice(V, c, 'Tumba_HitFM' + VR + '_Sum', notes=[61]),
+        'tumba': voice(V, c, 'Tumba_HitN' + VR + '_Sum', notes=[60], boost=3), 'tumbaMute': voice(V, c, 'Tumba_HitFM' + VR + '_Sum', notes=[61]),
         'conga': voice(V, c, 'Conga_HitN' + VR + '_Sum', notes=[62]), 'congaMute': voice(V, c, 'Conga_HitFM' + VR + '_Sum', notes=[63]),
         'quinto': voice(V, c, 'Quinto_HitN' + VR + '_Sum', notes=[64]), 'quintoMute': voice(V, c, 'Quinto_HitFM1' + VR + '_Sum', notes=[65]),
         'bongoL': voice(V, bo, 'BongoL_Hit1' + VR + '_Mid', notes=[66]), 'bongoLMute': voice(V, bo, 'BongoL_HitMuted2' + VR + '_Mid', notes=[67]),
@@ -363,16 +364,16 @@ def handperc() -> None:
         'djembe': voice(SW, 'Samples/djembe', r'djembe_vl(?P<v>\d+)_rr(?P<r>\d)', want=4, notes=[82]),
         'clave': voice(V, IDI + '/Claves', r'Claves1_Hit_v(?P<v>\d)_rr1_Mid', maxlen=0.6, notes=[83]),
         'cowbell': voice(V, IDI + '/Cowbells', r'Cowbell1_Normal_v(?P<v>\d)_rr1_Mid', notes=[84]), 'cowbellMute': voice(V, IDI + '/Cowbells', r'Cowbell1_Muted_v(?P<v>\d)_rr1_Mid', maxlen=0.6, notes=[85]),
-        'agogoH': voice(V, IDI + '/Agogo Bells', r'Agogo_High_v(?P<v>\d)_rr1_Mid', notes=[86]), 'agogoL': voice(V, IDI + '/Agogo Bells', r'Agogo_Low_v(?P<v>\d)_rr1_Mid', notes=[87]),
-        'guiro': voice(V, IDI + '/Guiro', files=[['Guiro_Med_rr1_Mid.wav', 'Guiro_Slow_rr2_Mid.wav', 'Legacy/guiro_long.wav']], rr=3, maxlen=0.9, notes=[88]),
-        'guiroShort': voice(V, IDI + '/Guiro', files=[['Guiro_Hit_rr1_Mid.wav', 'Guiro_Hit_rr2_Mid.wav', 'Guiro_Fast_rr1_Mid.wav', 'Legacy/guiro_short2.wav']], rr=4, maxlen=0.4, notes=[89]),
-        'cabasa': voice(V, IDI + '/Cabasa', r'Cabasa1_Hit_rr(?P<r>\d)_Mid', maxlen=0.4, notes=[90]),
-        'shakerDown': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Down_rr(?P<r>\d)', maxlen=0.4, notes=[91]),
-        'shakerUp': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Up_rr(?P<r>\d)', maxlen=0.4, notes=[92]),
-        'tamb': voice(V, IDI + '/Tambourine 1', r'Tamb1_Hit_v(?P<v>\d)_rr1_Mid', maxlen=0.7, notes=[93]), 'tambShake': voice(V, IDI + '/Tambourine 1', r'Tamb1_Shake_rr(?P<r>\d)_Mid', maxlen=0.6, notes=[94]),
+        'agogoH': voice(V, IDI + '/Agogo Bells', r'Agogo_High_v(?P<v>\d)_rr1_Mid', notes=[86], boost=3), 'agogoL': voice(V, IDI + '/Agogo Bells', r'Agogo_Low_v(?P<v>\d)_rr1_Mid', notes=[87], boost=4),
+        'guiro': voice(V, IDI + '/Guiro', files=[['Guiro_Med_rr1_Mid.wav', 'Guiro_Slow_rr2_Mid.wav', 'Legacy/guiro_long.wav']], rr=3, maxlen=0.9, notes=[88], boost=16),
+        'guiroShort': voice(V, IDI + '/Guiro', files=[['Guiro_Hit_rr1_Mid.wav', 'Guiro_Hit_rr2_Mid.wav', 'Guiro_Fast_rr1_Mid.wav', 'Legacy/guiro_short2.wav']], rr=4, maxlen=0.4, notes=[89], boost=8),
+        'cabasa': voice(V, IDI + '/Cabasa', r'Cabasa1_Hit_rr(?P<r>\d)_Mid', maxlen=0.4, notes=[90], boost=6),
+        'shakerDown': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Down_rr(?P<r>\d)', maxlen=0.4, notes=[91], boost=16),
+        'shakerUp': voice(V, IDI + '/Shaker, Small', r'Mid_ShakerHighFaster_Up_rr(?P<r>\d)', maxlen=0.4, notes=[92], boost=8),
+        'tamb': voice(V, IDI + '/Tambourine 1', r'Tamb1_Hit_v(?P<v>\d)_rr1_Mid', maxlen=0.7, notes=[93]), 'tambShake': voice(V, IDI + '/Tambourine 1', r'Tamb1_Shake_rr(?P<r>\d)_Mid', maxlen=0.6, notes=[94], boost=4),
         'claps': voice(V, IDI + '/Claps', r'Clap_rr(?P<r>\d)', rr=6, maxlen=0.6, notes=[95]), 'clap': voice(V, IDI + '/Claps', r'SoloClap_vl(?P<v>\d)', want=4, maxlen=0.5, notes=[96]),
-        'triangle': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp.wav'], ['Legacy/1/triangle1_hit_mp.wav', 'Legacy/1/triangle1_hit_mp_pt3.wav'], ['Legacy/1/triangle1_hit_mf_pt2.wav']], maxlen=1.6, notes=[97]),
-        'triangleMute': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp_muted.wav'], ['Legacy/1/triangle1_hit_mp_muted1.wav', 'Legacy/1/triangle1_hit_mp_muted2.wav']], maxlen=0.4, notes=[98]),
+        'triangle': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp.wav'], ['Legacy/1/triangle1_hit_mp.wav', 'Legacy/1/triangle1_hit_mp_pt3.wav'], ['Legacy/1/triangle1_hit_mf_pt2.wav']], maxlen=1.6, notes=[97], boost=4),
+        'triangleMute': voice(V, IDI + '/Triangles', files=[['Legacy/1/triangle1_hit_pp_muted.wav'], ['Legacy/1/triangle1_hit_mp_muted1.wav', 'Legacy/1/triangle1_hit_mp_muted2.wav']], maxlen=0.4, notes=[98], boost=3),
     }
     kit('handperc', 'Hand drums and small percussion', 'VCSL by Versilian Studios and contributors (CC0); djembe from Swirly Drums by Karoryfer Lecolds (CC0)', vs)
 
@@ -586,11 +587,12 @@ def gamelan() -> None:
 # the snare by peak. The gains go in the kit's map and the sampler applies them, so nothing is re-encoded.
 MIX = {'rim': -5, 'clap': -1, 'chh': -12, 'phh': -16, 'ohh': -8, 'ride': -11, 'bell': -9, 'crash': -5, 'tomH': -1, 'tomM': -1, 'tomL': -1}
 KITS = ['rock', 'brushes', 'funk', 'gated', 'linn', 'sp', 'marching', 'drumline', 'handperc'] + ['snare_' + x for x in ('small', 'piccolo', 'maple', 'dead', 'deep', 'tamb')]
-# Hand percussion, in dB against a kit's snare: open drum tones sit just under it, muted strokes and bells further
-# back, and anything shaken or scraped well behind, where a percussionist's own hands would leave it.
+# Hand percussion, in dB against a kit's snare: open drum tones sit just under it, muted strokes behind them, and the
+# small percussion a few dB back. (Set 7 dB lower at first, a shaker or tambourine playing alone, as it does in most
+# styles, sat 8 to 15 dB under where percussion sits in the other bands: tools/mixvet.py.)
 PERC_MIX = {**{k: -5 for k in ('tumbaMute', 'congaMute', 'quintoMute', 'bongoLMute', 'bongoHMute', 'dumMute', 'frameMute', 'frameSMute', 'darMid', 'cajonLow')},
-            'clave': -6, 'cowbell': -7, 'cowbellMute': -8, 'agogoH': -7, 'agogoL': -7, 'guiro': -6, 'guiroShort': -10, 'cabasa': -10, 'shakerDown': -11, 'shakerUp': -12,
-            'tamb': -8, 'tambShake': -10, 'claps': -3, 'clap': -4, 'triangle': -9, 'triangleMute': -11}
+            'clave': -3, 'cowbell': -4, 'cowbellMute': -6, 'agogoH': -4, 'agogoL': -4, 'guiro': -4, 'guiroShort': -5, 'cabasa': -4, 'shakerDown': -4, 'shakerUp': -5,
+            'tamb': -2, 'tambShake': -4, 'claps': -3, 'clap': -4, 'triangle': -5, 'triangleMute': -7}
 
 
 def aweighted(x: np.ndarray) -> np.ndarray:
@@ -655,6 +657,23 @@ def ebass() -> None:
     pitched('ebass', 'k-growlybass', pick, 4.0, 80, 0.12, 'Electric bass (Jazz Bass, fingers, both pickups)', 'Growlybass by Karoryfer Lecolds, CC0', hi=64)
     st = [(p, 127) for p in tree('k-growlybass') if p.startswith('staccato/') and p.endswith('_rr1.wav')]
     pitched('ebassmute', 'k-growlybass', st, 0.9, 80, 0.05, 'Electric bass, muted staccato', 'Growlybass by Karoryfer Lecolds, CC0', hi=64)
+
+
+def basses() -> None:
+    """Two more bass guitars (Black And Blue Basses): a 5-string played with the fingers on its neck pickup, round and
+    warm where the Jazz Bass growls, with its muted staccato notes; and a Thunderbird-shaped bass played with a pick
+    on its bridge pickup. Every third note, two takes of each so repeated notes are not one recording."""
+    roots = {'b1', 'd2', 'f2', 'ab2', 'b2', 'd3', 'f3', 'ab3', 'b3', 'd4', 'f4', 'ab4', 'b4', 'd5'}
+    src = 'Black And Blue Basses by Karoryfer Lecolds, CC0'
+    long = lambda r: 4.0 if r < 40 else 3.0
+    vel = {'p': 64, 'mf': 100, 'f': 127}
+    pick = [(p, vel[m.group(2)]) for p in tree('k-bbb') if (m := re.fullmatch(r'Samples/darkblack/reg/darkblack_([a-g]b?\d)_(p|mf|f)_rr[12]\.wav', p)) and m.group(1) in roots]
+    pitched('pbass', 'k-bbb', pick, long, 80, 0.12, 'Electric bass, fingers, neck pickup (round and warm)', src, hi=64, onset=0.2, pre=0.004)
+    st = [(p, 127) for p in tree('k-bbb') if (m := re.fullmatch(r'Samples/darkblack/stac/darkblack_([a-g]b?\d)_stac_rr[12]\.wav', p)) and m.group(1) in roots]
+    pitched('pbassmute', 'k-bbb', st, 0.9, 80, 0.05, 'Electric bass, fingers, muted staccato', src, hi=64, onset=0.2, pre=0.004)
+    vel = {'f': 96, 'ff': 127}
+    pk = [(p, vel[m.group(2)]) for p in tree('k-bbb') if (m := re.fullmatch(r'Samples/babyblue/reg/babyblue_([a-g]b?\d)_(f|ff)_rr[12]\.wav', p)) and m.group(1) in roots]
+    pitched('pickbass', 'k-bbb', pk, long, 80, 0.1, 'Electric bass, pick, bridge pickup', src, hi=64, onset=0.2, pre=0.004)
 
 
 def upright() -> None:
@@ -879,7 +898,7 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'gamelan', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'gamelan', 'basses', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     if sys.argv[1:2] == ['balance']:                         # set each kit's mix from the built MP3s
         for nm in sys.argv[2:] or KITS:
@@ -900,6 +919,8 @@ if __name__ == '__main__':
         harmonica()
     if 'gamelan' in want:
         gamelan()
+    if 'basses' in want:
+        basses()
     if 'dantranh' in want:
         dantranh()
     if 'handperc' in want:
@@ -917,7 +938,7 @@ if __name__ == '__main__':
     if 'piano' in want:
         piano()
     kits(want)
-    built = {'dantranh': ['dantranh'], 'guitars': ['eguitar', 'eguitarmute', 'jazzguitar'], 'ebass': ['ebass', 'ebassmute'], 'upright': ['upright'], 'saxes': ['barisax'], 'african': ['kalimba', 'mbira', 'balafon']}
+    built = {'basses': ['pbass', 'pbassmute', 'pickbass'], 'dantranh': ['dantranh'], 'guitars': ['eguitar', 'eguitarmute', 'jazzguitar'], 'ebass': ['ebass', 'ebassmute'], 'upright': ['upright'], 'saxes': ['barisax'], 'african': ['kalimba', 'mbira', 'balafon']}
     for step, names in built.items():                       # every build ends by recording the tuning it measured
         if step in want:
             for nm in names:

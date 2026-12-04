@@ -21,15 +21,20 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const TARGET = { drums: 0.13, perc: 0.07, bass: 0.16, comp: 0.1, lead: 0.11, pad: 0.1 };
   const levels = {}; const rows = [];
   for (const [key, roles] of want) {
-    let g = 0, n = 0, note = '';
+    let g = 0, n = 0, note = ''; const own = {};
     for (const role of roles) {
       const r = await page.evaluate(([k, role]) => window.H.preset(k, role), [key, role]);
       if (!r || r.failed || !(r.rms > 1e-5) || r.nan) { note += ` ${role}:SILENT`; continue; }
-      g += Math.log(TARGET[role] / r.rms); n++; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
+      g += Math.log(TARGET[role] / r.rms); n++; own[role] = TARGET[role] / r.rms; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
     }
     const gain = n ? Math.max(0.12, Math.min(6, Math.exp(g / n))) : 1;
     const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key.startsWith('banjo:') ? 'pluck:banjo' : key);
-    if (!key.startsWith('acoustic:') && !key.startsWith('banjo:')) levels[id] = +gain.toFixed(3);
+    if (!key.startsWith('acoustic:') && !key.startsWith('banjo:')) {
+      levels[id] = +gain.toFixed(3);
+      // an instrument that plays more than one part can need a different trim in each (strings swell as a pad and
+      // barely speak in short chords): where a part's own trim is more than 2 dB from the shared one, it gets its own
+      for (const [role, v] of Object.entries(own)) { const t = Math.max(0.12, Math.min(6, v)); if (Math.abs(Math.log(t / gain)) > 0.23) levels[role + '|' + id] = +t.toFixed(3); }
+    }
     rows.push(`${key.padEnd(22)} x${gain.toFixed(2)} ${note}`);
   }
   // Acoustic's hand runs on a live clock, so it can't be measured offline: a fixed trim from its nominal level

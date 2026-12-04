@@ -4,7 +4,7 @@
 //            release fades it. The basses are one voice, as a bass player mutes the last note with the next.
 //            a layer may carry cents, one per file: how far each recording sits off its root, taken out at playback
 //   kit:     General MIDI drum notes to voices with velocity layers and round robins; hi-hats choke each other.
-// Sets: ebass, ebassmute (a Jazz Bass, fingers, Growlybass), upright (Meatbass pizzicato), piano (VCSL Steinway B),
+// Sets: ebass, ebassmute (a Jazz Bass, fingers, Growlybass), pbass, pbassmute, pickbass (Black And Blue Basses), upright (Meatbass pizzicato), piano (VCSL Steinway B),
 // and the kits rock, brushes (Big Rusty Drums), funk (Unruly Drums), gated, linn and sp (those treated in the build).
 // Same five-call contract as the other instruments. Samples load once per page; every render waits for them.
 
@@ -20,8 +20,13 @@ const P = (set, o = {}) => ({ ...Object.fromEntries(PARAMS.map((p) => [p.id, p.d
 const PRESETS = {
   // basses
   ebass: P('ebass', { mono: 1, tone: 9000 }),
-  ebassdark: P('ebass', { mono: 1, tone: 2200 }),          // flatwound-ish: the tone rolled off
+  ebassdark: P('ebass', { mono: 1, tone: 1000 }),          // flatwound-ish: the tone rolled off
   ebassmute: P('ebassmute', { mono: 1, tone: 6000 }),
+  // a second bass guitar, fingers on the neck pickup: round and warm where the Jazz Bass growls; rolled off, it is the
+  // foam-muted flatwound thump of 60s soul and of reggae; and its muted staccato notes
+  pbass: P('pbass', { mono: 1, tone: 5000 }), pbassdark: P('pbass', { mono: 1, tone: 700 }), pbassmute: P('pbassmute', { mono: 1, tone: 3500 }),
+  // a third, played with a pick on the bridge pickup: the clank of new wave, post-punk and power pop
+  pickbass: P('pickbass', { mono: 1, tone: 12000 }),
   upright: P('upright', { mono: 1, tone: 8000 }),
   // keys
   piano: P('piano'),

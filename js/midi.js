@@ -4,7 +4,7 @@ import { clamp } from './rng.js';
 // rough General MIDI program for each instrument preset
 const GM = {
   guitar: 27, 'guitar:clean': 27, 'guitar:chorus': 27, 'guitar:funk': 27, 'guitar:mute': 28, 'guitar:twang': 27, 'guitar:surf': 27, 'guitar:trem': 27, 'guitar:jazz': 26, 'guitar:warm': 26,
-  'guitar:edge': 29, 'guitar:crunch': 29, 'guitar:blues': 29, 'guitar:dist': 30, 'guitar:metal': 30, 'guitar:chug': 28, 'guitar:lead': 30, 'guitar:fuzz': 30, 'guitar:bassrock': 34, 'guitar:bassfuzz': 34,
+  'guitar:edge': 29, 'guitar:crunch': 29, 'guitar:blues': 29, 'guitar:dist': 30, 'guitar:metal': 30, 'guitar:chug': 28, 'guitar:lead': 30, 'guitar:fuzz': 30, 'guitar:bassrock': 34, 'guitar:bassfuzz': 34, 'guitar:bassgrind': 34, 'guitar:basspick': 34, 'guitar:basschorus': 34, 'guitar:basstube': 33, 'guitar:bassdub': 33, 'guitar:bassfunk': 33,
   voice: 53, 'voice:oohs': 53, 'voice:breathy': 53, 'voice:croon': 53, 'voice:aahs': 52, 'voice:choir': 52, 'voice:gang': 52, 'voice:tenor': 54, 'voice:baritone': 54, 'voice:alto': 54, 'voice:soprano': 54, 'voice:soul': 54, 'voice:scat': 54, 'voice:chant': 54,
   'pluck:ebass': 33, 'pluck:pick': 34, 'pluck:slap': 36, 'pluck:upright': 32, 'pluck:clean': 27, 'pluck:jazz': 26, 'pluck:funk': 27, 'pluck:mute': 28, 'pluck:overdrive': 29, 'pluck:dist': 30,
   'pluck:lead': 30, 'pluck:nylon': 24, 'pluck:banjo': 105, 'pluck:harp': 46, 'pluck:harpsi': 6, 'pluck:koto': 107, 'pluck:oud': 24, 'pluck:sitar': 104,
@@ -17,7 +17,7 @@ const GM = {
   'pluck:twelve': 25, 'pluck:tres': 25, 'pluck:cuatro': 24, 'pluck:kora': 46, 'pluck:pedalsteel': 26, 'pluck:lapsteel': 26, 'pluck:dobro': 25, 'bronze:pan': 114, 'bronze:basspan': 114,
   'sampler:dantranh': 107, 'sampler:saron': 12, 'sampler:gender': 11, 'sampler:bonang': 14, 'sampler:gambang': 13, 'sampler:kenong': 14, 'sampler:kempul': 47, 'sampler:timpani': 47, 'sampler:chimes': 14, 'sampler:glock': 9, 'sampler:mbira': 108, 'sampler:kalimba': 108, 'sampler:balafon': 12, horns: 56, 'horns:trumpetlead': 56, 'horns:cornet': 56, 'horns:flugelhorn': 56, 'horns:trombone': 57, 'horns:bonesection': 57, 'horns:frenchhorn': 60, 'horns:tuba': 58,
   'horns:harmon': 59, 'horns:cup': 59, 'horns:section': 61, 'sampler:altosax': 65, 'sampler:altosection': 65, 'sampler:tenorsax': 66, 'sampler:saxsection': 66, 'sampler:barisax': 67,
-  'sampler:barisection': 67, 'sampler:harmonica': 22, 'sampler:harmonicachords': 22, 'silk:oboe': 68, 'silk:englishhorn': 69, 'silk:bassoon': 70, sampler: 0, 'sampler:ebass': 33, 'sampler:ebassdark': 33, 'sampler:ebassmute': 33, 'sampler:upright': 32, 'sampler:piano': 0, 'sampler:pianosoft': 0,
+  'sampler:barisection': 67, 'sampler:harmonica': 22, 'sampler:harmonicachords': 22, 'silk:oboe': 68, 'silk:englishhorn': 69, 'silk:bassoon': 70, sampler: 0, 'sampler:ebass': 33, 'sampler:ebassdark': 33, 'sampler:ebassmute': 33, 'sampler:pbass': 33, 'sampler:pbassdark': 33, 'sampler:pbassmute': 33, 'sampler:pickbass': 34, 'sampler:upright': 32, 'sampler:piano': 0, 'sampler:pianosoft': 0,
   bronze: 14, 'bronze:saron': 13, 'bronze:gender': 11, 'bronze:gangsa': 13, 'bronze:ranat': 13, 'bronze:bowl': 14, 'bronze:bonang': 114, 'bronze:kulintang': 114, 'bronze:khong': 114,
   silk: 110, 'silk:violin': 40, 'silk:morin': 42, 'silk:suona': 111, 'silk:shehnai': 111, 'silk:pinai': 111, 'silk:hichiriki': 68, 'silk:piri': 68, 'silk:dungchen': 58,
   'silk:shakuhachi': 77, 'silk:dizi': 72, 'silk:bansuri': 73, 'silk:daegeum': 73, 'silk:ryuteki': 72, 'silk:suling': 73, 'silk:ney': 75, 'silk:shinobue': 72, 'silk:danbau': 79,

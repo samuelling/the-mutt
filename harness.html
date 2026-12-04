@@ -21,6 +21,22 @@ window.H = {
     const st = stats(buf);
     return { title: s.title, bpm: s.bpm, tracks: Object.keys(s.tracks), ms: Math.round(performance.now() - t), ...st, wav: wantWav ? await b64(wavBlob(buf)) : null };
   },
+  // each part of a song on its own, from the song's busiest section: how loud each part of the band is in the mix
+  // (tools/mixvet.cjs). Rendered solo through the same chain, so the numbers are levels before the parts meet.
+  async stems(ids, seed, seconds) {
+    const p = newPatch(seed); ids.forEach((g) => addRow(p, g));
+    const s = compose(p);
+    const dens = (x) => s.events.filter((e) => e.t >= x.beat0 && e.t < x.beat0 + x.bars * s.beatsPerBar).length / x.bars;
+    const sec = s.sections.reduce((a, x) => (dens(x) > dens(a) ? x : a), s.sections[0]), b0 = sec.beat0;
+    const out = { section: sec.name || '', bpm: s.bpm, tracks: Object.keys(s.tracks), rms: {}, peak: {} };
+    for (const role of ['drums', 'perc', 'bass', 'comp', 'lead', 'pad']) {
+      const keys = Object.keys(s.tracks).filter((k) => s.tracks[k].role === role); if (!keys.length) continue;
+      const ev = s.events.filter((e) => e.t >= b0 && keys.includes(e.tr)).map((e) => ({ ...e, t: e.t - b0 })); if (!ev.length) { out.rms[role] = 0; continue; }
+      const song = { ...s, events: ev, tracks: Object.fromEntries(keys.map((k) => [k, s.tracks[k]])), sections: s.sections.filter((x) => x.beat0 >= b0).map((x) => ({ ...x, beat0: x.beat0 - b0 })) };
+      const st = stats(await renderSong(song, { seconds })); out.rms[role] = +st.rms.toFixed(4); out.peak[role] = +st.peak.toFixed(3);
+    }
+    return out;
+  },
   // one instrument preset on a standard phrase -> loudness
   async preset(key, role) {
     const sr = 48000, ctx = new OfflineAudioContext(2, sr * 4, sr), rig = new Rig(ctx, { offline: true });

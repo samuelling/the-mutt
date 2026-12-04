@@ -12,8 +12,9 @@ import sampler from './sampler.js';
 
 // in: level into the amp; comp: compressor amount 0..1; tight: high-pass before clipping (Hz); hump: pedal mid boost (dB);
 // gain: drive into each stage; stages: 0 clean, 1 crunch, 2 high gain; asym: tube asymmetry; fuzz: square-wave fuzz;
+// cap: the coupling capacitor after a stage, as a high-pass in Hz (a bass amp's is far lower, or the low string thins out);
 // bass/mid/treble: tone stack (dB); cab: speaker type; fx: tremolo, chorus, spring, slap (amounts 0..1)
-const AMP = (o) => ({ in: 2, comp: 0, tight: 80, hump: 0, gain: 1, stages: 0, asym: 0.85, fuzz: 0, bass: 0, mid: 0, treble: 0, cab: 'open', trem: 0, chorus: 0, spring: 0, slap: 0, out: 1, ...o });
+const AMP = (o) => ({ in: 2, comp: 0, tight: 80, hump: 0, gain: 1, stages: 0, asym: 0.85, fuzz: 0, cap: 70, bass: 0, mid: 0, treble: 0, cab: 'open', trem: 0, chorus: 0, spring: 0, slap: 0, out: 1, ...o });
 const AMPS = {
   clean: AMP({ comp: 0.5, gain: 0.9, mid: -2, treble: 3, cab: 'open' }),
   chorus: AMP({ comp: 0.6, gain: 0.8, mid: -3, treble: 4, cab: 'open', chorus: 0.6 }),
@@ -33,14 +34,23 @@ const AMPS = {
   lead: AMP({ tight: 200, hump: 10, gain: 10, stages: 2, bass: 0, mid: 5, treble: -1, cab: 'stack' }),
   fuzz: AMP({ tight: 90, hump: 2, gain: 14, stages: 1, fuzz: 1, bass: 2, mid: 1, treble: -2, cab: 'tweed' }),
   // a bass guitar through a bass rig: picked and gritty for rock, or fuzzed
-  bassrock: AMP({ in: 1.5, comp: 0.6, tight: 35, gain: 2.6, stages: 1, bass: 3, mid: 2, treble: 4, cab: 'bass' }),
-  bassfuzz: AMP({ in: 1.5, comp: 0.4, tight: 45, gain: 9, stages: 1, fuzz: 1, bass: 4, mid: 2, treble: 0, cab: 'bass' }),
+  bassrock: AMP({ in: 1.5, cap: 30, comp: 0.6, tight: 35, gain: 2.6, stages: 1, bass: 3, mid: 2, treble: 4, cab: 'bass' }),
+  bassfuzz: AMP({ in: 1.5, cap: 30, comp: 0.4, tight: 45, gain: 9, stages: 1, fuzz: 1, bass: 4, mid: 2, treble: 0, cab: 'bass' }),
+  bassgrind: AMP({ in: 1.5, cap: 30, comp: 0.4, tight: 55, hump: 4, gain: 6, stages: 1, bass: 3, mid: 4, treble: 3, cab: 'bass' }),       // a big valve head pushed hard
+  basschorus: AMP({ in: 1.5, cap: 30, comp: 0.6, tight: 40, hump: 2, gain: 2.0, stages: 1, bass: 2, mid: 3, treble: 8, cab: 'di', chorus: 0.55 }),            // clean, picked, chorused: the 80s
+  basstube: AMP({ in: 1.4, cap: 30, comp: 0.25, tight: 30, gain: 1.7, stages: 1, asym: 0.8, bass: 2, mid: 1, treble: -3, cab: 'fifteen' }), // a small valve combo with one 15: fat, soft on top
+  bassdub: AMP({ in: 1.4, comp: 0.35, tight: 25, gain: 1, bass: 4, mid: -4, treble: -10, cab: 'sub' }),                             // all bottom: the top is gone above 700 Hz
+  basspick: AMP({ in: 1.5, cap: 30, comp: 0.5, tight: 40, hump: 3, gain: 2.4, stages: 1, bass: 1, mid: 4, treble: 9, cab: 'di' }),                                 // picked, at the edge of breaking up, all its top: the clank (the recording itself is dark)
+  bassdi: AMP({ in: 1.5, comp: 0.9, tight: 30, gain: 0.9, bass: 2, mid: -3, treble: 6, cab: 'di' }),                               // straight into the desk and squashed
 };
 // speaker cabinets as filter chains: [type, Hz, dB, Q]
 const CABS = {
   open: [['highpass', 75, 0, 0.8], ['peaking', 100, 2, 1.2], ['peaking', 480, -1.5, 0.9], ['peaking', 2800, 3, 1.1], ['lowpass', 6200, 0, 0.7], ['lowpass', 7000, 0, 1.0]],
   jazz: [['highpass', 65, 0, 0.8], ['peaking', 110, 2, 1.0], ['peaking', 800, 1, 0.7], ['lowpass', 3600, 0, 0.7], ['lowpass', 4800, 0, 0.8]],
   tweed: [['highpass', 90, 0, 0.9], ['peaking', 130, 3, 1.3], ['peaking', 900, 2, 0.8], ['peaking', 2400, 3, 1.4], ['lowpass', 4600, 0, 0.8], ['lowpass', 5200, 0, 1.1]],
+  fifteen: [['highpass', 35, 0, 0.8], ['peaking', 80, 2, 0.8], ['peaking', 500, -2, 0.8], ['lowpass', 2400, 0, 0.7], ['lowpass', 3000, 0, 0.9]],
+  sub: [['highpass', 30, 0, 0.8], ['peaking', 80, 3, 0.7], ['lowpass', 700, 0, 0.7], ['lowpass', 900, 0, 0.8]],
+  di: [['highpass', 30, 0, 0.7], ['peaking', 60, 2, 1.0], ['peaking', 3000, 2, 0.8], ['lowpass', 9000, 0, 0.7]],
   bass: [['highpass', 38, 0, 0.8], ['peaking', 90, 3, 1.0], ['peaking', 800, 2, 0.8], ['peaking', 2200, 3, 1.2], ['lowpass', 4200, 0, 0.7], ['lowpass', 5000, 0, 0.9]],
   stack: [['highpass', 85, 0, 1.0], ['peaking', 115, 4, 1.5], ['peaking', 420, -3, 1.0], ['peaking', 2500, 4, 1.4], ['peaking', 3600, -2, 3], ['lowpass', 4800, 0, 0.8], ['lowpass', 5300, 0, 1.2]],
 };
@@ -95,7 +105,7 @@ function buildAmp(ctx, a) {
     for (let s = 0; s < a.stages; s++) {
       const sh = keep(ctx.createWaveShaper()); sh.curve = clipCurve(a.fuzz ? 6 : 5, a.asym, a.fuzz && s === 0); sh.oversample = '4x';
       to(gain(s === 0 ? a.gain * 0.5 : 2.2)); to(sh);
-      to(bq(['highpass', s === 0 ? 70 : 110, 0, 0.7])); to(bq(['lowpass', s === 0 ? 7500 : 6500, 0, 0.6]));   // coupling cap, and the treble a stage loses
+      to(bq(['highpass', s === 0 ? a.cap : a.cap * 1.6, 0, 0.7])); to(bq(['lowpass', s === 0 ? 7500 : 6500, 0, 0.6]));   // coupling cap, and the treble a stage loses
     }
     to(gain(0.55));
   }
@@ -151,8 +161,15 @@ const PRESETS = {
   chug: G('eguitarmute', 'chug', { release: 0.5 }),                 // palm mutes through the same amp
   lead: G('eguitar', 'lead', { vib: 18 }),                          // singing lead: more mids, less fizz, vibrato
   fuzz: G('eguitar', 'fuzz'),                                       // 60s fuzz box
-  // bass guitar (the recorded Jazz Bass) through a bass amp
-  bassrock: G('ebass', 'bassrock', { mono: 1, release: 1 }),        // driven, with the clank of a pick: rock, punk, metal
+  // bass guitars through a bass rig: the picked one for rock, the fingered neck-pickup one for the old valve sounds,
+  // the Jazz Bass where it should growl or go straight to the desk
+  bassrock: G('pickbass', 'bassrock', { mono: 1, release: 1 }),     // picked and gritty: rock, hard rock, grunge
+  bassgrind: G('pickbass', 'bassgrind', { mono: 1, release: 1 }),   // picked through a head pushed hard: punk, hardcore, metal
+  basspick: G('pickbass', 'basspick', { mono: 1, release: 1 }),     // picked, clean and bright: new wave, post-punk, power pop
+  basschorus: G('pickbass', 'basschorus', { mono: 1, release: 1 }), // the same with a chorus pedal: goth, dream pop, 80s ballads
+  basstube: G('pbass', 'basstube', { mono: 1, release: 1 }),        // fingers into a small valve combo: 60s and 70s rock, blues, soul
+  bassdub: G('pbass', 'bassdub', { mono: 1, release: 1 }),          // nothing but bottom: dub, roots reggae, trip-hop
+  bassfunk: G('ebass', 'bassdi', { mono: 1, release: 1 }),          // the Jazz Bass direct and compressed: funk, disco, 80s pop
   bassfuzz: G('ebass', 'bassfuzz', { mono: 1, release: 1 }),        // fuzz bass: doom, stoner, psych
 };
 
@@ -166,6 +183,8 @@ export default {
     const amp = buildAmp(ctx, AMPS[p.amp] || AMPS.clean);
     amp.output.connect(out);
     const inst = sampler.create(ctx, amp.input, p);
-    return { ...inst, dispose() { inst.dispose(); amp.dispose(); try { amp.output.disconnect(); } catch (_) { /* gone */ } } };
+    // the compressor looks 6 ms ahead, which makes everything through it 6 ms late: notes are sent that much early
+    const lead = (AMPS[p.amp] || AMPS.clean).comp > 0 ? 0.006 : 0, early = (t) => (t == null ? t : Math.max(ctx.currentTime, t - lead));
+    return { ...inst, noteOn: (n, v, t) => inst.noteOn(n, v, early(t)), noteOff: (n, t) => inst.noteOff(n, early(t)), dispose() { inst.dispose(); amp.dispose(); try { amp.output.disconnect(); } catch (_) { /* gone */ } } };
   },
 };

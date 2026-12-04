@@ -66,6 +66,9 @@ export function buildForm(G, seed, m, bpm) {
       const th = themes >= 2 && x > 0.38 && x < 0.72 ? 'B' : themes >= 3 && x >= 0.72 && x < 0.86 ? 'C' : 'A';
       const lay = {};
       ent.forEach((r, j) => { const on = layered ? e > 0.16 + j * 0.1 - 0.15 * u(seed, 'ent', r) : true; lay[r] = on ? 1 : 0; });
+      // parts enter pad first and drums last, which suits a piece that has no kit; a style built on its drums (dub,
+      // motorik) has them from the second part on, or a quiet song could pass without a drum in it
+      if (G.dPres >= 0.5 && i > 0) lay.drums = 1;
       lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; lay.lead = 0; }
       add(`Part ${i + 1}`, i === 0 ? 'intro' : i === n - 1 ? 'outro' : 'main', th, P, e, lay, i === n - 1 ? { end: true } : {});
     }

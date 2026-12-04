@@ -77,6 +77,10 @@ export class Rig {
     const c = ctx;
     this.master = c.createGain(); this.master.gain.value = 0.95;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
+    // the limiter takes 2 ms to act, and a hard drum hit got through it at up to 1.12 of full scale. A last stage
+    // that is a straight wire below 0.8 and rounds the rest off under 1.0 catches what the limiter is late for.
+    const clip = c.createWaveShaper(); { const n = 2049, k = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 4 - 2, a = Math.abs(x); k[i] = a < 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2)); } clip.curve = k; clip.oversample = '2x'; }
+    const drive2 = c.createGain(); drive2.gain.value = 0.5; const back = c.createGain(); back.gain.value = 1;
     const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.02; glue.release.value = 0.25;
     this.shelf = c.createBiquadFilter(); this.shelf.type = 'highshelf'; this.shelf.frequency.value = 3500; this.shelf.gain.value = 0;
     this.lofiLP = c.createBiquadFilter(); this.lofiLP.type = 'lowpass'; this.lofiLP.frequency.value = 20000; this.lofiLP.Q.value = 0.5;
@@ -85,11 +89,11 @@ export class Rig {
     this.drive = c.createWaveShaper(); this.drive.curve = driveCurve(0.35); this.drive.oversample = '2x';
     this.driveWet = c.createGain(); this.driveWet.gain.value = 0; this.driveDry = c.createGain();
     this.pre = c.createGain(); this.pre.gain.value = 0.5;      // headroom, so the limiter catches peaks instead of flattening everything
-    // pre -> drive (wet/dry) -> crush (wet/dry) -> lofi filters -> shelf -> glue -> limiter -> master
+    // pre -> drive (wet/dry) -> crush (wet/dry) -> lofi filters -> shelf -> glue -> limiter -> soft clip -> master
     const afterDrive = c.createGain(), afterCrush = c.createGain();
     this.pre.connect(this.driveDry).connect(afterDrive); this.pre.connect(this.drive).connect(this.driveWet).connect(afterDrive);
     afterDrive.connect(this.crushDry).connect(afterCrush); afterDrive.connect(this.crush).connect(this.crushWet).connect(afterCrush);
-    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(this.master).connect(c.destination);
+    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.master).connect(c.destination);
     this.out = this.master;
     // effects
     this.rev = c.createConvolver(); this.rev.buffer = impulse(c, 2.6); this.revOut = c.createGain(); this.revOut.gain.value = 0.9; this.rev.connect(this.revOut).connect(this.pre);
@@ -177,7 +181,7 @@ export class Rig {
     this.driveWet.gain.setTargetAtTime(Math.min(0.55, f.drive * 0.6), tt, k); this.driveDry.gain.setTargetAtTime(1 - Math.min(0.5, f.drive * 0.5), tt, k);
     this.crushWet.gain.setTargetAtTime(f.lofi > 0.55 ? (f.lofi - 0.55) * 1.2 : 0, tt, k); this.crushDry.gain.setTargetAtTime(f.lofi > 0.55 ? 1 - (f.lofi - 0.55) * 1.2 : 1, tt, k);
     this.lofiLP.frequency.setTargetAtTime(20000 * Math.pow(0.11, f.lofi), tt, k);
-    this.lofiHP.frequency.setTargetAtTime(28 + 60 * f.lofi * f.lofi, tt, k);        // a cassette loses its bottom below about 90 Hz, not the whole bass line (it was 290)
+    this.lofiHP.frequency.setTargetAtTime(28 + 30 * f.lofi * f.lofi, tt, k);        // a cassette loses its bottom below about 60 Hz, not the bass line (290 Hz at first; at 90 a bass still needed 8 dB)
     this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14 + (f.tilt || 0), tt, k);
     this.pumpDepth = f.pump * 0.7;
   }

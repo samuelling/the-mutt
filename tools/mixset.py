@@ -21,7 +21,8 @@ A part's target is where that part sits in most bands (the median over all style
 plus the style's offset; trims are centred so the band as a whole is no louder, and limited to 8 dB.
 
 usage:  python3 -I tools/mixset.py /tmp/mix/a_*.jsonl            writes js/mixes.js. The measurement must have been taken
-                                                                  with the js/mixes.js now on disk (--baseline: with none)
+                                                                  with the js/mixes.js now on disk (--baseline: with none;
+                                                                  --rebase: also retake the yardsticks from it)
         python3 -I tools/mixset.py --check /tmp/mix/b_*.jsonl    how far each style now is from its target
 """
 import json, math, re, statistics, subprocess, sys
@@ -72,7 +73,7 @@ BAL = {
     'dubtechno': 'D+1 B+1 C+2 A+2 L-2', 'trance': 'D+2 B+1 L+2 A+2', 'gabber': 'D+5 B+1 L-1', 'ebm': 'D+2 B+3 L-1', 'electro': 'D+2 B+1',
     'liquid': 'D+2 B+2 A+2', 'dubstep': 'D+2 B+4 L-1', 'triphop': 'D+1 B+2 A+1', 'idm': 'D+2 B+1',
     'ska': 'D+1 B+1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
-    'bolero': 'D-3 L+2 B+1', 'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
+    'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # the kit only ticks a rim here: the percussion carries the rhythm 'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
     'bachata': 'P+2 D-2 B+1 L+2', 'soca': 'D+1 P+2 B+1 L+1', 'zouk': 'D+1 P+2 B+1 L+1', 'steelband': 'P+2 D-1 C+1 L+2',
     'afrobeats': 'D+1 P+1 B+2', 'kora': 'L+2 C+1', 'mbira': 'L+2 C+1 P+1',
     'swing': 'D-2 B+1 L+2', 'fusion': 'B+1 L+2', 'smoothjazz': 'D-1 B+1 L+3', 'manouche': 'D-2 B+1 C+1 L+2',
@@ -115,8 +116,11 @@ def measured(files: list[str]) -> dict:
             if 'err' in x:
                 continue
             a = acc.setdefault(x['id'], {'loud': {r: [] for r in ROLES}, 'tilt': []})
+            # Sam's Acoustic and BanJo engines play from a live clock and cannot be rendered offline: a plucked-string
+            # stand-in is rendered in their place, and its level says nothing about theirs. Those parts get no trim.
+            standin = {t.split('|')[0] for t in x['tracks'] if t.split('|')[1].startswith(('acoustic:', 'banjo:'))}
             for r, v in x['loud'].items():
-                if v > 1e-4:
+                if v > 1e-4 and r not in standin:
                     a['loud'][r].append(db(v))
             a['tilt'].append(x['tilt']['high'])
     return {i: {'loud': {r: statistics.mean(v) for r, v in a['loud'].items() if v}, 'tilt': statistics.mean(a['tilt'])} for i, a in acc.items()}
@@ -128,16 +132,21 @@ def main() -> None:
     if '--baseline' in sys.argv:                 # the measurement was taken before there was a js/mixes.js: read the genes as they were then
         (ROOT / 'js' / 'mixes.js').write_text('export const MIXES = {};\n')
     G, M = styles(), measured(files)
-    # where each part usually sits, against the middle of its own band
-    rel = {r: [] for r in ROLES}
-    for i, m in M.items():
-        if len(m['loud']) >= 2:
-            mid = statistics.median(m['loud'].values())
-            for r, v in m['loud'].items():
-                rel[r].append(v - mid)
-    norm = {r: statistics.median(v) for r, v in rel.items()}
-    ref_all = statistics.median(m['tilt'] for m in M.values())
-    med_fam = {f: statistics.median(m['tilt'] for i, m in M.items() if G[i]['fam'] == f) for f in TILT_FAM}
+    # The yardsticks: where each part usually sits against the middle of its own band, and each family's median tilt.
+    # They are taken once (--rebase, from a measurement made before any trims) and kept in tools/mixref.json: read
+    # afresh from songs that already carry the trims, they would follow their own corrections around.
+    refp = ROOT / 'tools' / 'mixref.json'
+    if '--rebase' in sys.argv:
+        rel = {r: [] for r in ROLES}
+        for i, m in M.items():
+            if len(m['loud']) >= 2:
+                mid = statistics.median(m['loud'].values())
+                for r, v in m['loud'].items():
+                    rel[r].append(v - mid)
+        refp.write_text(json.dumps({'norm': {r: round(statistics.median(v), 2) for r, v in rel.items()}, 'all': round(statistics.median(m['tilt'] for m in M.values()), 2),
+                                    'family': {f: round(statistics.median(m['tilt'] for i, m in M.items() if G[i]['fam'] == f), 2) for f in TILT_FAM}}, indent=1) + '\n')
+    ref = json.loads(refp.read_text())
+    norm, ref_all, med_fam = ref['norm'], ref['all'], ref['family']
     ref_fam = {f: v + PULL * (ref_all + STEP * TILT_FAM[f] - v) for f, v in med_fam.items()}
     print('where each part usually sits against the middle of its band (dB):', ' '.join(f'{r} {norm[r]:+.1f}' for r in ROLES))
     print(f'tilt (above 3.5 kHz against 150 Hz to 1.5 kHz), all styles {ref_all:+.1f} dB; family medians:', ' '.join(f'{f} {v:+.0f}' for f, v in med_fam.items()))

@@ -1,0 +1,32 @@
+{
+ "norm": {
+  "drums": 4.21,
+  "perc": -5.35,
+  "bass": 0.0,
+  "comp": -0.73,
+  "lead": 1.04,
+  "pad": -7.42
+ },
+ "all": -11.79,
+ "family": {
+  "hiphop": -14.03,
+  "house": -10.16,
+  "techno": -10.14,
+  "breaks": -12.91,
+  "jamaican": -16.53,
+  "latin": -10.06,
+  "african": -7.92,
+  "jazz": -16.71,
+  "blues": -12.6,
+  "rock": -9.82,
+  "metal": -9.69,
+  "country": -10.0,
+  "pop": -12.74,
+  "ambient": -21.59,
+  "modal": -8.88,
+  "eastasia": -12.43,
+  "southasia": -16.64,
+  "seasia": -18.36,
+  "centralasia": -4.65
+ }
+}

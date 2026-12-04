@@ -71,7 +71,7 @@ window.H = {
     await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
     const T = rig.tracks.get(tr.id); if (T.failed) return { failed: true };
     T.g.disconnect(); const tap = ctx.createGain(); T.g.gain.value = 1; T.g.connect(tap); tap.connect(ctx.destination);
-    const notes = role === 'drums' ? [36, 42, 38, 42, 36, 36, 38, 46] : role === 'perc' ? (key === 'sampler:handperc' ? [60, 62, 63, 68, 83, 91, 70, 84] : key.startsWith('skins:') ? [60, 61, 62, 63, 64, 65, 67, 70] : [36, 37, 38, 40, 41, 44, 46, 48]) : role === 'bass' ? [36, 36, 43, 36, 41, 36, 43, 48] : role === 'pad' ? [[48, 55, 60, 64]] : role === 'comp' ? [[52, 55, 60], [53, 57, 60], [55, 59, 62], [52, 55, 60]] : [67, 69, 72, 71, 67, 64, 65, 67];
+    const notes = role === 'drums' ? [36, 42, 38, 42, 36, 36, 38, 46] : role === 'perc' ? (key === 'sampler:handperc' ? [60, 62, 63, 68, 83, 91, 70, 84] : key === 'skins:sea' ? [60, 61, 62, 63, 66, 65, 67, 70] : key.startsWith('skins:') ? [60, 61, 62, 63, 64, 65, 67, 70] : [36, 37, 38, 40, 41, 44, 46, 48]) : role === 'bass' ? [36, 36, 43, 36, 41, 36, 43, 48] : role === 'pad' ? [[48, 55, 60, 64]] : role === 'comp' ? [[52, 55, 60], [53, 57, 60], [55, 59, 62], [52, 55, 60]] : [67, 69, 72, 71, 67, 64, 65, 67];
     const step = 3.2 / notes.length;
     notes.forEach((nn, i) => { for (const x of [].concat(nn)) { T.inst.noteOn(x, 100, 0.1 + i * step, (0.1 + i * step) * 1000); if (!T.drums) T.inst.noteOff(x, 0.1 + (i + 0.85) * step, 0); } });
     const hold = ctx.suspend(256 / sr).then(async () => { await new Promise((r) => setTimeout(r, 80)); ctx.resume(); });

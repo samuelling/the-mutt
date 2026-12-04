@@ -588,11 +588,12 @@ def gamelan() -> None:
 MIX = {'rim': -5, 'clap': -1, 'chh': -12, 'phh': -16, 'ohh': -8, 'ride': -11, 'bell': -9, 'crash': -5, 'tomH': -1, 'tomM': -1, 'tomL': -1}
 KITS = ['rock', 'brushes', 'funk', 'gated', 'linn', 'sp', 'marching', 'drumline', 'handperc'] + ['snare_' + x for x in ('small', 'piccolo', 'maple', 'dead', 'deep', 'tamb')]
 # Hand percussion, in dB against a kit's snare: open drum tones sit just under it, muted strokes behind them, and the
-# small percussion a few dB back. (Set 7 dB lower at first, a shaker or tambourine playing alone, as it does in most
-# styles, sat 8 to 15 dB under where percussion sits in the other bands: tools/mixvet.py.)
+# small percussion level with them or over. A shaker or a tambourine is a small sound that plays alone in most styles:
+# set where a percussionist would balance it against congas, it needed 5 to 8 dB of trim to sit where percussion sits
+# in a band (tools/mixset.py), and the tambourine on a Motown backbeat most of all. These levels took those trims in.
 PERC_MIX = {**{k: -5 for k in ('tumbaMute', 'congaMute', 'quintoMute', 'bongoLMute', 'bongoHMute', 'dumMute', 'frameMute', 'frameSMute', 'darMid', 'cajonLow')},
-            'clave': -3, 'cowbell': -4, 'cowbellMute': -6, 'agogoH': -4, 'agogoL': -4, 'guiro': -4, 'guiroShort': -5, 'cabasa': -4, 'shakerDown': -4, 'shakerUp': -5,
-            'tamb': -2, 'tambShake': -4, 'claps': -3, 'clap': -4, 'triangle': -5, 'triangleMute': -7}
+            'clave': -1, 'cowbell': -2, 'cowbellMute': -4, 'agogoH': -2, 'agogoL': -2, 'guiro': 0, 'guiroShort': 1, 'cabasa': 1, 'shakerDown': 1, 'shakerUp': 0,
+            'tamb': 4, 'tambShake': 1, 'claps': -3, 'clap': -4, 'triangle': 0, 'triangleMute': -2}
 
 
 def aweighted(x: np.ndarray) -> np.ndarray:

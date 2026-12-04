@@ -649,7 +649,7 @@
     }
    ],
    "choke": null,
-   "gain": 4.4
+   "gain": 5.539
   },
   "cowbell": {
    "notes": [
@@ -670,7 +670,7 @@
     }
    ],
    "choke": null,
-   "gain": 1.22
+   "gain": 1.536
   },
   "cowbellMute": {
    "notes": [
@@ -691,7 +691,7 @@
     }
    ],
    "choke": null,
-   "gain": 1.141
+   "gain": 1.436
   },
   "agogoH": {
    "notes": [
@@ -718,7 +718,7 @@
     }
    ],
    "choke": null,
-   "gain": 1.732
+   "gain": 2.181
   },
   "agogoL": {
    "notes": [
@@ -739,7 +739,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.014
+   "gain": 2.536
   },
   "guiro": {
    "notes": [
@@ -756,7 +756,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.261
+   "gain": 3.583
   },
   "guiroShort": {
    "notes": [
@@ -774,7 +774,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.22
+   "gain": 4.43
   },
   "cabasa": {
    "notes": [
@@ -806,7 +806,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.154
+   "gain": 3.299
   },
   "shakerUp": {
    "notes": [
@@ -822,7 +822,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.292
+   "gain": 2.841
   },
   "tamb": {
    "notes": [
@@ -843,7 +843,7 @@
     }
    ],
    "choke": null,
-   "gain": 4.385
+   "gain": 8.75
   },
   "tambShake": {
    "notes": [
@@ -859,7 +859,7 @@
     }
    ],
    "choke": null,
-   "gain": 1.936
+   "gain": 3.443
   },
   "claps": {
    "notes": [
@@ -940,7 +940,7 @@
     }
    ],
    "choke": null,
-   "gain": 2.209
+   "gain": 3.928
   },
   "triangleMute": {
    "notes": [
@@ -962,7 +962,7 @@
     }
    ],
    "choke": null,
-   "gain": 1.778
+   "gain": 3.162
   }
  }
 }

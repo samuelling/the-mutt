@@ -1,0 +1,485 @@
+{
+ "title": "Bonang (barung, panerus): bronze pots",
+ "source": "CDM Gamelan Sample Library, Digitopia - Casa da Musica, Porto (github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY)",
+ "license": "Artistic License 2.0. Modified from the original: trimmed, noise-reduced, levelled, encoded as MP3, and retuned at playback.",
+ "kind": "pitched",
+ "release": 0.8,
+ "zones": [
+  {
+   "root": 60,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "60_127_0.mp3"
+     ],
+     "cents": [
+      -3.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 61,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "61_127_0.mp3"
+     ],
+     "cents": [
+      42.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 63,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "63_127_0.mp3",
+      "63_127_1.mp3"
+     ],
+     "cents": [
+      -19.6,
+      -48.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 64,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "64_127_0.mp3"
+     ],
+     "cents": [
+      46.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 65,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "65_127_0.mp3"
+     ],
+     "cents": [
+      -15.9
+     ]
+    }
+   ]
+  },
+  {
+   "root": 67,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "67_127_0.mp3",
+      "67_127_1.mp3"
+     ],
+     "cents": [
+      19.4,
+      17.9
+     ]
+    }
+   ]
+  },
+  {
+   "root": 68,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "68_127_0.mp3"
+     ],
+     "cents": [
+      28.5
+     ]
+    }
+   ]
+  },
+  {
+   "root": 69,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "69_127_0.mp3"
+     ],
+     "cents": [
+      42.8
+     ]
+    }
+   ]
+  },
+  {
+   "root": 70,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "70_127_0.mp3"
+     ],
+     "cents": [
+      -37.0
+     ]
+    }
+   ]
+  },
+  {
+   "root": 71,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "71_127_0.mp3"
+     ],
+     "cents": [
+      -6.9
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "72_127_0.mp3",
+      "72_127_1.mp3"
+     ],
+     "cents": [
+      1.8,
+      -12.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 73,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "73_127_0.mp3"
+     ],
+     "cents": [
+      49.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 74,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "74_127_0.mp3",
+      "74_127_1.mp3"
+     ],
+     "cents": [
+      -48.2,
+      47.5
+     ]
+    }
+   ]
+  },
+  {
+   "root": 75,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "75_127_0.mp3",
+      "75_127_1.mp3",
+      "75_127_2.mp3"
+     ],
+     "cents": [
+      -9.0,
+      -45.9,
+      -8.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 76,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "76_127_0.mp3",
+      "76_127_1.mp3"
+     ],
+     "cents": [
+      45.3,
+      47.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 77,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "77_127_0.mp3",
+      "77_127_1.mp3"
+     ],
+     "cents": [
+      -22.0,
+      -28.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 79,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "79_127_0.mp3",
+      "79_127_1.mp3",
+      "79_127_2.mp3",
+      "79_127_3.mp3"
+     ],
+     "cents": [
+      20.4,
+      26.3,
+      15.5,
+      27.1
+     ]
+    }
+   ]
+  },
+  {
+   "root": 80,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "80_127_0.mp3",
+      "80_127_1.mp3"
+     ],
+     "cents": [
+      28.4,
+      24.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 81,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "81_127_0.mp3",
+      "81_127_1.mp3",
+      "81_127_2.mp3",
+      "81_127_3.mp3"
+     ],
+     "cents": [
+      46.7,
+      49.9,
+      49.1,
+      49.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 83,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "83_127_0.mp3",
+      "83_127_1.mp3"
+     ],
+     "cents": [
+      1.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 84,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "84_127_0.mp3",
+      "84_127_1.mp3"
+     ],
+     "cents": [
+      -5.9,
+      -5.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 86,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "86_127_0.mp3",
+      "86_127_1.mp3",
+      "86_127_2.mp3"
+     ],
+     "cents": [
+      49.8,
+      -48.7,
+      49.7
+     ]
+    }
+   ]
+  },
+  {
+   "root": 87,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "87_127_0.mp3"
+     ],
+     "cents": [
+      -3.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 88,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "88_127_0.mp3"
+     ],
+     "cents": [
+      46.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 89,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "89_127_0.mp3"
+     ],
+     "cents": [
+      -18.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 91,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "91_127_0.mp3",
+      "91_127_1.mp3"
+     ],
+     "cents": [
+      1.8,
+      30.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 92,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "92_127_0.mp3"
+     ],
+     "cents": [
+      32.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 94,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "94_127_0.mp3",
+      "94_127_1.mp3"
+     ],
+     "cents": [
+      -32.5,
+      -22.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 95,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "95_127_0.mp3"
+     ],
+     "cents": [
+      5.0
+     ]
+    }
+   ]
+  },
+  {
+   "root": 96,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "96_127_0.mp3"
+     ],
+     "cents": [
+      7.7
+     ]
+    }
+   ]
+  },
+  {
+   "root": 99,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "99_127_0.mp3"
+     ],
+     "cents": [
+      12.7
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "title": "Kenong: large bronze pots, left to ring",
+ "source": "CDM Gamelan Sample Library, Digitopia - Casa da Musica, Porto (github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY)",
+ "license": "Artistic License 2.0. Modified from the original: trimmed, noise-reduced, levelled, encoded as MP3, and retuned at playback.",
+ "kind": "pitched",
+ "release": 2.0,
+ "zones": [
+  {
+   "root": 62,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "62_127_0.mp3"
+     ],
+     "cents": [
+      43.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 63,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "63_127_0.mp3"
+     ],
+     "cents": [
+      -6.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 64,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "64_127_0.mp3"
+     ],
+     "cents": [
+      44.8
+     ]
+    }
+   ]
+  },
+  {
+   "root": 65,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "65_127_0.mp3"
+     ],
+     "cents": [
+      -26.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 67,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "67_127_0.mp3"
+     ],
+     "cents": [
+      23.7
+     ]
+    }
+   ]
+  },
+  {
+   "root": 68,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "68_127_0.mp3"
+     ],
+     "cents": [
+      46.9
+     ]
+    }
+   ]
+  },
+  {
+   "root": 69,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "69_127_0.mp3",
+      "69_127_1.mp3"
+     ],
+     "cents": [
+      42.3,
+      38.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 71,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "71_127_0.mp3"
+     ],
+     "cents": [
+      -1.0
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "72_127_0.mp3"
+     ],
+     "cents": [
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 73,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "73_127_0.mp3"
+     ],
+     "cents": [
+      46.0
+     ]
+    }
+   ]
+  },
+  {
+   "root": 74,
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "74_127_0.mp3"
+     ],
+     "cents": [
+      32.1
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -163,7 +163,7 @@ export const BANDS = {
   balkan7: { drums: 'sampler:country|studio:sticks', perc: 'darbuka', bass: 'horns:tuba', comp: 'horns:section|horns:bonesection', lead: 'horns:trumpetlead|blown:clarinet', pad: 'complexosc:drone|tonewheel:flutes' },
   bulerias: { drums: 'sampler:latin', perc: 'cajon', bass: 'sampler:upright|complexosc:drone', comp: 'acoustic:classical|pluck:nylon', lead: 'pluck:nylon|voice:chant', pad: 'complexosc:drone|tonewheel:flutes' },
   rumba68: { drums: 'sampler:latin', perc: 'latin', bass: 'sampler:upright', comp: 'pluck:tres', lead: 'voice:chant*2|voice:gang|blown:flute', pad: 'complexosc:drone|tonewheel:flutes' },
-  gamelan: { drums: 'studio:tight', perc: 'orch', bass: 'bronze:kempul|bronze:gong', comp: 'bronze:saron|tapestry:vibes|bigmacro:marimba', lead: 'bronze:gender|bronze:bonang|tine:bell', pad: 'bronze:gender|bigmacro:pad' },
+  gamelan: { drums: 'studio:tight', perc: 'orch', bass: 'sampler:kempul*2|bronze:kempul', comp: 'sampler:saron*2|sampler:gambang|bronze:saron|tapestry:vibes', lead: 'sampler:bonang*2|sampler:gender|bronze:bonang|tine:bell', pad: 'sampler:gender*2|bronze:gender|bigmacro:pad' },
   // eastasia
   gagaku: { drums: 'skins:taiko', perc: 'gagaku', bass: 'pluck:pipa', comp: 'silk:ryuteki', lead: 'silk:hichiriki', pad: 'silk:sho' },
   honkyoku: { drums: 'skins:taiko', perc: 'none', bass: 'silk:morin', comp: 'silk:shakuhachi', lead: 'silk:shakuhachi', pad: 'bronze:bowl' },
@@ -190,9 +190,9 @@ export const BANDS = {
   bansuri: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'silk:bansuri', pad: 'silk:harmonium' },
   jhaptaal: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'silk:sarangi', pad: 'silk:harmonium' },
   // seasia
-  slendro: { drums: 'studio:tight', perc: 'gamelan', bass: 'bronze:kempul|bronze:gong', comp: 'bronze:saron', lead: 'bronze:gender|silk:suling|silk:rebab', pad: 'bronze:gender' },
-  pelog: { drums: 'studio:tight', perc: 'gamelan', bass: 'bronze:kempul|bronze:gong', comp: 'bronze:saron', lead: 'bronze:bonang|silk:rebab', pad: 'bronze:gender' },
-  kebyar: { drums: 'studio:tight', perc: 'gamelan', bass: 'bronze:gong|bronze:kempul', comp: 'bronze:gangsa', lead: 'bronze:gangsa', pad: 'bronze:gender' },
+  slendro: { drums: 'studio:tight', perc: 'gamelan', bass: 'sampler:kempul*3|bronze:kempul', comp: 'sampler:saron*3|bronze:saron', lead: 'sampler:gender*2|sampler:gambang|silk:suling|silk:rebab', pad: 'sampler:gender*2|sampler:kenong|bronze:gender' },
+  pelog: { drums: 'studio:tight', perc: 'gamelan', bass: 'sampler:kempul*3|bronze:kempul', comp: 'sampler:saron*3|bronze:saron', lead: 'sampler:bonang*2|sampler:gambang|silk:rebab', pad: 'sampler:gender*2|sampler:kenong|bronze:gender' },
+  kebyar: { drums: 'studio:tight', perc: 'gamelan', bass: 'sampler:kempul*2|bronze:gong', comp: 'bronze:gangsa', lead: 'bronze:gangsa', pad: 'bronze:gender' },
   piphat: { drums: 'studio:tight', perc: 'thai', bass: 'bronze:khong', comp: 'bronze:ranat', lead: 'silk:pinai', pad: 'bronze:gender' },
   vietnam: { drums: 'studio:tight', perc: 'none', bass: 'bronze:kempul|bronze:gong', comp: 'sampler:dantranh', lead: 'silk:danbau|sampler:dantranh|silk:dizi', pad: 'bronze:gender' },
   kulintang: { drums: 'studio:tight', perc: 'kulintang', bass: 'bronze:kempul', comp: 'bronze:saron', lead: 'bronze:kulintang', pad: 'bronze:gender' },

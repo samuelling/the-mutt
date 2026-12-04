@@ -1,0 +1,316 @@
+{
+ "title": "Hanging gongs: kempul, gong suwukan, gong ageng",
+ "source": "CDM Gamelan Sample Library, Digitopia - Casa da Musica, Porto (github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY)",
+ "license": "Artistic License 2.0. Modified from the original: trimmed, noise-reduced, levelled, encoded as MP3, and retuned at playback.",
+ "kind": "pitched",
+ "release": 3.0,
+ "zones": [
+  {
+   "root": 43,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "43_84_0.mp3"
+     ],
+     "cents": [
+      25.2
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "43_127_0.mp3"
+     ],
+     "cents": [
+      25.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 47,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "47_84_0.mp3"
+     ],
+     "cents": [
+      -25.7
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "47_127_0.mp3"
+     ],
+     "cents": [
+      -25.7
+     ]
+    }
+   ]
+  },
+  {
+   "root": 48,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "48_84_0.mp3"
+     ],
+     "cents": [
+      -16.6
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "48_127_0.mp3"
+     ],
+     "cents": [
+      -16.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 49,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "49_84_0.mp3"
+     ],
+     "cents": [
+      36.1
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "49_127_0.mp3"
+     ],
+     "cents": [
+      36.1
+     ]
+    }
+   ]
+  },
+  {
+   "root": 50,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "50_84_0.mp3",
+      "50_84_1.mp3"
+     ],
+     "cents": [
+      -14.1,
+      18.5
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "50_127_0.mp3",
+      "50_127_1.mp3"
+     ],
+     "cents": [
+      -14.1,
+      18.5
+     ]
+    }
+   ]
+  },
+  {
+   "root": 51,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "51_84_0.mp3",
+      "51_84_1.mp3"
+     ],
+     "cents": [
+      -6.2,
+      -49.4
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "51_127_0.mp3",
+      "51_127_1.mp3"
+     ],
+     "cents": [
+      -6.2,
+      -49.4
+     ]
+    }
+   ]
+  },
+  {
+   "root": 52,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "52_84_0.mp3"
+     ],
+     "cents": [
+      44.9
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "52_127_0.mp3"
+     ],
+     "cents": [
+      44.9
+     ]
+    }
+   ]
+  },
+  {
+   "root": 53,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "53_84_0.mp3"
+     ],
+     "cents": [
+      -25.6
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "53_127_0.mp3"
+     ],
+     "cents": [
+      -25.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 55,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "55_84_0.mp3"
+     ],
+     "cents": [
+      3.6
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "55_127_0.mp3"
+     ],
+     "cents": [
+      3.6
+     ]
+    }
+   ]
+  },
+  {
+   "root": 56,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "56_84_0.mp3"
+     ],
+     "cents": [
+      48.3
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "56_127_0.mp3"
+     ],
+     "cents": [
+      48.3
+     ]
+    }
+   ]
+  },
+  {
+   "root": 57,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "57_84_0.mp3"
+     ],
+     "cents": [
+      28.2
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "57_127_0.mp3"
+     ],
+     "cents": [
+      28.2
+     ]
+    }
+   ]
+  },
+  {
+   "root": 58,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "58_84_0.mp3"
+     ],
+     "cents": [
+      -36.0
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "58_127_0.mp3"
+     ],
+     "cents": [
+      -36.0
+     ]
+    }
+   ]
+  },
+  {
+   "root": 59,
+   "layers": [
+    {
+     "top": 84,
+     "files": [
+      "59_84_0.mp3"
+     ],
+     "cents": [
+      -46.1
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "59_127_0.mp3"
+     ],
+     "cents": [
+      -46.1
+     ]
+    }
+   ]
+  }
+ ]
+}

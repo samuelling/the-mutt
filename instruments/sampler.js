@@ -50,6 +50,12 @@ const PRESETS = {
   handperc: P('handperc'),
   // the Vietnamese zither, with the left hand's vibrato on a ringing string
   dantranh: P('dantranh', { release: 2, vib: 12 }),
+  // a Javanese gamelan, recorded bar by bar (Casa da Musica, Porto): saron (thick bars, damped as the next note is
+  // struck), gender and slenthem (thin bars over resonators, left singing), bonang (pots), gambang (wooden bars),
+  // kenong (big pots left to ring) and the hanging gongs from kempul down to the gong ageng. The two tunings are
+  // pooled, and each bar is retuned to the note asked for, so they follow the song's own tuning.
+  saron: P('gsaron', { release: 2.5, mallet: 1 }), gender: P('ggender', { release: 3, mallet: 1 }), bonang: P('gbonang', { release: 2.5, mallet: 1 }),
+  gambang: P('ggambang', { release: 2, mallet: 1 }), kenong: P('gkenong', { release: 3, mallet: 1 }), kempul: P('ggong', { release: 2.5 }),
 };
 // The snare a style's drummer would bring. A desk can name one of these and it replaces the kit's own snare and
 // cross-stick: a different drum, not the same drum retuned (see SNARES in tools/build_samples.py).
@@ -166,15 +172,17 @@ export default {
     // vibrato: one slow oscillator bends every held note, coming in after the note has settled, as a finger does
     let vibOsc = null;
     if (p.vib > 0) { vibOsc = ctx.createOscillator(); vibOsc.frequency.value = 5.4; vibOsc.start(); }
-    const play = (buf, rate, gain, t, to = lp, damp = 0) => {
+    const play = (buf, rate, gain, t, to = lp, damp = 0, cut = 0) => {
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       const g = ctx.createGain(); g.gain.value = gain;
       const at = Math.max(t, ctx.currentTime);
       if (damp > 0) { g.gain.setValueAtTime(gain, at + damp * 0.35); g.gain.setTargetAtTime(0, at + damp * 0.35, damp * 0.4); }
-      src.connect(g).connect(to); src.start(at);
+      // cut: a low-pass of this note's own, for a bar struck softly (see mallet)
+      const f = cut > 0 ? ctx.createBiquadFilter() : null; if (f) { f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.5; }
+      (f ? src.connect(f) : src).connect(g).connect(to); src.start(at);
       const v = { src, g }; live.add(v);
       if (vibOsc) { const vg = ctx.createGain(); vg.gain.value = 0; vg.gain.setValueAtTime(0, at + 0.2); vg.gain.linearRampToValueAtTime(p.vib, at + 0.65); vibOsc.connect(vg); vg.connect(src.detune); v.vg = vg; }
-      src.onended = () => { live.delete(v); hats.delete(v); try { g.disconnect(); if (v.vg) { vibOsc.disconnect(v.vg); v.vg.disconnect(); } } catch (_) { /* gone */ } };
+      src.onended = () => { live.delete(v); hats.delete(v); try { g.disconnect(); if (f) f.disconnect(); if (v.vg) { vibOsc.disconnect(v.vg); v.vg.disconnect(); } } catch (_) { /* gone */ } };
       return v;
     };
     return {
@@ -200,7 +208,11 @@ export default {
         const off = layer.cents ? layer.cents[fi] / 100 : 0;
         if (p.mono >= 0.5 && last) { stop(last, t, 0.012); last = null; }
         const prev = byNote.get(note); if (prev) stop(prev, t, 0.02);
-        const v = play(buf, Math.pow(2, (note + p.tune - zone.root - off) / 12), Math.pow(k / layer.top, 0.55), t);
+        // mallet: a set with one recording per bar has no soft strokes of its own, so a soft note is made from the
+        // hard one as a mallet makes it: quieter by more than the usual law, and with the clang above the first
+        // overtones taken off (the low-pass opens from 3 to 16 times the note's pitch with the stroke)
+        const hz = 440 * Math.pow(2, (note - 69) / 12), m = p.mallet ? k / 127 : 0;
+        const v = play(buf, Math.pow(2, (note + p.tune - zone.root - off) / 12), m ? Math.pow(m, 1.3) : Math.pow(k / layer.top, 0.55), t, lp, 0, m ? Math.min(18000, hz * (3 + 13 * m * m)) : 0);
         byNote.set(note, v); last = v;
       },
       noteOff(note, t) {

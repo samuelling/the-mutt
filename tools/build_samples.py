@@ -36,7 +36,7 @@ _tree: dict[str, list[str]] = {}
 
 def tree(repo: str) -> list[str]:
     if repo not in _tree:
-        out = subprocess.run(['git', '-C', str(SRC / repo), 'ls-tree', '-r', '--name-only', 'HEAD'], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run(['git', '-C', str(SRC / repo), '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', 'HEAD'], capture_output=True, text=True, check=True).stdout
         _tree[repo] = out.splitlines()
     return _tree[repo]
 
@@ -428,6 +428,158 @@ def snares() -> None:
         kit(name, 'Snare drum, ' + what, 'Frankensnare by Karoryfer Lecolds (CC0)', vs)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The Javanese gamelan of Casa da Musica, Porto (Digitopia, Artistic License 2.0): one recording of every bar, pot
+# and gong in both tunings. Here the two tunings are pooled as one supply of bronze: each recording is placed at the
+# equal-tempered note nearest its measured pitch and carries its offset in cents, so the sampler plays any note the
+# song asks for, in the song's own tuning, from the nearest bar.
+GAM = 'cdm-gamelan'
+# the pitch of each scale degree in the slenthem's octave (Hz, measured): a file's name says which degree it is, and
+# the fundamental is looked for at that pitch in every octave, since on bars and pots an overtone is often louder
+GAM_PL = {1: 141.0, 2: 153.0, 3: 167.8, 4: 197.3, 5: 210.2, 6: 225.9, 7: 245.2}
+GAM_SL = {1: 130.0, 2: 150.4, 3: 171.3, 5: 198.6, 6: 225.6}
+
+
+def gam_files(folder: str, pattern: str) -> list[str]:
+    return sorted(p for p in tree(GAM) if '/' + folder + '/' in p and re.fullmatch(pattern + r'\.wav', p.rsplit('/', 1)[1]))
+
+
+def gam_spectrum(x: np.ndarray):
+    env = np.abs(x)
+    on = int(np.argmax(env > 0.1 * env.max()))
+    # read the pitch while the note is still above the room: a wooden bar is gone in a third of a second, a gender rings for ten
+    blocks = np.array([env[i:i + 2205].max() for i in range(on, len(x) - 2205, 2205)])
+    gone = next((i for i, v in enumerate(blocks) if v < env.max() * 10 ** (-35 / 20)), len(blocks)) * 0.05
+    seg = x[on + int(0.04 * SR):on + int(min(1.5, max(0.3, gone)) * SR)]
+    n = 1 << 18
+    mag = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), n))
+    hz = np.fft.rfftfreq(n, 1 / SR)
+
+    def peak_near(f: float, cents: float) -> tuple[float, float]:
+        lo, hi = np.searchsorted(hz, [f * 2 ** (-cents / 1200), f * 2 ** (cents / 1200)])
+        k = lo + int(np.argmax(mag[lo:hi]))
+        a, b, c = np.log(mag[k - 1:k + 2] + 1e-18)
+        return float(mag[k]), float((k + 0.5 * (a - c) / (a - 2 * b + c + 1e-18)) * SR / n)
+    return mag, hz, peak_near
+
+
+def gam_name(stem: str):
+    """(instrument letters, degree's pitch in the slenthem's octave, octave marks) from a name like SBSL1h or GPL6ll."""
+    m = re.fullmatch(r'([A-Za-z]+?)(PL|SL)(\d)([lh]*)s?[fp]?', stem)
+    return (m.group(1), (GAM_PL if m.group(2) == 'PL' else GAM_SL)[int(m.group(3))], m.group(4).count('h') - m.group(4).count('l')) if m else None
+
+
+def gam_pitches(xs: dict[str, np.ndarray]) -> dict[str, float]:
+    """The fundamental of each recording in Hz. On bars and pots an overtone, or the thump of the frame, is often
+    the loudest thing in the sound, so the name decides where to look: the scale degree gives the pitch, the marks
+    (l, h, hh) give the octave against the instrument's unmarked bars, and those are placed by a vote of their
+    strongest partials. The big gongs have no degree: they take their strongest partial under 400 Hz."""
+    spec = {k: gam_spectrum(x) for k, x in xs.items()}
+    votes: dict[str, list[int]] = {}
+    for k in xs:
+        nm = gam_name(k)
+        if nm and nm[2] == 0:
+            cands = [(spec[k][2](nm[1] * 2 ** o, 100)[0], o) for o in range(-1, 5) if 60 < nm[1] * 2 ** o < 4500]
+            votes.setdefault(nm[0], []).append(max(cands)[1])
+    base = {i: int(np.median(v)) for i, v in votes.items()}
+    out = {}
+    for k in xs:
+        nm = gam_name(k)
+        mag, hz, peak_near = spec[k]
+        if nm and nm[0] in base and not (k.startswith('GK') and nm[2]):        # the two low kempul do not sit where their names say
+            out[k] = peak_near(nm[1] * 2 ** (base[nm[0]] + nm[2]), 100)[1]       # the degrees are at least 110 cents apart, and an instrument's octaves run up to 95 cents wide of the slenthem's
+        else:
+            lo, hi = np.searchsorted(hz, [40, 400])
+            out[k] = peak_near(float(hz[lo + int(np.argmax(mag[lo:hi]))]), 30)[1]
+    for k in list(out):                      # a gong struck softly is the same gong: it takes the pitch read from the hard stroke
+        if k.endswith('p') and k[:-1] + 'f' in out:
+            out[k] = out[k[:-1] + 'f']
+    return out
+
+
+def denoise(x: np.ndarray, f0: float = 0, beta: float = 4.0, floor_db: float = -24.0) -> np.ndarray:
+    """The hall's air conditioning is under every recording, up to 35 dB below a note's peak. It is steady, so its
+    spectrum is read from the quietest quarter of the file's second half (smoothed across frequency, so a bar still
+    ringing there is not mistaken for noise) and each moment of each band is turned down by how little it rises
+    above that. Rumble under the note's fundamental is filtered off."""
+    from scipy import signal
+    n, h = 2048, 512
+    f, t, X = signal.stft(x, SR, window='hann', nperseg=n, noverlap=n - h)
+    P = np.abs(X) ** 2
+    N = np.percentile(P[:, P.shape[1] // 2:], 25, axis=1)
+    N = signal.medfilt(N, 31)
+    G = np.sqrt(np.clip(1 - beta * N[:, None] / (P + 1e-30), 10 ** (floor_db / 10), 1))
+    G = np.maximum.reduce([np.roll(G, k, axis=1) for k in (-2, -1, 0, 1, 2)])         # hold each opening a few frames: no chirping
+    if f0 > 0:
+        G *= (1 / (1 + (0.6 * f0 / np.maximum(f, 1e-6)) ** 8))[:, None]
+    return signal.istft(X * G, SR, window='hann', nperseg=n, noverlap=n - h)[1][:len(x)]
+
+
+def hiss(y: np.ndarray) -> float:
+    """The steady noise of the room under a recording, A-weighted, in dB under the note's peak: the same reading of
+    the noise that denoise() works from (the quietest quarter of the second half, per band, smoothed across bands)."""
+    from scipy import signal
+    f, _, X = signal.stft(y, SR, window='hann', nperseg=2048, noverlap=1536)
+    P = np.abs(X) ** 2
+    N = signal.medfilt(np.percentile(P[:, P.shape[1] // 2:], 25, axis=1), 31)
+    f2 = f ** 2
+    A = (12194 ** 2 * f2 * f2) / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2) + 1e-30) * 1.2589
+    return float(10 * np.log10((N * A ** 2).sum() / 0.75 + 1e-30) - 20 * np.log10(np.max(np.abs(y))))
+
+
+def partial(y: np.ndarray, hz: float) -> float:
+    return gam_spectrum(y)[2](hz, 30)[0]
+
+
+def gam_set(name: str, title: str, files: list[tuple[str, int]], maxlen, kbps: int, release: float) -> None:
+    """files: (path, velocity-top). Recordings that land on the same note alternate as round robins."""
+    fetch(GAM, [p for p, _ in files])
+    out, zones, stats = OUT / name, {}, []
+    raws = {p.rsplit('/', 1)[1][:-4]: load(GAM, p) for p, _ in files}
+    pitch = gam_pitches(raws)
+    for p, top in files:
+        stem = p.rsplit('/', 1)[1][:-4]
+        raw, hz = raws[stem], pitch[stem]
+        d = midi_of(hz)
+        root = int(round(d))
+        clean = denoise(raw, hz)
+        stats.append((hiss(raw), hiss(clean), abs(20 * np.log10(partial(clean, hz) / partial(raw, hz)))))
+        x = prep(clean, maxlen(root) if callable(maxlen) else maxlen, pre=0.004, onset=0.1)
+        x = x / (np.sqrt(np.mean(x[:int(0.5 * SR)] ** 2)) + 1e-9)        # one dynamic per bar, recorded at very different levels: level them
+        x = x * (1.0 if top >= 127 else 0.4)                               # a soft stroke, where there is one, stays 8 dB under the hard one
+        zones.setdefault(root, {}).setdefault(top, []).append((x, round((d - root) * 100, 1)))
+    gain = 0.89 / max(np.max(np.abs(x)) for z in zones.values() for l in z.values() for x, _ in l)
+    for old in out.glob('*.mp3'):            # roots can move between builds: leave no file the map does not name
+        old.unlink()
+    m = {'title': title, 'source': 'CDM Gamelan Sample Library, Digitopia - Casa da Musica, Porto (github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY)',
+         'license': 'Artistic License 2.0. Modified from the original: trimmed, noise-reduced, levelled, encoded as MP3, and retuned at playback.',
+         'kind': 'pitched', 'release': release, 'zones': []}
+    for r in sorted(zones):
+        layers = []
+        for top in sorted(zones[r]):
+            fs = []
+            for i, (x, c) in enumerate(zones[r][top]):
+                fs.append(f'{r}_{top}_{i}.mp3')
+                encode(x * gain, out / fs[-1], kbps)
+            layers.append({'top': top, 'files': fs, 'cents': [c for _, c in zones[r][top]]})
+        m['zones'].append({'root': r, 'layers': layers})
+    (out / 'map.json').write_text(json.dumps(m, indent=1))
+    a, b, c = np.array(stats).T
+    roots = sorted(zones)
+    print(f'{name}: {len(files)} recordings on {len(roots)} roots {roots[0]}..{roots[-1]}; steady room noise under the peak (A-weighted): {np.median(a):.0f} dB (worst {a.max():.0f}) -> {np.median(b):.0f} dB (worst {b.max():.0f}); the fundamental moved by at most {c.max():.2f} dB')
+
+
+def gamelan() -> None:
+    long = lambda root: 6.0 if root < 60 else 4.5 if root < 72 else 3.5
+    gam_set('gsaron', 'Saron (demung, barung, peking): thick bronze bars', [(p, 127) for p in gam_files('SARON', r'S[BDP](PL|SL)\d\w*')], lambda r: 3.5 if r < 80 else 2.5, 80, 0.4)
+    gam_set('ggender', 'Gender and slenthem: thin bronze bars over tube resonators', [(p, 127) for p in gam_files('GENDER', r'G[BPS](PL|SL)\d\w*')], long, 72, 1.2)
+    gam_set('gbonang', 'Bonang (barung, panerus): bronze pots', [(p, 127) for p in gam_files('BONANG', r'B[BP](PL|SL)\d\w*')], 3.0, 80, 0.8)
+    gam_set('ggambang', 'Gambang: wooden bars', [(p, 127) for p in gam_files('GAMBANG', r'G(PL|SL)\d\w*')], 1.3, 80, 0.25)
+    gam_set('gkenong', 'Kenong: large bronze pots, left to ring', [(p, 127) for p in gam_files('KENONG', r'K(PL|SL)\d\w*s')], 4.0, 72, 2.0)
+    # the hanging gongs: kempul on twelve pitches, the gong suwukan and the gong ageng under them, each struck soft and hard
+    gam_set('ggong', 'Hanging gongs: kempul, gong suwukan, gong ageng', [(p, 127 if p.endswith('f.wav') else 84) for p in gam_files('GONG', r'G[AKS]\w*[fp]')], 7.0, 64, 3.0)
+
+
 # The balance of a kit, as an engineer would set it: the libraries give every microphone at its recorded level, so a
 # hi-hat's close mic comes out as loud as the snare. Each voice's loudness is measured the way the ear weighs it
 # (A-weighted, first 150 ms, loudest layer) against the snare and moved to its place in a mix; the kick is matched to
@@ -727,7 +879,7 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'gamelan', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     if sys.argv[1:2] == ['balance']:                         # set each kit's mix from the built MP3s
         for nm in sys.argv[2:] or KITS:
@@ -746,6 +898,8 @@ if __name__ == '__main__':
         saxes()
     if 'harmonica' in want:
         harmonica()
+    if 'gamelan' in want:
+        gamelan()
     if 'dantranh' in want:
         dantranh()
     if 'handperc' in want:

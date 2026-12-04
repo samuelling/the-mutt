@@ -9,6 +9,7 @@
 
 import { defaults, SCALES, catOf, GENE } from './genes.js';
 import { BANDS } from './bands.js';
+import { MIXES } from './mixes.js';
 
 export const FAMILIES = [];
 export const GENRES = [];
@@ -557,6 +558,11 @@ for (const x of GENRES) {
   for (const [gene, role] of [['iDrums', 'drums'], ['iPerc', 'perc'], ['iBass', 'bass'], ['iComp', 'comp'], ['iLead', 'lead'], ['iPad', 'pad']]) {
     x.genome[gene] = catOf(b[role]); if (!x.own.includes(gene)) x.own.push(gene);
   }
+}
+// Brightness and the level of each part, with their measured corrections, come from js/mixes.js (tools/mixset.py),
+// which replaces any value given for those genes above.
+for (const x of GENRES) {
+  for (const [gene, v] of Object.entries(MIXES[x.id] || {})) { x.genome[gene] = v; if (!x.own.includes(gene)) x.own.push(gene); }
 }
 
 export const GENRE = Object.fromEntries(GENRES.map((x) => [x.id, x]));

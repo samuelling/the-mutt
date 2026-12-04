@@ -179,6 +179,16 @@ const G = [
   ['vLead', 'timbre', 'n', 0.7, 0, 1, 'Lead level'],
   ['vPad', 'timbre', 'n', 0.45, 0, 1, 'Pad level'],
   ['vPerc', 'timbre', 'n', 0.55, 0, 1, 'Percussion level'],
+  // Calibration, not character (hidden from the workshop): how far this engine's rendering of a style was measured to
+  // be from what its brightness and level genes ask for, in dB, written by tools/mixset.py into js/mixes.js. They are
+  // genes so that they blend with the timbre pins: a blend is corrected by its own mix of styles.
+  ['kTilt', 'timbre', 'n', 0, -8, 8, 'Tilt trim (dB)', 1],
+  ['kDrums', 'timbre', 'n', 0, -8, 8, 'Drum trim (dB)', 1],
+  ['kPerc', 'timbre', 'n', 0, -8, 8, 'Percussion trim (dB)', 1],
+  ['kBass', 'timbre', 'n', 0, -8, 8, 'Bass trim (dB)', 1],
+  ['kComp', 'timbre', 'n', 0, -8, 8, 'Comp trim (dB)', 1],
+  ['kLead', 'timbre', 'n', 0, -8, 8, 'Lead trim (dB)', 1],
+  ['kPad', 'timbre', 'n', 0, -8, 8, 'Pad trim (dB)', 1],
 
   // ---- form
   ['fArch', 'form', 'cat', { song: 1 }, 0, 0, 'Layout (song, track, jam, through-composed)'],
@@ -191,7 +201,7 @@ const G = [
   ['fFade', 'form', 'n', 0.2, 0, 1, 'Fades out rather than ending'],
 ];
 
-export const GENES = G.map(([id, group, kind, def, min, max, label]) => ({ id, group, kind, def, min, max, label }));
+export const GENES = G.map(([id, group, kind, def, min, max, label, hidden]) => ({ id, group, kind, def, min, max, label, hidden: !!hidden }));
 export const GENE = Object.fromEntries(GENES.map((g) => [g.id, g]));
 export const BY_GROUP = Object.fromEntries(GROUPS.map(([g]) => [g, GENES.filter((x) => x.group === g)]));
 

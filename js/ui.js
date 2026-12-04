@@ -223,7 +223,7 @@ function renderGenes() {
   const G = sec ? sec.G : genomeAt(patch, null).G;
   const pos = (spec, v) => clamp(spec.kind === 'log' ? Math.log(v / spec.min) / Math.log(spec.max / spec.min) : (v - spec.min) / (spec.max - spec.min));
   const unpos = (spec, x) => (spec.kind === 'log' ? spec.min * Math.pow(spec.max / spec.min, x) : spec.min + x * (spec.max - spec.min));
-  tb.replaceChildren(...BY_GROUP[geneTab].map((spec) => {
+  tb.replaceChildren(...BY_GROUP[geneTab].filter((spec) => !spec.hidden).map((spec) => {
     const v = G[spec.id];
     if (spec.kind === 'cat') { const tot = Object.values(v).reduce((a, b) => a + b, 0) || 1; return h('div', { class: 'gene' }, h('span', {}, spec.label), h('span', { class: 'cat' }, Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, w]) => `${k.replace(':', ' ')} ${Math.round((100 * w) / tot)}%`).join(', '))); }
     if (spec.kind === 'pc') { const D = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']; return h('div', { class: 'gene' }, h('span', {}, spec.label), h('span', { class: 'cat' }, D.map((d, i) => (v[i] >= 0.5 ? d : v[i] >= 0.12 ? `(${d})` : null)).filter(Boolean).join(' ') + (sec ? `, reads as ${sec.scale}` : ''))); }

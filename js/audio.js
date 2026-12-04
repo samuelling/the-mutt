@@ -168,7 +168,8 @@ export class Rig {
     const lift = sec.on && !sec.on.drums ? 2 : 1;
     for (const role of Object.keys(this.bus)) {
       const b = this.bus[role], lvl = sec.lvl[role] ?? 0.6;
-      b.g.gain.setTargetAtTime(ROLE_GAIN[role] * (0.25 + 0.95 * lvl) * (role === 'drums' ? 1 : lift), tt, k);
+      const trim = Math.pow(10, ((sec.trim && sec.trim[role]) || 0) / 20);      // the measured correction for this part (js/mixes.js)
+      b.g.gain.setTargetAtTime(ROLE_GAIN[role] * (0.25 + 0.95 * lvl) * trim * (role === 'drums' ? 1 : lift), tt, k);
       b.rs.gain.setTargetAtTime(REV_SEND[role] * f.rev * 0.9, tt, k);
       b.ds.gain.setTargetAtTime(DLY_SEND[role] * f.delay * 0.7, tt, k);
     }
@@ -177,7 +178,7 @@ export class Rig {
     this.crushWet.gain.setTargetAtTime(f.lofi > 0.55 ? (f.lofi - 0.55) * 1.2 : 0, tt, k); this.crushDry.gain.setTargetAtTime(f.lofi > 0.55 ? 1 - (f.lofi - 0.55) * 1.2 : 1, tt, k);
     this.lofiLP.frequency.setTargetAtTime(20000 * Math.pow(0.11, f.lofi), tt, k);
     this.lofiHP.frequency.setTargetAtTime(28 + 60 * f.lofi * f.lofi, tt, k);        // a cassette loses its bottom below about 90 Hz, not the whole bass line (it was 290)
-    this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14, tt, k);
+    this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14 + (f.tilt || 0), tt, k);
     this.pumpDepth = f.pump * 0.7;
   }
 

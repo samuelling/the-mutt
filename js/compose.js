@@ -94,7 +94,8 @@ export function compose(patch) {
       index: si, name: sec.name, role: sec.role, theme: th, bar: sec.bar, bars: sec.bars, beat0, energy: sec.energy, on, lift: sec.lift || 0, fade: !!sec.fade,
       chords: S.chords.map((c) => ({ step: c.step, len: c.len, name: chordName(c.c, keyS), rn: roman(c.c) })),
       W: here.W, inst: { ...inst, perc: percSet }, scale: scaleLabel(sk), timeline: S.tl(0).name,
-      fx: { rev: Gs.xRev, delay: Gs.xDelay, drive: Gs.xDrive, lofi: Gs.xLofi, pump: Gs.xPump, bright: Gs.xBright },
+      fx: { rev: Gs.xRev, delay: Gs.xDelay, drive: Gs.xDrive, lofi: Gs.xLofi, pump: Gs.xPump, bright: Gs.xBright, tilt: Gs.kTilt },
+      trim: { drums: Gs.kDrums, perc: Gs.kPerc, bass: Gs.kBass, comp: Gs.kComp, lead: Gs.kLead, pad: Gs.kPad },
       lvl: { drums: Gs.vDrums, bass: Gs.vBass, comp: Gs.vComp, lead: Gs.vLead, pad: Gs.vPad * (0.5 + 0.5 * clamp(Gs.cPad * 1.4)), perc: Gs.vPerc },
       G: Gs,
     });

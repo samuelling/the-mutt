@@ -68,7 +68,7 @@ BAL_FAM = {
     'centralasia': 'L+3',
 }
 BAL = {
-    'boombap': 'D+2 B+1 C-1', 'trap': 'D+1 B+3 C-1', 'drill': 'D+1 B+3 C-1', 'lofi': 'D-1 B+1 C+1 L-1', 'gfunk': 'D+1 B+2 L+1', 'crunk': 'D+2 B+3 C-1', 'newjack': 'D+2 B+1',
+    'boombap': 'D+2 B+1 C-1', 'trap': 'D+1 B+3 C-1', 'drill': 'D+1 B+3 C-1', 'lofi': 'D-1 B+1 C+1 L-1', 'gfunk': 'D+1 B+2 L+1', 'crunk': 'D+2 B+3 C-1', 'newjack': 'D+2 B+1 L+1',
     'neosoul': 'D-1 B+1 C+1', 'rnb': 'D+1 B+1 L+1', 'grime': 'D+1 B+2',
     'disco': 'D+1 B+1 A+1', 'deephouse': 'D+2 B+1 C+1 A+2 L-1', 'acidhouse': 'D+2 B+3 L-1', 'amapiano': 'D-1 P+1 B+3 A+1', 'gqom': 'D+3 B+1 L-1',
     'dubtechno': 'D+1 B+1 C+2 A+2 L-2', 'trance': 'D+2 B+1 L+2 A+2', 'gabber': 'D+5 B+1 L-1', 'ebm': 'D+2 B+3 L-1', 'electro': 'D+2 B+1',

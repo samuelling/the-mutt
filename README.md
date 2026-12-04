@@ -50,7 +50,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `tools/mixvet.cjs`, `tools/mixvet.py` | the band mix check: each part of each style rendered alone from the section where most of the band plays, and the parts that sit far from where that part sits in most styles |
 | `tools/mixset.py` | the per-style mix: the brightness and balance targets for every style, and the solver that writes `js/mixes.js` from what `mixvet` measured |
 | `js/mixes.js` | each style's brightness and level genes and the measured trims that deliver them (generated) |
-| `docs/genome/` | the research record for each family whose genomes have been checked against sources (so far: Jamaican) |
+| `docs/genome/` | the research record for each family whose genomes have been checked against sources, one file per family |
 | `tools/`, `tests/` | measurement and tests |
 
 ## Tests
@@ -71,6 +71,8 @@ NODE_PATH=$(npm root -g) node tools/calibrate.cjs                    # re-measur
 Everything else in the genomes comes from each genre's own teachable conventions and general knowledge, and has not been checked against recordings. The Audition view exists for flagging the ones that sound wrong.
 
 **One family has been checked style by style against written sources** (drum methods, musicology, interviews, production guides, tempo and length data for named recordings): the Jamaican one, as a pilot. `docs/genome/jamaican.md` is the record, gene by gene, with what was confirmed, what the genome has no word for, and everything read. It found more than wrong numbers. Roots, dub and rocksteady played at half speed, because reggae is counted two ways (chop on the "and" with the drop on 2 and 4, or chop on 2 and 4 with the drop on 3) and the family had its patterns in one count and its tempos in the other; the whole family is now written in the slow count, so a reggae backbeat and a rock backbeat are the same event and a blend lines up. Four styles asked for a two-chord vamp and got one chord, because one chord per two bars in a two-bar loop is one chord. No gene could put the kick on the backbeats (`kBack` now does; `k8` gives steppers its kick on every eighth), a crash brought a kick onto the one beat the one drop leaves empty, and a breakdown kept the band and dropped the drums and bass, the reverse of the reggae drop-out (`fRiddim` turns it round). One fix reached further than the family: in the 40 styles with a two-chord loop, four songs in ten never played their tonic, and now about one in twelve does not. The research is reading and the checks are counts over composed songs, so the same caution applies: none of it was judged by ear.
+
+The same pass is being run over every family, one research pass per style and one record per family. Besides the gene changes, it keeps finding the same few faults in the generator, which are fixed as they turn up: chord loops that did not have to contain their tonic (a one-chord song sat on some other degree half the time; now every loop states its tonic, scaled by `hTonic`), and a verse/chorus layout that stopped at three minutes whatever length was asked for. Families checked so far: Jamaican, hip-hop / R&B.
 
 ## Vetting the instruments
 

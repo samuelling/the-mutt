@@ -36,27 +36,40 @@ function g(id, name, family, genes = {}) {
 }
 
 // =====================================================================================================
+// Counted the slow way wherever the style allows it, with the snare or clap on beats 2 and 4 of the bar, so the family
+// lines up with others in a blend. Trap is therefore written at 70 (140 in a producer's session): its hats are the
+// sixteenths here and its rolls fall between them. Drill is the exception and stays at 142 with its one snare on beat 3,
+// because its 3+3+2 click is made of the fast bar's sixteenths and would fall between the steps at 71. A two-bar loop
+// holds two chords, one a bar; drill, crunk and grime change every two bars instead.
+// Checked style by style against written sources: docs/genome/hiphop.md.
 fam('hiphop', 'Hip-hop / R&B', 285, {
   tempo: 90, sw16: 0.58, human: 0.35, lag: 0.3,
-  kThree: 0.3, kAnt: 0.5, kOff8: 0.2, sGhost: 0.15, hOpen: 0.12, dFill: 0.2, dCrash: 0.2, dTom: 0.1,
+  kThree: 0.3, kAnt: 0.35, kOff8: 0.2, sGhost: 0.15, hOpen: 0.12, dFill: 0.2, dCrash: 0.2, dTom: 0.1,
   bDown: 0.9, b8: 0.1, bAnt: 0.4, bKick: 0.8, bFifth: 0.2, bOct: 0.2, bLen: 0.7, bReg: 0.25,
-  scale: 'minor', hPerBar: 0.5, hLoop: 2, hChords: 2.5, mStep: 0.5, mFifth: 0.2, mPlagal: 0.2, h7: 0.6, h9: 0.3, hDom: 0.2, hTonic: 0.8,
+  scale: 'minor', hPerBar: 1, hLoop: 2, hChords: 2.5, mStep: 0.5, mFifth: 0.2, mPlagal: 0.2, h7: 0.6, h9: 0.3, hDom: 0.2, hTonic: 0.8,
   cDown: 0.9, c8: 0.1, cAnt: 0.3, cLen: 0.6, cPad: 0.3, cVoice: 0.4,
   mPres: 0.5, mDens: 0.3, mPenta: 0.7, mRest: 0.6, mMotif: 0.85, mSync: 0.5, xLofi: 0.5, xRev: 0.2, xDrive: 0.3,
-  fArch: 'song|track', fThemes: 2, fBreak: 0.4, fLayer: 0.5, fContrast: 0.3
+  fArch: 'song', fThemes: 2, fBreak: 0.4, fLayer: 0.5, fContrast: 0.3
 });
-g('boombap', 'Boom-bap', 'hiphop');
-g('trap', 'Trap', 'hiphop', { tempo: 140, sw16: 0.5, lag: 0, sHalf: 1, kThree: 0, kAnt: 0.6, kOff8: 0.3, hDens: 1, hRoll: 0.7, sClap: 0.7,
-  bLen: 0.95, bKick: 0.9, bReg: 0.1, hChords: 2, mPenta: 0.5, mDens: 0.35, xLofi: 0.1 });
-g('drill', 'Drill', 'hiphop', { tempo: 142, sw16: 0.5, lag: 0, sHalf: 1, sAnt: 0.5, kThree: 0, kAnt: 0.7, hDens: 0.9, hRoll: 0.5, sClap: 0.4,
-  bLen: 1, bOct: 0.4, bAnt: 0.6, bReg: 0.1, scale: 'harmonic', hChords: 2.5, xLofi: 0.15, mLong: 0.4 });
-g('lofi', 'Lo-fi hip-hop', 'hiphop', { vBass: 0.95, tempo: 78, sw16: 0.62, human: 0.6, lag: 0.5, xLofi: 0.9, h7: 0.9, h9: 0.6, scale: 'dorian', mDens: 0.25, hChords: 3, hLoop: 4, mFifth: 0.5, xBright: 0.3 });
-g('gfunk', 'G-funk', 'hiphop', { tempo: 94, sw16: 0.56, b16: 0.3, bOct: 0.4, sClap: 0.5, h7: 0.7, mLong: 0.7, mReg: 0.85, mDens: 0.3, mOrn: 0.3, xLofi: 0.15, pTamb: 0.3 });
-g('crunk', 'Crunk', 'hiphop', { tempo: 78, sw16: 0.5, lag: 0, sClap: 1, hDens: 1, hRoll: 0.3, hChords: 2, mRep: 0.5, mPres: 0.5, mDens: 0.45, cAnt: 0.5, cLen: 0.3, xLofi: 0.1, xDrive: 0.4 });
-g('newjack', 'New jack swing', 'hiphop', { tempo: 108, sw16: 0.64, lag: 0, kAnt: 0.6, sGhost: 0.2, hDens: 1, scale: 'dorian', h7: 0.7, hChords: 4, hLoop: 4, cAnt: 0.6, cLen: 0.3, mPres: 0.7, xLofi: 0.05, b16: 0.25, sClap: 0.3 });
-g('neosoul', 'Neo-soul', 'hiphop', { tempo: 84, sw16: 0.6, lag: 0.6, human: 0.6, h7: 1, h9: 0.8, hPerBar: 1, hLoop: 4, hChords: 4, mFifth: 0.6, hSecDom: 0.3, scale: 'dorian', sRim: 0.4, sGhost: 0.4, mDens: 0.4, mOrn: 0.3, xLofi: 0.15, fArch: 'song' });
-g('rnb', 'Contemporary R&B', 'hiphop', { tempo: 92, sw16: 0.52, sHalf: 0.3, sClap: 0.6, hRoll: 0.3, hDens: 0.9, h7: 0.9, h9: 0.5, hChords: 4, hLoop: 4, cPad: 0.6, xRev: 0.4, xLofi: 0.05, mDens: 0.45, mOrn: 0.4, mPres: 0.7, fArch: 'song' });
-g('grime', 'Grime', 'hiphop', { tempo: 140, sw16: 0.5, lag: 0, kAnt: 0.6, sAnt: 0.3, hDens: 0.5, sClap: 0.6, scale: 'phrygian', hChords: 2, mRep: 0.5, mDens: 0.4, xLofi: 0.2, cLen: 0.25, cAnt: 0.5, bLen: 0.5 });
+g('boombap', 'Boom-bap', 'hiphop', { kThree: 0.65, sGhost: 0.3, hOpen: 0.2, pShaker: 0.18, pTamb: 0.18, hDrone: 0.35, cPad: 0.2, fThemes: 1.4, fRiddim: 0.6, fMinutes: 3 });
+g('trap', 'Trap', 'hiphop', { tempo: 70, sw16: 0.5, human: 0.15, lag: 0, kThree: 0, kAnt: 0.45, kOff8: 0.3, hDens: 1, hRoll: 0.7, sClap: 0.7,
+  bLen: 0.95, bKick: 0.9, bReg: 0.1, hChords: 2, mThird: 0.45, h7: 0.25, h9: 0.1, mPres: 0.65, mPenta: 0.5, mDens: 0.5, xLofi: 0.1, fArch: 'song|track' });
+g('drill', 'Drill', 'hiphop', { tempo: 142, sw16: 0.5, lag: 0, sHalf: 1, sAnt: 0.35, kThree: 0, hDens: 0.62, hRoll: 0.5, sClap: 0.4, pEuc: 0.45,
+  bLen: 1, bOct: 0.4, bAnt: 0.6, bReg: 0.1, hPerBar: 0.5, hLoop: 4, hChords: 2.5, h7: 0.25, h9: 0.05, hSus: 0.15, xLofi: 0.15, xRev: 0.3, mLong: 0.4, mPenta: 0.45, fThemes: 1.5 });
+g('lofi', 'Lo-fi hip-hop', 'hiphop', { vBass: 0.95, tempo: 78, sw8: 0.56, sw16: 0.62, human: 0.6, lag: 0.5, kThree: 0.15, kAnt: 0.27, sRim: 0.3, sGhost: 0.3, dCrash: 0.05, pShaker: 0.3,
+  xLofi: 0.9, xPump: 0.5, h7: 0.9, h9: 0.6, scale: 'dorian', mArp: 0.3, hChords: 3, hLoop: 4, mFifth: 0.5, xBright: 0.3, fArch: 'song|track', fThemes: 1.4, fLayer: 0.7 });
+g('gfunk', 'G-funk', 'hiphop', { tempo: 94, sw16: 0.52, kThree: 0.8, kAnt: 0.3, hOpen: 0.25, b16: 0.3, bOct: 0.4, sClap: 0.5, h7: 0.7, hLift: 0, hContrast: 0.2, mLong: 0.7, mReg: 0.85, mDens: 0.3, mOrn: 0.5, xLofi: 0.05, xDrive: 0.2, pTamb: 0.3,
+  fThemes: 1.2, fLayer: 0.3, fFade: 0.6, fMinutes: 4 });
+g('crunk', 'Crunk', 'hiphop', { tempo: 78, sw16: 0.5, human: 0.15, lag: 0, sClap: 1, hDens: 1, hRoll: 0.3, hPerBar: 0.5, hLoop: 4, hChords: 2, hDrone: 0.7, h7: 0.1, h9: 0,
+  mRep: 0.5, mPres: 0.9, mDens: 0.45, mMotif: 0.95, mRange: 0.25, mReg: 0.65, mPenta: 0.3, cAnt: 0.5, cLen: 0.3, xLofi: 0.1, xDrive: 0.4, fArch: 'song|track', fThemes: 1, fMinutes: 3.5 });
+g('newjack', 'New jack swing', 'hiphop', { tempo: 108, sw16: 0.67, lag: 0, kAnt: 0.6, sGhost: 0.4, hDens: 1, dFill: 0.4, pShaker: 0.25, pConga: 0.2, scale: 'dorian', h7: 0.7, h9: 0.45, hChords: 4, hLoop: 4, cAnt: 0.6, cLen: 0.3, mPres: 0.7, xLofi: 0.05,
+  b16: 0.25, bLen: 0.5, sClap: 0.3, fRiddim: 0.6, fMinutes: 4 });
+g('neosoul', 'Neo-soul', 'hiphop', { tempo: 84, sw16: 0.6, lag: 0.8, human: 0.6, kThree: 0.5, kAnt: 0.3, pShaker: 0.2, b16: 0.2, bChord: 0.3, h7: 1, h9: 0.8, hLoop: 4, hChords: 4, mFifth: 0.6, mThird: 0.35, hSecDom: 0.3, hBorrow: 0.25, scale: 'dorian',
+  sRim: 0.4, sGhost: 0.4, cAnt: 0.45, mPres: 0.7, mDens: 0.4, mRange: 0.4, mOrn: 0.3, xLofi: 0.15, fMinutes: 3.5 });
+g('rnb', 'Contemporary R&B', 'hiphop', { tempo: 80, sw16: 0.56, sRim: 0.2, sClap: 0.6, hRoll: 0.3, hDens: 0.9, pShaker: 0.2, h7: 0.9, h9: 0.5, hChords: 4, hLoop: 4, cPad: 0.6, xRev: 0.4, xLofi: 0.05, xPump: 0.12,
+  mDens: 0.45, mOrn: 0.4, mPres: 0.7, fThemes: 2.5, fMinutes: 3.5 });
+g('grime', 'Grime', 'hiphop', { tempo: 140, sw16: 0.5, human: 0.1, lag: 0, sAnt: 0.3, hDens: 0.5, sClap: 0.6, scale: 'phrygian', hPerBar: 0.5, hLoop: 4, hChords: 2, hDrone: 0.5, h7: 0.15, h9: 0,
+  mRep: 0.5, mDens: 0.4, xLofi: 0.2, xRev: 0.12, cPres: 0.45, cPad: 0.2, cLen: 0.25, cAnt: 0.5, bLen: 0.5, fArch: 'song|track', fRiddim: 0.5 });
 
 // =====================================================================================================
 fam('house', 'House / disco', 320, {

@@ -74,7 +74,8 @@ BAL = {
     'dubtechno': 'D+1 B+1 C+2 A+2 L-2', 'trance': 'D+2 B+1 L+2 A+2', 'gabber': 'D+5 B+1 L-1', 'ebm': 'D+2 B+3 L-1', 'electro': 'D+2 B+1',
     'liquid': 'D+2 B+2 A+2', 'dubstep': 'D+2 B+4 L-1', 'triphop': 'D+1 B+2 A+1', 'idm': 'D+2 B+1',
     'ska': 'D+1 B+1 L+1', 'rocksteady': 'D+1 B+4 C-1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
-    'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # the kit only ticks a rim here: the percussion carries the rhythm 'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
+    'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # cha-cha: the kit only ticks a rim, the percussion carries the rhythm
+    'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
     'bachata': 'P+2 D-2 B+1 L+2', 'soca': 'D+1 P+2 B+1 L+1', 'zouk': 'D+1 P+2 B+1 L+1', 'steelband': 'P+2 D-1 C+1 L+2',
     'afrobeats': 'D+1 P+1 B+2', 'kora': 'L+2 C+1', 'mbira': 'L+2 C+1 P+1',
     'swing': 'D-2 B+1 L+2', 'fusion': 'B+1 L+2', 'smoothjazz': 'D-1 B+1 L+3', 'manouche': 'D-2 B+1 C+1 L+2',

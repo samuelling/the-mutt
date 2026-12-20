@@ -49,11 +49,15 @@ const PRESETS = {
     chDecay: 0.055, ohDecay: 0.34, hhTone: 9000, cyDecay: 2.2, drive: 0.45 }),
 };
 // The mix of each machine, set by measurement (tools/drumvet.py: every voice against the snare, weighed as the ear
-// does). The 808 family's hats and cymbals sat 7 to 18 dB under where a mix puts them; the 909 family's rimshot, clap,
-// toms and cymbals 6 to 12 dB over.
+// does). The 808 family was rebalanced after its snare was mended (see the strike in the processor): with a real
+// snare to measure against, the snare comes up 5 to 10 dB and the rimshot and clap come down. The 909 family's
+// rimshot, clap, toms and cymbals sat 6 to 12 dB over.
 const TRIM = {
-  808: { hhLevel: 3, cyLevel: 1.8, tomLevel: 0.85 }, 606: { hhLevel: 4, cyLevel: 1.8, tomLevel: 0.85 }, cr78: { hhLevel: 6, cyLevel: 2, tomLevel: 0.8 },
-  electro: { hhLevel: 2.7, cyLevel: 1.7, tomLevel: 0.85 }, trap: { hhLevel: 3.8, cyLevel: 1.6, tomLevel: 0.85 },
+  808: { sdLevel: 1.71, rimLevel: 0.36, cpLevel: 0.59, hhLevel: 1.33, cyLevel: 0.84, tomLevel: 1.3 },
+  606: { sdLevel: 1.76, rimLevel: 0.35, cpLevel: 0.59, hhLevel: 2.17, cyLevel: 0.87, tomLevel: 1.5 },
+  cr78: { sdLevel: 3.17, rimLevel: 0.31, cpLevel: 0.58, hhLevel: 2.61, cyLevel: 0.81, tomLevel: 1.25 },
+  electro: { sdLevel: 1.78, rimLevel: 0.41, cpLevel: 0.52, hhLevel: 1.46, cyLevel: 0.9, tomLevel: 1.46 },
+  trap: { sdLevel: 1.71, rimLevel: 0.36, cpLevel: 0.59, hhLevel: 1.68, cyLevel: 0.75, tomLevel: 1.3 },
   909: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.5, tomLevel: 0.45 }, house: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.4, cyLevel: 0.5, tomLevel: 0.4 },
   techno: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.45, tomLevel: 0.5 }, 707: { rimLevel: 0.4, clLevel: 0.5, cpLevel: 0.5, cyLevel: 0.5, tomLevel: 0.45 },
 };
@@ -63,6 +67,8 @@ const PROCESSOR = `
 const TAU = Math.PI * 2, LN1000 = 6.907755;
 const t60 = (s) => Math.exp(-LN1000 / Math.max(1, s * sampleRate));
 const tau = (s) => Math.exp(-1 / Math.max(1, s * sampleRate));
+// what to multiply a pulse of this length by so that a resonator at f rings at the pulse's own height
+const strike = (f, len) => { const w = TAU * f / sampleRate, n = Math.max(1, Math.floor(len * sampleRate)); return w / Math.max(0.05, 1 - Math.cos(Math.min(Math.PI, n * w))); };
 // a two-pole resonator (the bridged-T's ring): struck by an input pulse, rings at f with a T60 decay
 class Res { constructor() { this.y1 = 0; this.y2 = 0; this.a1 = 0; this.a2 = 0; this.g = 1; }
   set(f, dec) { const r = Math.exp(-LN1000 / (Math.max(0.005, dec) * sampleRate)), w = TAU * Math.min(f, sampleRate * 0.45) / sampleRate; this.a1 = 2 * r * Math.cos(w); this.a2 = -r * r; this.g = Math.sin(w); }
@@ -103,8 +109,9 @@ class Boxes extends AudioWorkletProcessor {
       49: 'cy', 52: 'cy', 55: 'cy', 57: 'cy', 51: 'cy', 59: 'cy', 53: 'cb', 56: 'cb', 75: 'cl', 76: 'cl', 70: 'ma', 82: 'ma', 54: 'ma' }[Math.round(note)];
     if (!V) return;
     if (V === 'bd') { const x = v.bd; x.on = true; x.t = 0; x.a = a; x.ph = 0; x.env = 1; x.click = p.bdClick * a; x.r.set(p.bdTune * (1 + 0.35 * p.bdAttack), p.bdDecay); }
-    else if (V === 'sd') { const x = v.sd; x.on = true; x.t = 0; x.a = a; x.ne = 1; x.e1 = x.e2 = 1; x.p1 = x.p2 = 0; x.ra.set(p.sdTune, p.sdDecay); x.rb.set(2 * p.sdTune, p.sdDecay * 0.6); x.hp.set(p.sdModel ? 2000 : 1500, 0.7); }
-    else if (V[0] === 't' && V[1] === 'm') { const x = v.tm[+V[2]]; x.on = true; x.t = 0; x.a = a; x.ne = 1; x.bend = 0.15; x.f = p.tomTune[+V[2]]; x.r.set(x.f * 1.15, p.tomDecay); }
+    else if (V === 'sd') { const x = v.sd; x.on = true; x.t = 0; x.a = a; x.ne = 1; x.e1 = x.e2 = 1; x.p1 = x.p2 = 0; x.ra.set(p.sdTune, p.sdDecay); x.rb.set(2 * p.sdTune, p.sdDecay * 0.6); x.hp.set(p.sdModel ? 2000 : 1500, 0.7);
+      x.ga = strike(p.sdTune, 0.0008); x.gb = strike(2 * p.sdTune, 0.0008); }
+    else if (V[0] === 't' && V[1] === 'm') { const x = v.tm[+V[2]]; x.on = true; x.t = 0; x.a = a; x.ne = 1; x.bend = 0.15; x.f = p.tomTune[+V[2]]; x.r.set(x.f * 1.15, p.tomDecay); x.g = strike(x.f * 1.15, 0.001); }
     else if (V === 'rs') { const x = v.rs; x.on = true; x.t = 0; x.a = a; x.ra.set(p.rimTune, 0.04); x.rb.set(p.rimTune * 3.664, 0.03); }
     else if (V === 'cl') { const x = v.cl; x.on = true; x.t = 0; x.a = a; x.r.set(p.clTune, 0.12); }
     else if (V === 'cp') { const x = v.cp; x.on = true; x.t = 0; x.a = a; x.bp.set(p.cpTune, 1.8); }
@@ -158,8 +165,11 @@ class Boxes extends AudioWorkletProcessor {
       if (sd.on) {
         let tone;
         if (p.sdModel < 0.5) {
-          const pulse = sd.t < sr * 0.0008 ? sd.a * 2 : 0;
-          tone = (Math.cos(p.sdTone * Math.PI / 2) * sd.ra.tick(pulse) + Math.sin(p.sdTone * Math.PI / 2) * sd.rb.tick(pulse)) * 0.55;
+          // The strike is scaled so each resonator rings at the hit's own level. Unscaled, the 0.8 ms pulse drove the
+          // shell about thirty times too hard: the output limiter squared it off into a 185 Hz thump and the snappy
+          // noise sat 35 dB underneath, so the "snare" had no snare in it.
+          const pulse = sd.t < sr * 0.0008 ? sd.a : 0;
+          tone = (Math.cos(p.sdTone * Math.PI / 2) * sd.ra.tick(pulse * sd.ga) + Math.sin(p.sdTone * Math.PI / 2) * sd.rb.tick(pulse * sd.gb)) * 0.8;
         } else {
           const pe = 1 + 0.25 * Math.exp(-sd.t / (0.015 * sr));
           sd.p1 += p.sdTune * pe / sr; sd.p2 += p.sdTune * 1.833 * pe / sr; sd.p1 %= 1; sd.p2 %= 1; sd.e1 *= sd1; sd.e2 *= sd2;
@@ -174,7 +184,7 @@ class Boxes extends AudioWorkletProcessor {
       // ---- toms
       for (const tm of v.tm) {
         if (!tm.on) continue;
-        const pulse = tm.t < sr * 0.001 ? tm.a * 2 : 0;
+        const pulse = tm.t < sr * 0.001 ? tm.a * 4.5 * tm.g : 0;      // scaled as the snare's strike is (it was about twice this hot)
         if (tm.bend > 0.002) { tm.bend *= kBend; if ((tm.t & 31) === 0) { const y1 = tm.r.y1, y2 = tm.r.y2; tm.r.set(tm.f * (1 + tm.bend), p.tomDecay); tm.r.y1 = y1; tm.r.y2 = y2; } }
         tm.ne *= kTomN; tm.lp += 0.2 * (this.rnd() - tm.lp);
         s += (tm.r.tick(pulse) * 0.22 + tm.lp * tm.ne * p.tomNoise * tm.a) * p.tomLevel;

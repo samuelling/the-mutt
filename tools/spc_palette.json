@@ -8,6 +8,14 @@
    "rate": 16000,
    "title": "Finger bass"
   },
+  "bass_bright": {
+   "src": "sampler:ebass",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Bright finger bass"
+  },
   "bass_upright": {
    "src": "sampler:upright",
    "role": "bass",

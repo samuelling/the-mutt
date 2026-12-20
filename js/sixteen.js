@@ -1,13 +1,14 @@
 // The 16-bit band: which sample of the console sampler (instruments/spc.js) stands for each instrument a style asks
 // for. The styles still say who is in the band (js/bands.js: an upright or a Precision bass, a Rhodes or a piano, a
 // koto or a sitar); this table says how each is voiced in the one sonic language everything now shares. About 240
-// instrument presets fold onto 67 samples, 51 drum kits onto 12.
+// instrument presets fold onto 68 samples, 51 drum kits onto 12.
 //
 // Each rule: a pattern over 'engine:preset', the sample, and optionally parameters (tune in semitones, decay as a
 // multiple of the sample's own ring, or any of the engine's envelope values).
 
 const BASS = [
-  [/^sampler:(pbass|pbassdark|ebass|ebassdark)$|^guitar:bass(tube|funk|chorus)$/, 'bass_finger'],
+  [/^sampler:ebass$|^guitar:bass(funk|chorus)$/, 'bass_bright'],                    // the Jazz Bass on both pickups, straight in
+  [/^sampler:(pbass|pbassdark|ebassdark)$|^guitar:basstube$/, 'bass_finger'],
   [/^guitar:bassdub$/, 'bass_finger', { decay: 1.4 }],
   [/^sampler:upright$/, 'bass_upright'],
   [/^sampler:pickbass$|^guitar:bass(pick|rock|grind|fuzz)$/, 'bass_pick'],

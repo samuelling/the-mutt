@@ -1,10 +1,17 @@
 // Sound: loads the instruments a song asks for, wires them into a small mixer, and plays or renders it.
 // Instruments are MEGAjam's library (plus Acoustic and Pluck), all behind the same five calls:
 //   create(ctx, out, params, env) -> { noteOn(note, vel, t), noteOff(note, t), set(id, v, t), allOff(t), dispose() }
-import { LEVELS } from './levels.js';
+import { LEVELS as LEVELS16 } from './levels.js';
+import { LEVELS as LEVELS_STUDIO } from './levels_studio.js';
+import { sixteen } from './sixteen.js';
 import { mulberry } from './rng.js';
 
 export const SR = 48000;
+// The band plays through the 16-bit console sampler (instruments/spc.js, mapped by js/sixteen.js). The instruments
+// it was sampled from are still here and can be heard with ?sound=studio in the address; tools/spc_render.cjs uses
+// that to make the bank. Their mix is no longer looked after.
+export const SOUND = globalThis.location && new URLSearchParams(globalThis.location.search).get('sound') === 'studio' ? 'studio' : '16';
+const LEVELS = SOUND === '16' ? LEVELS16 : LEVELS_STUDIO;
 const LOOKAHEAD = 0.32;                                       // seconds of notes handed to the instruments ahead of time
 const BASE = new URL('../', import.meta.url).href;            // site root (instruments/ sits beside js/)
 const defs = new Map();                                        // instrument id -> Promise<definition>
@@ -96,7 +103,21 @@ export class Rig {
     afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.master).connect(c.destination);
     this.out = this.master;
     // effects
-    this.rev = c.createConvolver(); this.rev.buffer = impulse(c, 2.6); this.revOut = c.createGain(); this.revOut.gain.value = 0.9; this.rev.connect(this.revOut).connect(this.pre);
+    this.revOut = c.createGain(); this.revOut.gain.value = 0.9;
+    if (SOUND === '16') {
+      // the console's one effect: an echo of about an eighth of a second that feeds back through a low-pass (its
+      // 8-tap filter), which is what stood in for reverb. The two sides are set a little apart for width.
+      this.rev = c.createGain();
+      const merge = c.createChannelMerger(2);
+      [0.128, 0.160].forEach((d, ch) => {
+        const dl = c.createDelay(0.5); dl.delayTime.value = d;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.5;
+        const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+        const fb = c.createGain(); fb.gain.value = 0.52;
+        this.rev.connect(dl).connect(lp).connect(hp); hp.connect(fb).connect(dl); hp.connect(merge, 0, ch);
+      });
+      merge.connect(this.revOut).connect(this.pre);
+    } else { this.rev = c.createConvolver(); this.rev.buffer = impulse(c, 2.6); this.rev.connect(this.revOut).connect(this.pre); }
     this.dly = c.createDelay(2); this.dlyFb = c.createGain(); this.dlyFb.gain.value = 0.42; this.dlyLP = c.createBiquadFilter(); this.dlyLP.type = 'lowpass'; this.dlyLP.frequency.value = 2800;
     this.dly.connect(this.dlyLP).connect(this.dlyFb).connect(this.dly); this.dlyLP.connect(this.pre); this.dlyLP.connect(this.rev);
     // the kick ducks everything that isn't drums
@@ -119,11 +140,14 @@ export class Rig {
     let done = 0;
     await Promise.all(want.map(async (t) => {
       let [id, preset] = t.role === 'perc' && !t.inst.includes(':') ? ['pads', t.inst] : t.inst.split(':');
+      let voiced = null;
+      const asked = (id === 'pads' ? 'pads' : id) + ':' + preset;                       // levels are kept by the instrument the style asked for
+      if (SOUND === '16') { voiced = sixteen(t.role, t.inst); id = 'spc'; preset = voiced.preset; }
       if (EXTERNAL[id] && this.offline) [id, preset] = EXTERNAL[id].offline(preset);   // their hands run on a live clock
       let def, inst = null;
       try {
         def = await loadDef(id);
-        const params = paramsFor(def, id, preset);
+        const params = voiced ? { ...paramsFor(def, id, preset), ...voiced.params } : paramsFor(def, id, preset);
         if (def.init) {
           let m = inited.get(this.ctx); if (!m) { m = new Map(); inited.set(this.ctx, m); }
           const k = id + (id === 'pads' || def.perPreset ? ':' + preset : '');
@@ -131,7 +155,7 @@ export class Rig {
           await m.get(k);
         }
         const g = this.ctx.createGain();
-        const lk = (id === 'pads' ? 'pads' : id) + ':' + preset;
+        const lk = SOUND === '16' ? asked : (id === 'pads' ? 'pads' : id) + ':' + preset;
         g.gain.value = (LEVELS[t.role + '|' + lk] ?? LEVELS[lk] ?? 1);           // a part's own trim where it has one (tools/calibrate.cjs)
         g.connect(this.bus[t.role].g);
         // every instrument passes a 24 Hz high-pass on its way in: several models leave a standing offset while a

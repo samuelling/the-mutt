@@ -1,0 +1,1131 @@
+{
+ "instruments": {
+  "bass_finger": {
+   "src": "sampler:pbass",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Finger bass"
+  },
+  "bass_upright": {
+   "src": "sampler:upright",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 11025,
+   "title": "Upright bass"
+  },
+  "bass_pick": {
+   "src": "sampler:pickbass",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Pick bass"
+  },
+  "bass_mute": {
+   "src": "sampler:pbassmute",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Muted bass"
+  },
+  "bass_slap": {
+   "src": "pluck:slap",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Slap bass"
+  },
+  "bass_fm": {
+   "src": "tine:bass",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "FM bass"
+  },
+  "bass_synth": {
+   "src": "monolith:bass",
+   "role": "bass",
+   "note": 40,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Synth bass",
+   "r": 0.06
+  },
+  "bass_sub": {
+   "src": "bass808:808",
+   "role": "bass",
+   "note": 40,
+   "kind": "dec",
+   "rate": 8000,
+   "title": "Sub bass"
+  },
+  "bass_acid": {
+   "src": "acid:acid",
+   "role": "bass",
+   "note": 40,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Acid bass",
+   "r": 0.05,
+   "atk": 0.08
+  },
+  "bass_reese": {
+   "src": "wobbler:reese",
+   "role": "bass",
+   "note": 40,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Reese bass",
+   "loop": 0.5,
+   "r": 0.08
+  },
+  "piano": {
+   "src": "sampler:piano",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Piano",
+   "atk": 0.2,
+   "loop": 0.08
+  },
+  "epiano": {
+   "src": "tine:keys",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Electric piano"
+  },
+  "clav": {
+   "src": "pluck:clav",
+   "role": "comp",
+   "note": 55,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Clavinet"
+  },
+  "harpsi": {
+   "src": "pluck:harpsi",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Harpsichord"
+  },
+  "organ": {
+   "src": "tonewheel:rock",
+   "role": "comp",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Rock organ",
+   "loop": 0.3,
+   "r": 0.04
+  },
+  "organ_soft": {
+   "src": "tonewheel:ballad",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Soft organ",
+   "loop": 0.3,
+   "r": 0.06
+  },
+  "reed": {
+   "src": "silk:accordion",
+   "role": "comp",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Accordion",
+   "loop": 0.3,
+   "r": 0.06
+  },
+  "harmonica": {
+   "src": "sampler:harmonica",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Harmonica",
+   "vib": 10,
+   "vibRate": 5.5,
+   "vibDelay": 0.35
+  },
+  "vibes": {
+   "src": "tapestry:vibes",
+   "role": "pad",
+   "note": 60,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Vibraphone",
+   "loop": 0.12
+  },
+  "marimba": {
+   "src": "bronze:ranat",
+   "role": "comp",
+   "note": 67,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Marimba"
+  },
+  "bell": {
+   "src": "tine:bell",
+   "role": "lead",
+   "note": 72,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "FM bell",
+   "loop": 0.1
+  },
+  "kalimba": {
+   "src": "sampler:kalimba",
+   "role": "comp",
+   "note": 72,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Kalimba"
+  },
+  "saron": {
+   "src": "sampler:saron",
+   "role": "comp",
+   "note": 65,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Gamelan bars",
+   "loop": 0.15
+  },
+  "gender": {
+   "src": "bronze:gender",
+   "role": "pad",
+   "note": 60,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Gamelan gender",
+   "loop": 0.2
+  },
+  "steelpan": {
+   "src": "bronze:pan",
+   "role": "comp",
+   "note": 67,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Steel pan",
+   "loop": 0.1
+  },
+  "gong": {
+   "src": "sampler:kempul",
+   "role": "bass",
+   "note": 43,
+   "kind": "dec",
+   "rate": 11025,
+   "title": "Gong",
+   "loop": 0.25,
+   "atk": 0.3
+  },
+  "timpani": {
+   "src": "sampler:timpani",
+   "role": "bass",
+   "note": 43,
+   "kind": "dec",
+   "rate": 11025,
+   "title": "Timpani",
+   "loop": 0.12,
+   "atk": 0.25
+  },
+  "gtr_nylon": {
+   "src": "pluck:nylon",
+   "role": "comp",
+   "note": 55,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Nylon guitar"
+  },
+  "gtr_steel": {
+   "src": "pluck:clean",
+   "role": "comp",
+   "note": 55,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Steel guitar"
+  },
+  "gtr_clean": {
+   "src": "guitar:clean",
+   "role": "comp",
+   "note": 64,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Clean electric guitar",
+   "shelf": [
+    2500,
+    -5
+   ]
+  },
+  "gtr_mute": {
+   "src": "guitar:mute",
+   "role": "comp",
+   "note": 52,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Muted guitar"
+  },
+  "gtr_drive": {
+   "src": "guitar:crunch",
+   "role": "comp",
+   "note": 52,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Overdriven guitar",
+   "atk": 0.15,
+   "tau": 2.5,
+   "r": 0.06,
+   "shelf": [
+    2500,
+    -4
+   ]
+  },
+  "gtr_dist": {
+   "src": "guitar:dist",
+   "role": "comp",
+   "note": 45,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Distortion guitar",
+   "atk": 0.15,
+   "tau": 4,
+   "r": 0.05
+  },
+  "gtr_lead": {
+   "src": "guitar:lead",
+   "role": "lead",
+   "note": 64,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Lead guitar",
+   "atk": 0.15,
+   "tau": 5,
+   "r": 0.08,
+   "vib": 12,
+   "vibRate": 5.5,
+   "vibDelay": 0.4
+  },
+  "banjo": {
+   "src": "pluck:banjo",
+   "role": "comp",
+   "note": 62,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Banjo",
+   "shelf": [
+    3000,
+    -5
+   ]
+  },
+  "sitar": {
+   "src": "pluck:sitar",
+   "role": "lead",
+   "note": 62,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Sitar",
+   "loop": 0.1,
+   "shelf": [
+    1200,
+    -12
+   ]
+  },
+  "tanpura": {
+   "src": "pluck:tanpura",
+   "role": "comp",
+   "note": 55,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Tanpura"
+  },
+  "koto": {
+   "src": "pluck:koto",
+   "role": "comp",
+   "note": 62,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Koto"
+  },
+  "oud": {
+   "src": "pluck:oud",
+   "role": "comp",
+   "note": 55,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Oud"
+  },
+  "harp": {
+   "src": "pluck:harp",
+   "role": "comp",
+   "note": 64,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Harp"
+  },
+  "strings": {
+   "src": "ensemble:strings",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "String section",
+   "loop": 0.5,
+   "atk": 0.25,
+   "a": 0.03,
+   "r": 0.25
+  },
+  "violin": {
+   "src": "silk:violin",
+   "role": "lead",
+   "note": 69,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Violin",
+   "atk": 0.15,
+   "a": 0.02,
+   "r": 0.1,
+   "vib": 18,
+   "vibRate": 5.6,
+   "vibDelay": 0.25
+  },
+  "cello": {
+   "src": "ensemble:cellos",
+   "role": "bass",
+   "note": 48,
+   "kind": "ens",
+   "rate": 11025,
+   "title": "Cellos",
+   "loop": 0.5,
+   "atk": 0.25,
+   "a": 0.03,
+   "r": 0.2
+  },
+  "trumpet": {
+   "src": "horns:trumpetlead",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Trumpet",
+   "r": 0.06,
+   "vib": 10,
+   "vibRate": 5.5,
+   "vibDelay": 0.4
+  },
+  "brass": {
+   "src": "horns:section",
+   "role": "lead",
+   "note": 64,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Brass section",
+   "loop": 0.3,
+   "r": 0.08
+  },
+  "trombone": {
+   "src": "horns:trombone",
+   "role": "lead",
+   "note": 58,
+   "kind": "solo",
+   "rate": 11025,
+   "title": "Trombone",
+   "r": 0.08,
+   "vib": 8,
+   "vibRate": 5,
+   "vibDelay": 0.45
+  },
+  "mute": {
+   "src": "horns:harmon",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Muted trumpet",
+   "r": 0.06,
+   "vib": 8,
+   "vibRate": 5.5,
+   "vibDelay": 0.4
+  },
+  "sax": {
+   "src": "sampler:tenorsax",
+   "role": "lead",
+   "note": 65,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Saxophone",
+   "r": 0.08,
+   "vib": 12,
+   "vibRate": 5.2,
+   "vibDelay": 0.35
+  },
+  "clarinet": {
+   "src": "blown:clarinet",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Clarinet",
+   "r": 0.07,
+   "vib": 6,
+   "vibRate": 5,
+   "vibDelay": 0.45
+  },
+  "oboe": {
+   "src": "silk:oboe",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Oboe",
+   "r": 0.07,
+   "vib": 10,
+   "vibRate": 5.5,
+   "vibDelay": 0.3
+  },
+  "flute": {
+   "src": "blown:flute",
+   "role": "lead",
+   "note": 72,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Flute",
+   "atk": 0.15,
+   "r": 0.09,
+   "vib": 10,
+   "vibRate": 5,
+   "vibDelay": 0.3,
+   "shelf": [
+    3000,
+    -5
+   ]
+  },
+  "shaku": {
+   "src": "silk:shakuhachi",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Breathy flute",
+   "atk": 0.2,
+   "r": 0.12,
+   "vib": 14,
+   "vibRate": 4.5,
+   "vibDelay": 0.25
+  },
+  "voice_aah": {
+   "src": "voice:aahs",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Choir aah",
+   "loop": 0.4,
+   "atk": 0.2,
+   "a": 0.03,
+   "r": 0.2
+  },
+  "voice_ooh": {
+   "src": "voice:oohs",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Choir ooh",
+   "loop": 0.4,
+   "atk": 0.2,
+   "a": 0.03,
+   "r": 0.2
+  },
+  "voice_m": {
+   "src": "voice:tenor",
+   "role": "lead",
+   "note": 64,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Voice (low)",
+   "atk": 0.15,
+   "r": 0.1,
+   "vib": 20,
+   "vibRate": 5.5,
+   "vibDelay": 0.3
+  },
+  "voice_f": {
+   "src": "voice:soul",
+   "role": "lead",
+   "note": 65,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Voice (high)",
+   "atk": 0.15,
+   "r": 0.1,
+   "vib": 20,
+   "vibRate": 5.5,
+   "vibDelay": 0.3
+  },
+  "syn_square": {
+   "src": "chip:lead",
+   "role": "lead",
+   "note": 60,
+   "kind": "solo",
+   "rate": 22050,
+   "title": "Square lead",
+   "r": 0.05,
+   "vib": 8,
+   "vibRate": 6,
+   "vibDelay": 0.4
+  },
+  "syn_saw": {
+   "src": "juniper:lead",
+   "role": "lead",
+   "note": 60,
+   "kind": "solo",
+   "rate": 22050,
+   "title": "Saw lead",
+   "r": 0.06,
+   "vib": 8,
+   "vibRate": 6,
+   "vibDelay": 0.4
+  },
+  "syn_soft": {
+   "src": "monolith:soft",
+   "role": "lead",
+   "note": 67,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Soft lead",
+   "r": 0.08,
+   "vib": 8,
+   "vibRate": 5.5,
+   "vibDelay": 0.4
+  },
+  "syn_pad": {
+   "src": "juniper:pad",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Synth pad",
+   "loop": 0.5,
+   "atk": 0.3,
+   "a": 0.08,
+   "r": 0.4
+  },
+  "syn_strings": {
+   "src": "vapoly:solina",
+   "role": "pad",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "String machine",
+   "loop": 0.5,
+   "atk": 0.25,
+   "a": 0.04,
+   "r": 0.3
+  },
+  "syn_pluck": {
+   "src": "juniper:pluck",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Synth pluck"
+  },
+  "syn_stab": {
+   "src": "vapoly:stab",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Synth stab",
+   "loop": 0.1
+  },
+  "syn_keys": {
+   "src": "juniper:keys",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Synth keys"
+  },
+  "syn_brass": {
+   "src": "juniper:brass",
+   "role": "lead",
+   "note": 60,
+   "kind": "ens",
+   "rate": 16000,
+   "title": "Synth brass",
+   "loop": 0.25,
+   "r": 0.08
+  },
+  "acid": {
+   "src": "acid:squelch",
+   "role": "lead",
+   "note": 48,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "Acid lead",
+   "r": 0.05
+  },
+  "drone": {
+   "src": "complexosc:drone",
+   "role": "pad",
+   "note": 48,
+   "kind": "ens",
+   "rate": 11025,
+   "title": "Drone",
+   "loop": 0.6,
+   "atk": 0.3,
+   "a": 0.1,
+   "r": 0.5,
+   "shelf": [
+    2500,
+    -4
+   ]
+  }
+ },
+ "kits": {
+  "std": {
+   "title": "Acoustic kit",
+   "src": "sampler:rock",
+   "over": {
+    "38": "sampler:indie"
+   },
+   "trim": {
+    "36": -2.0,
+    "37": -1.4,
+    "39": -0.9,
+    "42": 1.3,
+    "44": 0.9,
+    "46": -0.2,
+    "51": 0.8,
+    "49": 1.0,
+    "45": 0.0,
+    "47": 0.0,
+    "50": 0.1,
+    "38": 1.9
+   }
+  },
+  "dry": {
+   "title": "Dry kit",
+   "src": "sampler:funk",
+   "over": {
+    "38": "sampler:breaks"
+   },
+   "share": {
+    "49": "std",
+    "51": "std"
+   },
+   "trim": {
+    "36": -3.7,
+    "37": -0.7,
+    "39": -0.9,
+    "42": 1.8,
+    "44": 1.0,
+    "46": 0.1,
+    "51": -0.4,
+    "49": 12.0,
+    "45": 0.0,
+    "47": 0.0,
+    "50": 0.2,
+    "38": -0.7
+   }
+  },
+  "brush": {
+   "title": "Brush kit",
+   "src": "sampler:brushes",
+   "trim": {
+    "36": -1.9,
+    "37": -2.0,
+    "39": 1.8,
+    "42": 0.0,
+    "44": 0.4,
+    "46": 0.6,
+    "51": 0.1,
+    "49": 1.4,
+    "45": -0.4,
+    "47": -0.4,
+    "50": -0.4,
+    "38": -2.4
+   }
+  },
+  "power": {
+   "title": "Power kit",
+   "src": "sampler:metal",
+   "share": {
+    "49": "std",
+    "51": "std",
+    "42": "std",
+    "44": "std",
+    "46": "std"
+   },
+   "trim": {
+    "36": -1.2,
+    "37": -0.4,
+    "39": -0.2,
+    "42": 3.3,
+    "44": 4.8,
+    "46": 1.2,
+    "51": 4.0,
+    "49": 0.7,
+    "45": -0.0,
+    "47": -0.0,
+    "50": 0.0,
+    "38": -0.6
+   }
+  },
+  "machine": {
+   "title": "Sampling drum machine",
+   "src": "sampler:linn",
+   "over": {
+    "38": "sampler:mpc"
+   },
+   "trim": {
+    "36": -0.9,
+    "37": -0.8,
+    "39": -1.0,
+    "42": 1.0,
+    "44": 0.4,
+    "46": -0.2,
+    "51": 1.2,
+    "49": 0.2,
+    "45": 0.0,
+    "47": 0.0,
+    "50": 0.1,
+    "38": -1.0
+   }
+  },
+  "e808": {
+   "title": "808",
+   "src": "boxes:808",
+   "shelf": {
+    "38": [
+     1800,
+     6
+    ]
+   },
+   "trim": {
+    "36": -6.6,
+    "37": -1.0,
+    "39": -0.9,
+    "42": 2.6,
+    "44": 0.8,
+    "46": -1.3,
+    "51": 0.0,
+    "49": 4.2,
+    "45": 2.9,
+    "47": 2.9,
+    "50": -0.7,
+    "38": -2.1
+   }
+  },
+  "e909": {
+   "title": "909",
+   "src": "boxes:909",
+   "shelf": {
+    "38": [
+     1800,
+     6
+    ]
+   },
+   "trim": {
+    "36": -1.4,
+    "37": -7.0,
+    "39": -4.8,
+    "42": 0.0,
+    "44": 0.8,
+    "46": -3.3,
+    "51": -2.4,
+    "49": 2.1,
+    "45": 5.9,
+    "47": 5.9,
+    "50": 3.1,
+    "38": -4.3
+   }
+  },
+  "march": {
+   "title": "Drum line",
+   "src": "sampler:drumline",
+   "trim": {
+    "36": -0.1,
+    "37": -0.3,
+    "39": -0.3,
+    "42": 0.8,
+    "44": -0.0,
+    "46": 0.1,
+    "51": 0.0,
+    "49": 0.9,
+    "45": 0.1,
+    "47": 0.1,
+    "50": 0.0,
+    "38": -0.6
+   }
+  },
+  "taiko": {
+   "title": "Taiko",
+   "src": "skins:taiko"
+  },
+  "samul": {
+   "title": "Samul nori",
+   "src": "skins:samul"
+  },
+  "luogu": {
+   "title": "Luogu",
+   "src": "skins:luogu"
+  },
+  "carnatic": {
+   "title": "Mridangam",
+   "src": "skins:carnatic"
+  }
+ },
+ "perc": {
+  "perc_hand": {
+   "title": "Hand percussion",
+   "src": "sampler:handperc",
+   "notes": [
+    60,
+    62,
+    63,
+    64,
+    68,
+    70,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97
+   ]
+  },
+  "perc_tabla": {
+   "title": "Tabla",
+   "src": "tabla",
+   "notes": [
+    36,
+    37,
+    39,
+    41,
+    45
+   ]
+  },
+  "perc_orch": {
+   "title": "Orchestral percussion",
+   "src": "orchestra",
+   "notes": [
+    36,
+    37,
+    38,
+    43,
+    44,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  "perc_junk": {
+   "title": "Junkyard",
+   "src": "junkyard",
+   "notes": [
+    36,
+    38,
+    40,
+    42,
+    44,
+    45,
+    49,
+    50
+   ]
+  },
+  "perc_taiko": {
+   "title": "Taiko set",
+   "src": "skins:taiko",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  "perc_gagaku": {
+   "title": "Gagaku percussion",
+   "src": "skins:gagaku",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    72
+   ]
+  },
+  "perc_samul": {
+   "title": "Samul nori set",
+   "src": "skins:samul",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    73
+   ]
+  },
+  "perc_luogu": {
+   "title": "Luogu set",
+   "src": "skins:luogu",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    70
+   ]
+  },
+  "perc_sea": {
+   "title": "Gongs and drums of Southeast Asia",
+   "src": "skins:sea",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    71,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81
+   ]
+  },
+  "perc_carnatic": {
+   "title": "Mridangam set",
+   "src": "skins:carnatic",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    67,
+    69,
+    70,
+    73
+   ]
+  },
+  "perc_tibet": {
+   "title": "Tibetan ritual percussion",
+   "src": "skins:tibet",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  },
+  "perc_afro": {
+   "title": "West African drums",
+   "src": "skins:afro",
+   "notes": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    69,
+    70,
+    73
+   ]
+  },
+  "perc_salsa": {
+   "title": "Timbales",
+   "src": "skins:salsa",
+   "notes": [
+    61,
+    63,
+    64,
+    65,
+    68
+   ]
+  }
+ },
+ "gm": {
+  "36": "kick",
+  "37": "rim",
+  "38": "snare",
+  "39": "clap",
+  "42": "chh",
+  "44": "phh",
+  "46": "ohh",
+  "45": "tomL",
+  "47": "tomM",
+  "50": "tomH",
+  "49": "crash",
+  "51": "ride"
+ }
+}

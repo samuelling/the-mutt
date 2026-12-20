@@ -1,5 +1,7 @@
-// Measure every instrument preset the genres use on a standard phrase and write js/levels.js, so parts sit
-// at comparable loudness whatever instrument a blend lands on.
+// Measure every instrument the genres ask for on a standard phrase and write its loudness trim, so parts sit at
+// comparable loudness whatever instrument a blend lands on. By default the 16-bit band is measured (each asked-for
+// instrument through the sample that voices it) into js/levels.js; SOUND=studio measures the studio instruments
+// into js/levels_studio.js.
 //   node tools/serve.mjs &   NODE_PATH=$(npm root -g) node tools/calibrate.cjs
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => {
@@ -8,7 +10,9 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   page.on('requestfailed', (r) => console.log('FAILED', r.url()));
   page.on('response', (r) => { if (r.status() >= 400) console.log(r.status(), r.url()); });
-  await page.goto('http://localhost:8787/harness.html'); await page.waitForFunction(() => document.title === 'ready');
+  // the 16-bit band by default (js/levels.js); SOUND=studio measures the old instruments (js/levels_studio.js)
+  const STUDIO = process.env.SOUND === 'studio';
+  await page.goto('http://localhost:8787/harness.html' + (STUDIO ? '?sound=studio' : '')); await page.waitForFunction(() => document.title === 'ready');
   const want = await page.evaluate(async () => {
     const { GENRES } = await import('./js/genres.js'); const { PERC } = await import('./js/theory.js');
     const m = {};
@@ -28,8 +32,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
       g += Math.log(TARGET[role] / r.rms); n++; own[role] = TARGET[role] / r.rms; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
     }
     const gain = n ? Math.max(0.12, Math.min(6, Math.exp(g / n))) : 1;
-    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key.startsWith('banjo:') ? 'pluck:banjo' : key);
-    if (!key.startsWith('acoustic:') && !key.startsWith('banjo:')) {
+    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : !STUDIO ? key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key.startsWith('banjo:') ? 'pluck:banjo' : key);
+    if (!STUDIO || (!key.startsWith('acoustic:') && !key.startsWith('banjo:'))) {
       levels[id] = +gain.toFixed(3);
       // an instrument that plays more than one part can need a different trim in each (strings swell as a pad and
       // barely speak in short chords): where a part's own trim is more than 2 dB from the shared one, it gets its own
@@ -38,10 +42,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     rows.push(`${key.padEnd(22)} x${gain.toFixed(2)} ${note}`);
   }
   // Acoustic's hand runs on a live clock, so it can't be measured offline: a fixed trim from its nominal level
-  for (const k of ['dreadnought', 'parlor', 'classical']) levels['acoustic:' + k] = 1.6;
-  for (const k of ['scruggs', 'foggy', 'pinches', 'clawhammer', 'frailing', 'backup', 'melodic']) levels['banjo:' + k] = 6;
+  if (STUDIO) for (const k of ['dreadnought', 'parlor', 'classical']) levels['acoustic:' + k] = 1.6;
+  if (STUDIO) for (const k of ['scruggs', 'foggy', 'pinches', 'clawhammer', 'frailing', 'backup', 'melodic']) levels['banjo:' + k] = 6;
   console.log(rows.join('\n'));
-  const file = path.join(__dirname, '..', 'js', 'levels.js');
+  const file = path.join(__dirname, '..', 'js', STUDIO ? 'levels_studio.js' : 'levels.js');
   const head = fs.readFileSync(file, 'utf8').split('export const')[0];
   fs.writeFileSync(file, head + 'export const LEVELS = ' + JSON.stringify(levels, null, 1).replace(/\n /g, ' ').replace(/\n}/, ' }') + ';\n');
   await browser.close();

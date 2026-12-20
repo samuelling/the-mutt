@@ -4,7 +4,9 @@ import { GROUPS, BY_GROUP, GENE } from './genes.js';
 import { GENRES, GENRE, FAMILIES } from './genres.js';
 import { newPatch, addRow, GROUP_IDS, pinsAt, normalize, genomeAt, encodePatch, decodePatch } from './blend.js';
 import { compose } from './compose.js';
-import { Player, renderSong, wavBlob } from './audio.js';
+import { Player, renderSong, wavBlob, SOUND } from './audio.js';
+import { sixteen } from './sixteen.js';
+import { VOICES } from './voices.js';
 import { midiFile } from './midi.js';
 import { hex8, clamp, u } from './rng.js';
 
@@ -180,9 +182,11 @@ function renderTimeline() {
   });
   t.replaceChildren(...secs, h('span', { class: 'head', id: 'head', hidden: !player.playing ? '' : null }));
 }
+// what plays a part: in the 16-bit band, the voice that stands for the instrument the style asked for
+const voiceName = (role, key) => (SOUND === '16' ? (VOICES[sixteen(role, key).preset] || key.replace(':', ' ')).toLowerCase() : key.replace(':', ' '));
 function renderNow(si) {
   if (!song) return;
-  const s = song.sections[Math.min(si, song.sections.length - 1)], who = Object.entries(s.on).filter(([, v]) => v).map(([r]) => (r === 'perc' ? `${s.inst.perc} percussion` : `${r}: ${s.inst[r].replace(':', ' ')}`));
+  const s = song.sections[Math.min(si, song.sections.length - 1)], who = Object.entries(s.on).filter(([, v]) => v).map(([r]) => (r === 'perc' ? `${s.inst.perc} percussion` : `${r}: ${voiceName(r, s.inst[r])}`));
   const step = Math.max(0, Math.floor((curBar - s.bar) * song.stepsPerBar));
   let ch = s.chords[0]; for (const c of s.chords) if (c.step <= step) ch = c;
   $('#now').replaceChildren(
@@ -276,7 +280,7 @@ $('#reroll').onclick = () => { patch.seed = (Math.random() * 2 ** 32) >>> 0; cha
 $('#midi').onclick = () => download(new Blob([midiFile(song)], { type: 'audio/midi' }), fileBase() + '.mid');
 $('#wav').onclick = async () => {
   try {
-    const guitar = Object.values(song.tracks).some((t) => t.inst.startsWith('acoustic'));
+    const guitar = SOUND !== '16' && Object.values(song.tracks).some((t) => t.inst.startsWith('acoustic'));
     status('Rendering the whole song…'); $('#wav').disabled = true;
     const buf = await renderSong(song, { onProgress: (d, t) => status(`Rendering: instruments ${d} of ${t}`) });
     download(wavBlob(buf), fileBase() + '.wav');

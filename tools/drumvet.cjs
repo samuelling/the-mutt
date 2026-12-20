@@ -1,13 +1,14 @@
 // Drum balance, step 1: play each voice of every kit the styles use on its own (two seconds apart, so a long kick
 // cannot spill into the hat that follows) into /tmp/drumvet/. tools/drumvet.py measures them.
 // Usage: node tools/drumvet.cjs [filter]   (needs node tools/serve.mjs running)
+// The kits are played as the 16-bit band voices them (51 names, 12 kits); SOUND=studio plays the studio kits.
 const { chromium } = require('playwright'); const fs = require('fs');
 const VOICES = [['kick', 36], ['snare', 38], ['rim', 37], ['clap', 39], ['chh', 42], ['phh', 44], ['ohh', 46], ['ride', 51], ['crash', 49], ['tomL', 45], ['tomH', 50]];
 (async () => {
   const filter = process.argv[2] || '', gap = 2.0, vel = +(process.argv[3] || 105);
   fs.mkdirSync('/tmp/drumvet', { recursive: true });
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html'); await page.waitForFunction(() => document.title === 'ready');
+  const page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html' + (process.env.SOUND === 'studio' ? '?sound=studio' : '')); await page.waitForFunction(() => document.title === 'ready');
   const kits = await page.evaluate(async () => { const { BANDS } = await import('./js/bands.js'); const n = {}; for (const b of Object.values(BANDS)) for (const o of b.drums.split('|')) { const k = o.split('*')[0]; n[k] = (n[k] || 0) + 1; } return n; });
   const index = [];
   for (const key of Object.keys(kits).sort()) {

@@ -69,13 +69,13 @@ export const BANDS = {
   soca: { drums: 'sampler:latin|boxes:808|sampler:linn', perc: 'latin', bass: 'guitar:bassfunk|sampler:ebass|vapoly:bass', comp: 'guitar:mute*2|tonewheel:soul|vapoly:stab|bronze:pan', lead: 'horns:section*2|bronze:pan|vapoly:brass', pad: 'vapoly:pad|ensemble:strings' },
   zouk: { drums: 'sampler:linn*2|sampler:dmx|sampler:latin', perc: 'latin', bass: 'guitar:bassfunk|sampler:ebass|vapoly:bass', comp: 'guitar:chorus|guitar:clean|juniper:keys|vapoly:stab|silk:accordion', lead: 'horns:section|sampler:altosax|juniper:brass|juniper:lead', pad: 'ensemble:strings' },
   // african
-  afrobeat: { drums: 'sampler:afro', perc: 'talking|afro', bass: 'sampler:pbass*2|sampler:pbassmute|sampler:ebass', comp: 'guitar:funk|guitar:mute|tonewheel:soul', lead: 'horns:section|sampler:barisax|sampler:tenorsax', pad: 'tonewheel:soul|tine:keys' },
-  highlife: { drums: 'sampler:afro', perc: 'talking|afro', bass: 'sampler:pbass*2|sampler:ebass', comp: 'guitar:clean*2|acoustic:dreadnought', lead: 'guitar:clean|horns:section', pad: 'tonewheel:soul|tine:keys' },
-  afrobeats: { drums: 'boxes:808|boxes:house|machina:hybrid', perc: 'talking|afro', bass: 'bass808:808|vapoly:bass', comp: 'tine:keys|guitar:mute|juniper:pluck', lead: 'voice:soul|blown:flute|tine:bell|juniper:lead', pad: 'juniper:pad' },
-  soukous: { drums: 'sampler:afro', perc: 'talking|afro', bass: 'sampler:ebass*2|guitar:bassfunk|sampler:ebassmute', comp: 'guitar:clean', lead: 'guitar:chorus|guitar:clean', pad: 'tonewheel:soul|tine:keys' },
-  ethiojazz: { drums: 'sampler:afro|sampler:soul', perc: 'afro', bass: 'sampler:upright|sampler:pbass|guitar:basstube', comp: 'tine:wurly|tine:keys|tapestry:vibes', lead: 'sampler:tenorsax|horns:trumpetlead|tapestry:vibes', pad: 'tonewheel:soul|tine:keys' },
-  gnawa: { drums: 'sampler:afro', perc: 'frame', bass: 'pluck:oud', comp: 'pluck:oud', lead: 'voice:chant*2|voice:gang', pad: 'voice:aahs' },
-  desertblues: { drums: 'sampler:afro|sampler:garage', perc: 'frame', bass: 'sampler:pbass*2|sampler:ebass', comp: 'guitar:clean|acoustic:dreadnought', lead: 'guitar:edge|guitar:blues|voice:chant', pad: 'tonewheel:soul|tine:keys' },
+  afrobeat: { drums: 'sampler:afro', perc: 'afro*2|talking', bass: 'sampler:pbass*2|sampler:pbassmute|sampler:ebass', comp: 'guitar:funk|guitar:mute|tonewheel:soul', lead: 'horns:section*2|sampler:tenorsax|sampler:barisax|voice:baritone', pad: 'tonewheel:soul|tine:keys' },
+  highlife: { drums: 'sampler:afro', perc: 'afro*2|latin', bass: 'sampler:pbass*2|sampler:ebass|sampler:upright', comp: 'guitar:clean*2|acoustic:dreadnought', lead: 'horns:section*2|horns:trumpet|sampler:tenorsax|guitar:clean', pad: 'tonewheel:soul|tine:keys' },
+  afrobeats: { drums: 'boxes:808|boxes:house|machina:hybrid', perc: 'talking|afro', bass: 'vapoly:bass*2|sampler:ebass|bass808:808', comp: 'tine:keys*2|guitar:clean|guitar:mute|juniper:pluck', lead: 'voice:soul|blown:flute|tine:bell|juniper:lead', pad: 'juniper:pad' },
+  soukous: { drums: 'sampler:afro*2|sampler:linn', perc: 'latin|afro', bass: 'sampler:ebass*2|guitar:bassfunk|sampler:ebassmute', comp: 'guitar:clean', lead: 'guitar:chorus|guitar:clean', pad: 'tine:keys|juniper:pad' },
+  ethiojazz: { drums: 'sampler:afro|sampler:soul', perc: 'afro', bass: 'sampler:upright|sampler:pbass|guitar:basstube', comp: 'tine:keys*2|tonewheel:jazz|hammerwork:grand|tapestry:vibes', lead: 'sampler:tenorsax*2|horns:trumpetlead|tapestry:vibes*2|blown:flute|sampler:altosax', pad: 'tonewheel:soul|tine:keys' },
+  gnawa: { drums: 'sampler:afro', perc: 'frame', bass: 'pluck:oud*2|sampler:upright', comp: 'pluck:oud', lead: 'voice:chant*2|voice:gang', pad: 'voice:aahs' },
+  desertblues: { drums: 'sampler:afro|sampler:garage', perc: 'afro*2|frame', bass: 'sampler:pbass*2|sampler:ebass', comp: 'guitar:clean|acoustic:dreadnought', lead: 'guitar:blues*2|guitar:clean|guitar:crunch|voice:baritone|voice:chant', pad: 'voice:aahs' },
   // jazz
   neworleans: { drums: 'studio:sticks*2|sampler:jazzkit', perc: 'latin', bass: 'horns:tuba|sampler:upright', comp: 'pluck:banjo|sampler:piano*2|hammerwork:honky', lead: 'horns:cornet|blown:clarinet|horns:trombone', pad: 'tapestry:vibes' },
   swing: { drums: 'sampler:jazzkit*2|studio:sticks*2|sampler:brushes', perc: 'latin', bass: 'sampler:upright*4', comp: 'guitar:jazz|sampler:piano*2|hammerwork:grand', lead: 'horns:trumpetlead|sampler:tenorsax*2|sampler:altosax', pad: 'horns:section|sampler:saxsection' },
@@ -202,8 +202,8 @@ export const BANDS = {
   muqam: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:rawap', lead: 'silk:kamancheh|pluck:rawap', pad: 'complexosc:drone' },
   kazakh: { drums: 'studio:tight', perc: 'none', bass: 'pluck:oud', comp: 'pluck:dombra', lead: 'pluck:dombra', pad: 'complexosc:drone' },
   // african
-  kora: { drums: 'sampler:afro', perc: 'talking', bass: 'pluck:kora', comp: 'pluck:kora', lead: 'pluck:kora|voice:chant', pad: 'tonewheel:soul|tine:keys' },
-  mbira: { drums: 'sampler:afro', perc: 'shaker', bass: 'sampler:mbira', comp: 'sampler:mbira', lead: 'sampler:mbira|sampler:kalimba|voice:chant', pad: 'voice:aahs' },
+  kora: { drums: 'sampler:afro', perc: 'none*2|talking', bass: 'pluck:kora', comp: 'pluck:kora', lead: 'pluck:kora*2|voice:chant|voice:alto', pad: 'voice:aahs' },
+  mbira: { drums: 'sampler:afro', perc: 'shaker', bass: 'sampler:mbira', comp: 'sampler:mbira', lead: 'sampler:mbira*2|voice:chant', pad: 'voice:aahs' },
   // latin
   steelband: { drums: 'sampler:latin', perc: 'latin', bass: 'bronze:basspan', comp: 'bronze:pan', lead: 'bronze:pan', pad: 'bronze:pan' },
   son: { drums: 'sampler:latin', perc: 'latin', bass: 'sampler:upright', comp: 'pluck:tres*3|acoustic:classical|sampler:piano', lead: 'voice:tenor*2|horns:trumpetlead|pluck:tres', pad: 'voice:choir' },

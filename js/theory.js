@@ -62,8 +62,9 @@ export const TIMELINES = {
   son23: { n: 32, on: [4, 8, 16, 22, 28], label: 'son clave 2-3' },
   rumba32: { n: 32, on: [0, 6, 14, 20, 24], label: 'rumba clave' },
   bossa: { n: 32, on: [0, 6, 12, 20, 26], label: 'bossa clave' },
-  // the same claves compressed into one bar, for the styles still counted in half notes (Latin jazz and the New
-  // Orleans second line, until their families are checked); the same rhythm as before, kept so they do not change
+  // the same claves held in one bar, for styles counted with the whole clave in a bar: highlife and Afrobeats (their
+  // researched counts, docs/genome/african.md), and Latin jazz and the New Orleans second line until their families
+  // are checked
   son32h: { n: 16, on: [0, 3, 6, 10, 12], label: 'son clave 3-2 (one bar)' },
   son23h: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3 (one bar)' },
   samba: { n: 16, on: [0, 2, 4, 5, 7, 9, 11, 13, 14], label: 'samba tamborim' },

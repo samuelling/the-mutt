@@ -110,27 +110,43 @@ g('gqom', 'Gqom', 'house', { xDrive: 0.35, tempo: 126, kFour: 0.2, kEuc: 0.9, ti
   pHand: 0.5, xRev: 0.4, xPump: 0.2, fBreak: 0.3, fRiddim: 0.5 });
 
 // =====================================================================================================
+// Straight four-on-the-floor, counted with the clap or snare on beats 2 and 4 at the kick's tempo, so no style needed
+// converting. The backbeat is on in every theme unless a style says otherwise (minimal, dub techno and hard techno
+// leave it out of some). A four-bar loop at a quarter of a chord per bar holds one chord, which minimal, electro, EBM,
+// hard techno and psytrance want; Detroit changes once a bar, dub techno and gabber every two bars, and trance holds
+// four chords over eight bars. The family's length is the top of the gene; Detroit, electro, EBM and gabber are set
+// a little shorter, and trance and hard techno keep the old length.
+// Checked style by style against written sources: docs/genome/techno.md.
 fam('techno', 'Techno / trance', 200, {
   tempo: 130, human: 0.05, dyn: 0.4,
-  kFour: 1, kThree: 0, kAnt: 0, kOff8: 0, sBack: 0.3, sClap: 0.6, hDens: 1, hOff: 0.6, hOpen: 0.5, hAcc: 0.7, sGhost: 0, pShaker: 0.3, dFill: 0.15, dTom: 0.2, dCrash: 0.3, dVar: 0.15,
+  kFour: 1, kThree: 0, kAnt: 0, kOff8: 0, sBack: 1, sClap: 0.6, hDens: 1, hOff: 0.6, hOpen: 0.5, hAcc: 0.7, sGhost: 0, pShaker: 0.3, dFill: 0.15, dTom: 0.2, dCrash: 0.3, dVar: 0.15,
   bDown: 0.5, bOff8: 0.6, b8: 0.1, b16: 0.3, bKick: 0.1, bOct: 0.2, bLen: 0.3, bReg: 0.3, bFifth: 0.1, bAnt: 0.1,
   scale: 'minor', hPerBar: 0.25, hLoop: 4, hChords: 2, hDrone: 0.4, h7: 0.5, mStep: 0.5, mFifth: 0.1, mPlagal: 0.1, hDom: 0, hTonic: 0.9,
   cDown: 0.3, cAnt: 0.7, c8: 0.1, c16: 0.2, cLen: 0.2, cPad: 0.5, cArp: 0.3,
   mPres: 0.3, mDens: 0.3, mMotif: 0.95, mRest: 0.3, mArp: 0.3, mRep: 0.4, xPump: 0.3, xRev: 0.35, xDelay: 0.35, xDrive: 0.2,
-  fArch: 'track', fBreak: 0.6, fLayer: 1, fContrast: 0.5, fMinutes: 2.8, fThemes: 1.5
+  fArch: 'track', fBreak: 0.6, fLayer: 1, fContrast: 0.5, fMinutes: 4, fThemes: 1.5
 });
-g('detroit', 'Detroit techno', 'techno', { cPad: 0.7, h7: 0.7, hChords: 3 });
-g('minimal', 'Minimal techno', 'techno', { tempo: 126, hDens: 0.8, sClap: 0.3, cPres: 0.4, mPres: 0.15, bDown: 0.4, b16: 0.2, bOff8: 0.3, hDrone: 0.8, pHand: 0.3, fThemes: 1, dVar: 0.3, cLen: 0.1 });
-g('dubtechno', 'Dub techno', 'techno', { tempo: 122, cAnt: 0.5, cLen: 0.35, xDelay: 0.9, xRev: 0.7, h7: 0.9, hDrone: 0.7, bLen: 0.8, bOff8: 0.2, bDown: 0.8, b16: 0, hOpen: 0.3, xLofi: 0.3, mPres: 0.05, sClap: 0.2, sRim: 0.4, xBright: 0.35 });
-g('hardtechno', 'Hard techno', 'techno', { tempo: 150, xDrive: 0.7, hOpen: 0.8, bOff8: 0.9, b16: 0.5, bKick: 0, hDrone: 0.9,
-  cPres: 0.25, mPres: 0.2, scale: 'phrygian', sClap: 0.8 });
-g('trance', 'Trance', 'techno', { tempo: 138, bOff8: 1, b16: 0, bDown: 0, bLen: 0.35, hPerBar: 1, hChords: 4, hDrone: 0, mThird: 0.3, mPlagal: 0.3, cArp: 0.9, c16: 0.8, cLen: 0.3, cDown: 0.6, cPad: 0.9, mPres: 0.7, mArp: 0.5, mDens: 0.6, mLong: 0.3,
-  fBreak: 1, fContrast: 0.9, xPump: 0.7, xRev: 0.5, xDelay: 0.5, hOff: 0.9, sClap: 0.9, dFill: 0.4, fThemes: 2 });
-g('psytrance', 'Psytrance', 'techno', { tempo: 145, b16: 0.95, bDown: 0.15, bOff8: 0.6, bLen: 0.15, hDrone: 0.9, scale: 'hijaz', mDens: 0.7, mArp: 0.4, mRep: 0.4, mPres: 0.6, cPres: 0.15, xDelay: 0.5, sClap: 0.4, hOff: 0.5 });
-g('electro', 'Electro', 'techno', { tempo: 128, kFour: 0, kAnt: 0.6, kOff8: 0.3, kThree: 0.2, sBack: 1, sClap: 0.3, b16: 0.4, bOct: 0.3, bOff8: 0.2, bKick: 0.7, cPres: 0.5, cArp: 0.5,
-  mPres: 0.5, xPump: 0.1, hDrone: 0.2, hChords: 2.5, hOff: 0.1 });
-g('ebm', 'EBM / industrial', 'techno', { tempo: 120, sBack: 1, b16: 0.9, bOct: 0.5, bLen: 0.2, bOff8: 0.3, xDrive: 0.6, hDrone: 0.6, scale: 'phrygian', cPres: 0.3, hDens: 0.66, hOff: 0.2, sClap: 0.2, pHand: 0.25 });
-g('gabber', 'Gabber / hardcore', 'techno', { tempo: 180, xDrive: 1, hOff: 0.8, hOpen: 0.8, sBack: 0.4, bKick: 1, bDown: 1, bOff8: 0, b16: 0, bLen: 0.3, mPres: 0.6, mDens: 0.7, mRep: 0.5, scale: 'phrygian', hChords: 2.5, hPerBar: 0.5, hDrone: 0.1, cPres: 0.2, dFill: 0.3 });
+g('detroit', 'Detroit techno', 'techno', { tempo: 126, sw16: 0.55, hOpen: 0.7, pHand: 0.35, b16: 0.45, cPad: 0.7, h7: 0.7, h9: 0.2, hChords: 3, hPerBar: 1,
+  mPres: 0.45, xDrive: 0.4, xLofi: 0.15, fRiddim: 0.5, fFade: 0.7, fMinutes: 3.5 });
+g('minimal', 'Minimal techno', 'techno', { tempo: 126, sw16: 0.55, human: 0.1, hDens: 0.8, sBack: 0.3, sClap: 0.3, sRim: 0.35, sGhost: 0.2, cPres: 0.55, cPad: 0.15, mPres: 0.15, bDown: 0.4, b16: 0.2, bOff8: 0.3, hDrone: 0.8, pHand: 0.3,
+  fThemes: 1, dVar: 0.3, cLen: 0.1, fPhrase: 16, fBreak: 0.45, fRiddim: 0.8 });
+g('dubtechno', 'Dub techno', 'techno', { tempo: 122, cAnt: 0.5, cLen: 0.35, cArp: 0.05, xDelay: 0.9, xRev: 0.7, h7: 0.9, hPerBar: 0.5, hDrone: 0.5, mFifth: 0.8, mStep: 0.15, mThird: 0.1,
+  bLen: 0.8, bOff8: 0.2, bDown: 0.8, b16: 0, bWalk: 0, bChrom: 0, bOct: 0.1, hDens: 0.6, hOpen: 0.5, sBack: 0.5, pHand: 0.3, xLofi: 0.3, mPres: 0.05, sClap: 0.2, sRim: 0.4, xBright: 0.35,
+  fPhrase: 16, fBreak: 0.3, fRiddim: 0.5, fThemes: 1.2, fContrast: 0.3 });
+g('hardtechno', 'Hard techno', 'techno', { tempo: 150, xDrive: 0.85, xPump: 0.5, hOpen: 0.8, bOff8: 0.9, b16: 0.5, bKick: 0, hDrone: 0.9,
+  cPres: 0.25, mPres: 0.35, mRange: 0.3, scale: 'phrygian', sBack: 0.65, sClap: 0.9, fMinutes: 2.8 });
+g('trance', 'Trance', 'techno', { tempo: 138, bOff8: 1, b16: 0, b8: 0, bKick: 0, bWalk: 0, bChord: 0.05, bDown: 0, bLen: 0.35, hPerBar: 0.5, hLoop: 8, hChords: 4, hDrone: 0, h7: 0.2, mThird: 0.45, mPlagal: 0.45, hContrast: 0.2,
+  cArp: 0.9, c16: 0.8, cLen: 0.3, cDown: 0.6, cPad: 0.9, mPres: 0.7, mArp: 0.5, mDens: 0.6, mLong: 0.3,
+  fBreak: 1, fContrast: 0.9, xPump: 0.7, xRev: 0.65, xDelay: 0.5, hOff: 0.9, hOpen: 0.9, sClap: 0.9, dFill: 0.4, dCrash: 0.7, fPhrase: 16, fFade: 0.05, fMinutes: 2.8 });
+g('psytrance', 'Psytrance', 'techno', { tempo: 145, b16: 0.95, b8: 0, bDown: 0, bOff8: 1, bLen: 0.15, bOct: 0.05, bChord: 0.03, bFifth: 0.05, hDrone: 0.9, scale: 'hijaz', mPenta: 0,
+  mDens: 0.7, mArp: 0.4, mRep: 0.55, mRange: 0.3, mPres: 0.6, cPres: 0.15, cArp: 0.9, c16: 0.7, xDelay: 0.5, xPump: 0.1, sBack: 0.9, sClap: 0.4, hOff: 0.5, hOpen: 0.9, dCrash: 0.6,
+  fPhrase: 16, fBreak: 0.85, fThemes: 2 });
+g('electro', 'Electro', 'techno', { tempo: 128, kFour: 0, kAnt: 0.35, kOff8: 0.2, kThree: 0.2, sClap: 0.65, hDens: 0.9, hOpen: 0.3, pEuc: 0.3, dTom: 0.5, b16: 0.4, bOct: 0.3, bOff8: 0.2, bKick: 0.7, cPres: 0.5, cArp: 0.5, c16: 0.45,
+  mPres: 0.5, xPump: 0.1, xDrive: 0.3, hDrone: 0.2, hChords: 2.5, hOff: 0.1, fRiddim: 0.6, fMinutes: 3.6 });
+g('ebm', 'EBM / industrial', 'techno', { tempo: 125, kAnt: 0.15, b16: 0.8, bOct: 0.5, bLen: 0.2, bOff8: 0.3, bWalk: 0.3, bChord: 0.25, xDrive: 0.6, hDrone: 0.6, scale: 'phrygian', cPres: 0.3, cPad: 0.2, hDens: 0.66, hOff: 0.2, sClap: 0.2, pHand: 0.25,
+  mPres: 0.6, mRep: 0.7, mRange: 0.2, mReg: 0.3, mRest: 0.5, mArp: 0, fArch: 'track|song', fBreak: 0.4, fMinutes: 3.8 });
+g('gabber', 'Gabber / hardcore', 'techno', { tempo: 175, xDrive: 1, xLofi: 0.15, hDens: 0.62, hOff: 0.8, hOpen: 0.8, sBack: 0.7, pShaker: 0, bKick: 1, bDown: 1, bOff8: 0, b16: 0, bLen: 0.8, bPedal: 0.4,
+  mPres: 0.6, mDens: 0.7, mRep: 0.5, mLong: 0.1, scale: 'phrygian', hChords: 2.5, hPerBar: 0.5, hDrone: 0.5, hPower: 0.4, cPres: 0.2, dFill: 0.3, fPhrase: 16, fBreak: 0.35, fMinutes: 3.2 });
 
 // =====================================================================================================
 // Counted with the snare on beats 2 and 4 at the drum tempo (174 for drum and bass, not the 87 its bass and chords move

@@ -133,30 +133,44 @@ g('ebm', 'EBM / industrial', 'techno', { tempo: 120, sBack: 1, b16: 0.9, bOct: 0
 g('gabber', 'Gabber / hardcore', 'techno', { tempo: 180, xDrive: 1, hOff: 0.8, hOpen: 0.8, sBack: 0.4, bKick: 1, bDown: 1, bOff8: 0, b16: 0, bLen: 0.3, mPres: 0.6, mDens: 0.7, mRep: 0.5, scale: 'phrygian', hChords: 2.5, hPerBar: 0.5, hDrone: 0.1, cPres: 0.2, dFill: 0.3 });
 
 // =====================================================================================================
+// Counted with the snare on beats 2 and 4 at the drum tempo (174 for drum and bass, not the 87 its bass and chords move
+// at). Dubstep is the exception and stays at 140 with its one snare on beat 3, because its shuffled hats and shakers
+// are the sixteenths of that bar and would fall between the steps at 70. A four-bar loop holds two chords, one every
+// two bars; jungle and big beat sit on one, drum and bass changes every four bars over eight, liquid holds four over
+// eight, and trip-hop and IDM change once a bar. The family's length is the top of the gene (most records run five to
+// seven minutes); drum and bass, big beat and footwork are set a little shorter, and UK funky keeps its old length.
+// Checked style by style against written sources: docs/genome/breaks.md.
 fam('breaks', 'Breaks / bass', 165, {
   tempo: 165, sw16: 0.54, human: 0.2,
   kThree: 0.1, kAnt: 0.6, kOff8: 0.35, sAnt: 0.5, sGhost: 0.5, hDens: 0.85, hOpen: 0.2, hRide: 0.2, hAcc: 0.7, dFill: 0.5, dVar: 0.5, dCrash: 0.5,
   bDown: 0.9, bAnt: 0.5, b8: 0.1, bKick: 0.4, bLen: 0.85, bReg: 0.15, bOct: 0.2, bFifth: 0.15,
-  scale: 'minor', hPerBar: 0.25, hLoop: 4, hChords: 2.5, h7: 0.6, h9: 0.3, mStep: 0.5, mThird: 0.3, mFifth: 0.1, hDom: 0.1,
+  scale: 'minor', hPerBar: 0.5, hLoop: 4, hChords: 2.5, h7: 0.6, h9: 0.3, mStep: 0.5, mThird: 0.3, mFifth: 0.1, hDom: 0.1,
   cDown: 0.6, cAnt: 0.3, c8: 0, cLen: 0.8, cPad: 0.7, cVoice: 0.6,
   mPres: 0.4, mDens: 0.3, mRest: 0.6, mMotif: 0.85, mLong: 0.4, xRev: 0.4, xDelay: 0.3, xDrive: 0.25,
-  fArch: 'track', fBreak: 0.7, fLayer: 0.7, fContrast: 0.8, fThemes: 2, fMinutes: 2.6
+  fArch: 'track', fBreak: 0.7, fLayer: 0.7, fContrast: 0.8, fThemes: 2, fMinutes: 4
 });
-g('jungle', 'Jungle', 'breaks', { sAnt: 0.7, sGhost: 0.6, dVar: 0.7, bLen: 0.9, bAnt: 0.6, bRest1: 0.2, cOff8: 0.3, xLofi: 0.25 });
-g('dnb', 'Drum & bass', 'breaks', { tempo: 174, sAnt: 0.25, kAnt: 0.3, kOff8: 0.3, hDens: 1, xDrive: 0.4, sGhost: 0.3 });
-g('liquid', 'Liquid drum & bass', 'breaks', { tempo: 172, sAnt: 0.25, kAnt: 0.3, h7: 1, h9: 0.7, cPad: 0.8,
-  mPres: 0.6, scale: 'dorian', hPerBar: 0.5, hChords: 4, xRev: 0.55, xDrive: 0.1 });
-g('dubstep', 'Dubstep', 'breaks', { tempo: 140, sw16: 0.5, sHalf: 1, kThree: 0, kAnt: 0.3, kOff8: 0.2, sAnt: 0.15, sGhost: 0.1, hDens: 0.6, hRoll: 0.2, hRide: 0, bLen: 1, bDown: 1, b8: 0, bAnt: 0.2, bReg: 0.1, hChords: 2, hDrone: 0.5, scale: 'phrygian',
-  cPres: 0.2, cPad: 0.5, mPres: 0.2, xRev: 0.45, fContrast: 1, fBreak: 0.9, sClap: 0.5, vBass: 0.95 });
-g('bigbeat', 'Big beat', 'breaks', { tempo: 125, sAnt: 0.4, sGhost: 0.4, kAnt: 0.5, xDrive: 0.7, b8: 0.5, bLen: 0.5, c8: 0.4, cAnt: 0.5, cLen: 0.4, cPad: 0.1, hPower: 0.5, scale: 'blues', hChords: 2, fArch: 'track|song' });
-g('footwork', 'Footwork / juke', 'breaks', { tempo: 160, sw16: 0.5, kAnt: 0.8, kOff8: 0.7, kEuc: 0.6, timeline: 'tresillo', kThree: 0.3, sBack: 0.3, sClap: 0.6, hDens: 0.5, hRoll: 0.5, hRide: 0, bKick: 0.9, bLen: 0.6, cPres: 0.4, cAnt: 0.7, cLen: 0.2, cPad: 0.2, h7: 0.7,
-  mPres: 0.3, mRep: 0.7, mDens: 0.5, dVar: 0.8, hDrone: 0.4 });
-g('ukfunky', 'UK funky', 'breaks', { tempo: 130, sw16: 0.5, kFour: 0.7, kEuc: 0.6, timeline: 'tresillo', kAnt: 0.2, sEuc: 0.5, sBack: 0.4, sRim: 0.5, sClap: 0.4, sAnt: 0.2, pHand: 0.7, pConga: 0.5,
-  pShaker: 0.5, hDens: 0.7, hRide: 0, bEuc: 0.7, bAnt: 0.5, bLen: 0.5, cAnt: 0.7, cLen: 0.3, cPad: 0.3,
-  mPres: 0.4, xDrive: 0.1 });
-g('triphop', 'Trip-hop', 'breaks', { tempo: 82, sw16: 0.58, lag: 0.5, human: 0.4, kAnt: 0.5, sAnt: 0.15, sGhost: 0.3, hDens: 0.66, hRide: 0, bLen: 0.8, bReg: 0.25, scale: 'harmonic', h7: 0.7, mPres: 0.5, mLong: 0.6, xLofi: 0.5, xRev: 0.5, fArch: 'song', dVar: 0.25, dFill: 0.2 });
-g('idm', 'IDM', 'breaks', { tempo: 135, dVar: 1, sAnt: 0.7, kAnt: 0.7, sGhost: 0.6, hRoll: 0.7, hDens: 0.9, kOff8: 0.5, meter: '4/4*3|7/8', cArp: 0.7, cLen: 0.4, c16: 0.4, mDens: 0.5, mStepw: 0.3, scale: 'lydian', h7: 0.7, h9: 0.6, mThird: 0.6, hChords: 4,
-  xDelay: 0.4, xRev: 0.5, fThemes: 3, fArch: 'through|track', human: 0.05 });
+g('jungle', 'Jungle', 'breaks', { sAnt: 0.35, kAnt: 0.2, kOff8: 0.5, pShaker: 0.3, dVar: 0.7, bLen: 0.9, bAnt: 0.6, bRest1: 0.2, hPerBar: 0.25, cLen: 0.35, xLofi: 0.25,
+  fPhrase: 16 });
+g('dnb', 'Drum & bass', 'breaks', { tempo: 174, sAnt: 0.1, kAnt: 0.1, kOff8: 0.5, hDens: 1, xDrive: 0.4, sGhost: 0.4, hPerBar: 0.25, hLoop: 8, hDrone: 0.4,
+  fPhrase: 16, fMinutes: 3.6 });
+g('liquid', 'Liquid drum & bass', 'breaks', { tempo: 172, sAnt: 0.1, kAnt: 0.1, kOff8: 0.45, hDens: 0.7, hRide: 0.35, pShaker: 0.6, h7: 1, h9: 0.7, cDown: 0.9, cPad: 0.8,
+  mPres: 0.6, hLoop: 8, hChords: 4, xRev: 0.55, xDrive: 0.1, fPhrase: 16 });
+g('dubstep', 'Dubstep', 'breaks', { tempo: 140, sw16: 0.55, sHalf: 0.85, kThree: 0, kAnt: 0.25, kOff8: 0.2, sAnt: 0.15, sGhost: 0.25, hDens: 0.72, hRoll: 0.2, hRide: 0, pShaker: 0.3, pHand: 0.35,
+  bLen: 1, bDown: 1, b8: 0, bAnt: 0.2, bReg: 0.1, hChords: 2, hDrone: 0.5, scale: 'phrygian',
+  cPres: 0.2, cOff8: 0.2, cPad: 0.5, mPres: 0.3, mArp: 0.2, xRev: 0.45, xPump: 0.15, fContrast: 1, fBreak: 0.9, fPhrase: 16, sClap: 0.7, vBass: 0.95 });
+g('bigbeat', 'Big beat', 'breaks', { tempo: 125, sAnt: 0.3, sGhost: 0.4, kAnt: 0.5, hDens: 0.75, dCrash: 0.8, xDrive: 0.7, xLofi: 0.2, b8: 0.5, b16: 0.3, bLen: 0.5, c8: 0.4, cAnt: 0.5, cLen: 0.4, cPad: 0.1,
+  hPower: 0.5, h7: 0.3, h9: 0.1, scale: 'blues', hPerBar: 0.25, hChords: 2, fArch: 'track|song', fMinutes: 3.8 });
+g('footwork', 'Footwork / juke', 'breaks', { tempo: 160, sw16: 0.5, kAnt: 0.35, kOff8: 0.25, kEuc: 0.85, timeline: 'tresillo', kThree: 0.3, sBack: 0.3, sClap: 0.6, hDens: 0.7, hRoll: 0.5, hRide: 0, bKick: 0.9, bLen: 0.6, cPres: 0.4, cAnt: 0.7, cLen: 0.2, cPad: 0.2, h7: 0.7,
+  mPres: 0.55, mSync: 0.5, mRep: 0.7, mDens: 0.5, dVar: 0.8, hDrone: 0.4, xLofi: 0.3, xRev: 0.25, fRiddim: 0.4, fMinutes: 3.3 });
+g('ukfunky', 'UK funky', 'breaks', { tempo: 130, sw16: 0.5, kFour: 0.9, kEuc: 0.2, timeline: 'dembow*2|euclid', eucK: 5, eucN: 16, eucRot: 4, kAnt: 0.2, sEuc: 0.9, sBack: 0.2, sRim: 0.5, sClap: 0.4, sAnt: 0.2,
+  pHand: 0.7, pConga: 0.5, pShaker: 0.5, hDens: 0.7, hRide: 0, bEuc: 0.7, bAnt: 0.5, bLen: 0.5, hDrone: 0.35, cAnt: 0.7, cLen: 0.3, cPad: 0.3,
+  mPres: 0.55, xDrive: 0.1, fMinutes: 2.6 });
+g('triphop', 'Trip-hop', 'breaks', { tempo: 82, sw16: 0.55, lag: 0.5, human: 0.4, kThree: 0.6, kAnt: 0.4, sAnt: 0.15, sGhost: 0.3, sRim: 0.3, hDens: 0.66, pShaker: 0.3, bLen: 0.8, bReg: 0.25, bPedal: 0.3,
+  hPerBar: 1, hChords: 3.5, mStep: 0.65, hBorrow: 0.3, hDrone: 0.3, h7: 0.7, cPres: 0.5, mPres: 0.65, mDens: 0.4, mLong: 0.6, xDrive: 0.35, xLofi: 0.5, xRev: 0.5,
+  fArch: 'song', fThemes: 1.5, dVar: 0.25, dFill: 0.2 });
+g('idm', 'IDM', 'breaks', { tempo: 135, dVar: 1, sAnt: 0.4, kAnt: 0.5, sGhost: 0.75, sClap: 0.25, hRoll: 0.7, hDens: 0.9, hOpen: 0.4, kOff8: 0.5, pHand: 0.4, dFill: 0.7, meter: '4/4*5|7/8',
+  cArp: 0.7, cLen: 0.4, c16: 0.4, mPres: 0.65, mDens: 0.5, mStepw: 0.3, scale: 'mixo', hPerBar: 1, h7: 0.7, h9: 0.6, hPower: 0.25, hSus: 0.25, hBorrow: 0.3, hDrone: 0.3,
+  mThird: 0.6, hChords: 4, xDelay: 0.4, xRev: 0.5, xLofi: 0.3, fThemes: 3, fArch: 'through|track', fBreak: 0.35, fRiddim: 0.5, human: 0.05 });
 
 // =====================================================================================================
 // The whole family is counted the slow way, the way a dancer feels it: the chop falls on the "and" of every beat and

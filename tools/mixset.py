@@ -46,7 +46,7 @@ TILT = {
     'boombap': -1.5, 'trap': 0, 'drill': 0, 'lofi': -2, 'gfunk': 0, 'crunk': 0.5, 'newjack': 0.5, 'neosoul': -1, 'rnb': 0, 'grime': 0.5,
     'chicago': 0, 'deephouse': -0.5, 'frenchfilter': 0, 'amapiano': -0.5, 'gqom': -0.5,
     'dubtechno': -1.5, 'hardtechno': 0.5, 'trance': 1.5, 'psytrance': 1, 'electro': 0.5, 'gabber': 1,
-    'jungle': 0.5, 'dnb': 0.5, 'liquid': 0.5, 'bigbeat': 0.5, 'ukfunky': 0.5, 'triphop': -1.5,
+    'jungle': 0.5, 'dnb': 0.5, 'liquid': 0.5, 'bigbeat': 0.5, 'ukfunky': 0.5, 'triphop': -1.5, 'idm': -1,
     'ska': 0, 'roots': -1.5, 'steppers': -1.5, 'dub': -2, 'dancehall': 0,
     'salsa': 0.5, 'mambo': 0.5, 'bolero': -1, 'merengue': 0.5, 'bachata': 0.5, 'reggaeton': 0.5, 'bossa': -1, 'tango': -0.5, 'soca': 1, 'zouk': 1, 'steelband': 0.5, 'son': -0.5,
     'afrobeat': -0.5, 'afrobeats': 0.5, 'soukous': 0.5, 'ethiojazz': -1, 'gnawa': -0.5, 'desertblues': -0.5,
@@ -72,7 +72,7 @@ BAL = {
     'neosoul': 'D-1 B+1 C+1', 'rnb': 'D+1 B+1 L+1', 'grime': 'D+1 B+2',
     'disco': 'D+1 B+1 A+1', 'deephouse': 'D+2 B+1 C+1 A+2 L-1', 'acidhouse': 'D+2 B+3 L-1', 'amapiano': 'D-1 P+1 B+3 A+1', 'gqom': 'D+3 B+1 L-1',
     'dubtechno': 'D+1 B+1 C+2 A+2 L-2', 'trance': 'D+2 B+1 L+2 A+2', 'gabber': 'D+5 B+1 L-1', 'ebm': 'D+2 B+3 L-1', 'electro': 'D+2 B+1',
-    'liquid': 'D+2 B+2 A+2', 'dubstep': 'D+2 B+4 L-1', 'triphop': 'D+1 B+2 A+1', 'idm': 'D+2 B+1',
+    'liquid': 'D+2 B+2 A+2', 'dubstep': 'D+2 B+4 L-1', 'triphop': 'D+1 B+2 C-1 L+1 A+1', 'idm': 'D+2 B+1', 'ukfunky': 'D+3 P+1 B+2 L-1',
     'ska': 'D+1 B+1 L+1', 'rocksteady': 'D+1 B+4 C-1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
     'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # cha-cha: the kit only ticks a rim, the percussion carries the rhythm
     'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',

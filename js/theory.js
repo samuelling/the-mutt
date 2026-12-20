@@ -55,10 +55,17 @@ export const TIMELINES = {
   tresillo: { n: 8, on: [0, 3, 6], label: 'tresillo (3+3+2)' },
   cinquillo: { n: 8, on: [0, 2, 3, 5, 6], label: 'cinquillo' },
   dembow: { n: 8, on: [3, 6], label: 'dembow' },
-  son32: { n: 16, on: [0, 3, 6, 10, 12], label: 'son clave 3-2' },
-  son23: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3' },
-  rumba32: { n: 16, on: [0, 3, 7, 10, 12], label: 'rumba clave' },
-  bossa: { n: 16, on: [0, 3, 6, 10, 13], label: 'bossa clave' },
+  // The claves are two-bar figures in the dancer's count, where the beat is the quarter note and the conga slap and
+  // the bass's last tumbao note fall on 2 and 4: one stroke per eighth or dotted eighth, over 32 steps. Held in 16
+  // steps they ran at twice the speed of everything else (found by the Latin family's research, docs/genome/latin.md).
+  son32: { n: 32, on: [0, 6, 12, 20, 24], label: 'son clave 3-2' },
+  son23: { n: 32, on: [4, 8, 16, 22, 28], label: 'son clave 2-3' },
+  rumba32: { n: 32, on: [0, 6, 14, 20, 24], label: 'rumba clave' },
+  bossa: { n: 32, on: [0, 6, 12, 20, 26], label: 'bossa clave' },
+  // the same claves compressed into one bar, for the styles still counted in half notes (Latin jazz and the New
+  // Orleans second line, until their families are checked); the same rhythm as before, kept so they do not change
+  son32h: { n: 16, on: [0, 3, 6, 10, 12], label: 'son clave 3-2 (one bar)' },
+  son23h: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3 (one bar)' },
   samba: { n: 16, on: [0, 2, 4, 5, 7, 9, 11, 13, 14], label: 'samba tamborim' },
   gahu: { n: 16, on: [0, 3, 6, 10, 14], label: 'gahu bell' },
   maqsum: { n: 16, on: [2, 6, 12], label: 'maqsum (teks)' },

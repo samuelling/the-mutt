@@ -48,7 +48,7 @@ TILT = {
     'dubtechno': -1.5, 'hardtechno': 0.5, 'trance': 1.5, 'psytrance': 1, 'electro': 0.5, 'gabber': 1,
     'jungle': 0.5, 'dnb': 0.5, 'liquid': 0.5, 'bigbeat': 0.5, 'ukfunky': 0.5, 'triphop': -1.5, 'idm': -1,
     'ska': 0, 'roots': -1.5, 'steppers': -1.5, 'dub': -2, 'dancehall': 0,
-    'salsa': 0.5, 'mambo': 0.5, 'bolero': -1, 'merengue': 0.5, 'bachata': 0.5, 'reggaeton': 0.5, 'bossa': -1, 'tango': -0.5, 'soca': 1, 'zouk': 1, 'steelband': 0.5, 'son': -0.5,
+    'salsa': 1, 'mambo': 0.5, 'bolero': -1, 'merengue': 0.5, 'bachata': 0.5, 'reggaeton': 0.5, 'bossa': -1, 'tango': -0.5, 'soca': 1, 'zouk': 1, 'steelband': 0.5, 'son': 0,
     'afrobeat': -0.5, 'afrobeats': 0.5, 'soukous': 0.5, 'ethiojazz': -1, 'gnawa': -0.5, 'desertblues': -0.5,
     'bebop': -0.5, 'modal': -1.5, 'latinjazz': -0.5, 'fusion': 0.5, 'manouche': -0.5, 'smoothjazz': 0.5,
     'delta': -2, 'gospel': 0, 'jbfunk': -0.5, 'pfunk': 0, 'secondline': -0.5, 'gogo': 0,
@@ -76,7 +76,7 @@ BAL = {
     'ska': 'D+1 B+1 L+1', 'rocksteady': 'D+1 B+4 C-1 L+1', 'dub': 'D+2 B+5 C-2 L-3', 'dancehall': 'D+2 B+3',
     'bolero': 'D-5 L+2 B+1', 'chacha': 'D-6 P+3 B+1 L+1',      # cha-cha: the kit only ticks a rim, the percussion carries the rhythm
     'bossa': 'D-3 B0 C+1 L+1', 'tango': 'D-2 C+1 L+2', 'reggaeton': 'D+2 B+2 P+1', 'samba': 'P+4 D-2 B+1 L+1', 'cumbia': 'P+2 D-1 B+1 L+1',
-    'bachata': 'P+2 D-2 B+1 L+2', 'soca': 'D+1 P+2 B+1 L+1', 'zouk': 'D+1 P+2 B+1 L+1', 'steelband': 'P+2 D-1 C+1 L+2',
+    'bachata': 'P+2 D-2 B+1 L+2', 'soca': 'D+1 P+2 B+1 L+1', 'zouk': 'D+1 P+2 B+1 L+1', 'steelband': 'P+2 D-1 C+1 L+2', 'son': 'P+1 D-2 B+1 C+1 L+1',
     'afrobeats': 'D+1 P+1 B+2', 'kora': 'L+2 C+1', 'mbira': 'L+2 C+1 P+1',
     'swing': 'D-2 B+1 L+2', 'fusion': 'B+1 L+2', 'smoothjazz': 'D-1 B+1 L+3', 'manouche': 'D-2 B+1 C+1 L+2',
     'delta': 'C+2 L+1', 'motown': 'P+3 B+2 L+1', 'jbfunk': 'D+1 B+2 C+1 L+1', 'pfunk': 'D+1 B+3 L+1', 'gospel': 'C+1 L+2 B+1', 'secondline': 'D+1 B+1 L+2', 'gogo': 'D+1 P+3 B+1 L+1',
@@ -154,7 +154,7 @@ def main() -> None:
     ref_fam = {f: v + PULL * (ref_all + STEP * TILT_FAM[f] - v) for f, v in med_fam.items()}
     print('where each part usually sits against the middle of its band (dB):', ' '.join(f'{r} {norm[r]:+.1f}' for r in ROLES))
     print(f'tilt (above 3.5 kHz against 150 Hz to 1.5 kHz), all styles {ref_all:+.1f} dB; family medians:', ' '.join(f'{f} {v:+.0f}' for f, v in med_fam.items()))
-    out, err_t, err_l, big = {}, [], [], []
+    out, err_t, err_l, big, faint = {}, [], [], [], []
     DEF = {'drums': 0.8, 'perc': 0.55, 'bass': 0.8, 'comp': 0.6, 'lead': 0.7, 'pad': 0.45}       # the level genes' defaults (js/genes.js)
     KG = {'drums': 'kDrums', 'perc': 'kPerc', 'bass': 'kBass', 'comp': 'kComp', 'lead': 'kLead', 'pad': 'kPad'}
     for i in G:
@@ -176,6 +176,12 @@ def main() -> None:
             # what the measurement would have read with those genes (it was taken with the old ones and the old trims)
             dt = want_tilt - (m['tilt'] + (new['xBright'] - g['xBright']) * 14 - g['kTilt'])
             d = {r: norm[r] + off.get(r, 0) - (v + db(bus(r, new[GENE[r]]) / bus(r, g[GENE[r]], g[KG[r]]))) for r, v in m['loud'].items()}
+        # A part that barely plays (a kit reduced to a few ticks, as in cha-cha-cha) measures far under where a whole
+        # part of its kind sits; raising it that far would only make its stray hits loud. A part that would need more
+        # than 12 dB up (before centring) is left untrimmed and out of the centring.
+        if len(d) >= 3:
+            for r in [r for r, v in d.items() if v - statistics.median(d.values()) > 12]:
+                faint.append(f'{i} {r}'); del d[r]
         centre = statistics.mean(d.values()) if d else 0
         d = {r: v - centre for r, v in d.items()}
         err_t.append((abs(dt), i, dt))
@@ -188,13 +194,15 @@ def main() -> None:
             new[KG[r]] = round(max(-8, min(8, v)) * 2) / 2
             big.append((abs(v), i, r, v))
         for r in ROLES:                                               # a part that was not in the songs measured keeps the trim it had
-            if r not in d and g[KG[r]]:
+            if r not in d and g[KG[r]] and f'{i} {r}' not in faint:
                 new[KG[r]] = g[KG[r]]
         out[i] = new
     for name, e, lim in (('tilt', err_t, 2.0), ('levels', err_l, 3.0)):
         a = sorted(x[0] for x in e)
         print(f"{name}: {'distance from target' if check else 'correction needed'}, median {a[len(a) // 2]:.1f} dB, 90th percentile {a[int(len(a) * 0.9)]:.1f} dB, beyond {lim} dB: {sum(x > lim for x in a)} of {len(a)}")
         print('   furthest:', ', '.join(f'{x[1]} {x[2]:+.1f}' for x in sorted(e, reverse=True)[:12]))
+    if faint:
+        print('parts too faint to trim (more than 12 dB under where such a part sits):', ', '.join(faint))
     if check:
         return
     head = ('// Each style\'s mix: its brightness gene and level genes (what the style is: tools/mixset.py holds the tables) and\n'

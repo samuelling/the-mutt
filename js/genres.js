@@ -219,44 +219,52 @@ g('dancehall', 'Dancehall', 'jamaican', { tempo: 96, sw16: 0.56, lag: 0, human: 
   mRep: 0.7, mRange: 0.3, xDelay: 0.2, xRev: 0.15, hContrast: 0.2, dFill: 0.25, dTom: 0.2, fThemes: 1, fBreak: 0.5, fMinutes: 3.5 });
 
 // =====================================================================================================
+// Counted with the dancer's step as the quarter note, so the conga slap and the bass's last tumbao note fall on beats 2
+// and 4, where the engine writes them. Salsa and mambo tempos are therefore the dancer's count (salsa 190), not the
+// half-note count of cut time (95). In this count the son, rumba and bossa claves span two bars, as js/theory.js now
+// holds them (32 steps). Checked style by style against written sources: docs/genome/latin.md.
 fam('latin', 'Latin / Caribbean', 20, {
   tempo: 96, human: 0.35,
   kDown: 0.1, kThree: 0, kAnt: 0.1, kEuc: 0.3, sBack: 0, sEuc: 0.2, sRim: 0.8, hDens: 0, hRide: 0.3, pEuc: 1, timeline: 'son32', pConga: 1, pBell: 0.7, pShaker: 0.5, pHand: 0.4,
   dFill: 0.5, dTom: 0.7, dCrash: 0.3, dPres: 0.6,
-  bDown: 0.25, bEuc: 0.9, bAnt: 0.8, bRest1: 0.6, bFifth: 0.7, bOct: 0.2, bLen: 0.7, bKick: 0, b8: 0.1, bReg: 0.3,
-  scale: 'minor', hPerBar: 2, hLoop: 2, hChords: 3, mFifth: 0.6, mPlagal: 0.6, mStep: 0.3, h7: 0.5, hDom: 0.8,
+  bDown: 0.25, bEuc: 0.9, bAnt: 0.3, bRest1: 0.6, bFifth: 0.7, bOct: 0.2, bLen: 0.7, bKick: 0, b8: 0.1, bReg: 0.3,
+  scale: 'minor', hPerBar: 1, hLoop: 4, hChords: 3, mFifth: 0.6, mPlagal: 0.6, mStep: 0.3, h7: 0.5, hDom: 0.8,
   cDown: 0.3, cEuc: 0.9, cAnt: 0.8, c8: 0.6, cArp: 0.6, cLen: 0.3, cVoice: 0.5, cReg: 0.65, cPad: 0.1,
   mPres: 0.7, mDens: 0.5, mSync: 0.8, mRest: 0.5, mMotif: 0.7, xRev: 0.25, vPerc: 0.85, vDrums: 0.5,
   fArch: 'song|jam', fThemes: 2, fBreak: 0.3
 });
-g('salsa', 'Salsa', 'latin');
-g('mambo', 'Mambo', 'latin', { tempo: 100, mMotif: 0.9, mRep: 0.3, hDom: 0.9, h7: 0.7, scale: 'major', timeline: 'son23' });
-g('chacha', 'Cha-cha-chá', 'latin', { tempo: 120, pBell: 1, pEuc: 0.3, pShaker: 0.7, pConga: 0.8, bDown: 0.9, bEuc: 0.3, bAnt: 0.3, bRest1: 0, hPerBar: 1, cEuc: 0.4, c8: 0.5,
-  timeline: 'son23', scale: 'major', kEuc: 0 });
-g('bolero', 'Bolero', 'latin', { tempo: 88, pEuc: 0.2, pShaker: 0.6, pConga: 0.5, pBell: 0, sRim: 0.5, sBack: 0.6, sEuc: 0, kEuc: 0, kDown: 0.5, bDown: 1, bRest1: 0, bEuc: 0.2, b8: 0.3, bAnt: 0.3, bLen: 0.8, cArp: 0.9, c8: 0.9, cEuc: 0, cAnt: 0.2, cLen: 0.7, hPerBar: 1, hLoop: 4, hChords: 4, h7: 0.4,
-  mPres: 0.9, mLong: 0.5, mDens: 0.4, mSync: 0.4, fArch: 'song', xRev: 0.4 });
-g('cumbia', 'Cumbia', 'latin', { tempo: 92, kDown: 1, kFour: 0.8, kEuc: 0, pShaker: 1, sRim: 0.3, sEuc: 0, pConga: 0.6, pHand: 0.3, timeline: 'tresillo', pEuc: 0.3, pBell: 0.3,
-  bDown: 1, bFour: 0.5, bFifth: 1, bRest1: 0, bEuc: 0.3, bAnt: 0.2, cOff8: 0.9, cDown: 0, cEuc: 0, cAnt: 0.1, c8: 0, cArp: 0, cLen: 0.2, hLoop: 2, hChords: 2, hPerBar: 0.5, dPres: 0.8 });
+g('salsa', 'Salsa', 'latin', { tempo: 190, timeline: 'son23', kEuc: 0.1, h9: 0.25, mDens: 0.41, xRev: 0.12, fPhrase: 16 });
+g('mambo', 'Mambo', 'latin', { tempo: 196, bRest1: 0.9, c8: 0.3, mMotif: 0.9, mRep: 0.3, mLong: 0.15, mDens: 0.38, hDom: 0.9, h7: 0.7, h9: 0.3, scale: 'major', timeline: 'son23',
+  fPhrase: 16, fMinutes: 2.9 });
+g('chacha', 'Cha-cha-chá', 'latin', { tempo: 120, pBell: 1, pEuc: 0.1, sEuc: 0, pShaker: 0.55, pConga: 0.8, bDown: 0.9, bEuc: 0.3, bRest1: 0, hLoop: 2, h7: 0.3, cDown: 0.9, cOff8: 0.75, cAnt: 0.4,
+  cArp: 0.3, cEuc: 0.4, c8: 0.25, mSync: 0.5, timeline: 'son23', scale: 'major', kEuc: 0, fThemes: 3, fFade: 0.1 });
+g('bolero', 'Bolero', 'latin', { tempo: 100, dPres: 0.3, pEuc: 0.2, pShaker: 0.6, pConga: 0.5, pBell: 0, sRim: 0.5, sBack: 0.6, sEuc: 0, kEuc: 0, kDown: 0.5, kThree: 0.5, bDown: 1, bRest1: 0, bEuc: 0.2, b8: 0.3, bLen: 0.8,
+  cArp: 0.9, c8: 0.9, cEuc: 0, cAnt: 0.2, cLen: 0.7, cPad: 0.22, hChords: 4, h7: 0.4, h9: 0.25, hSecDom: 0.4, mPres: 0.9, mLong: 0.5, mDens: 0.4, mSync: 0.4, mOrn: 0.25, fArch: 'song*2|aaba', fMinutes: 3, xRev: 0.4 });
+g('cumbia', 'Cumbia', 'latin', { tempo: 92, kDown: 1, kFour: 1, kEuc: 0, pShaker: 1, sRim: 0.3, sEuc: 0, pConga: 0.6, pHand: 0.3, timeline: 'tresillo', pEuc: 0.3, pBell: 0.3,
+  bDown: 1, bFour: 0.8, bFifth: 1, bRest1: 0, bEuc: 0.5, bAnt: 0.5, cOff8: 0.9, cDown: 0, cEuc: 0, cAnt: 0.1, c8: 0, cArp: 0, cLen: 0.2, scale: 'major', h7: 0.2, hChords: 2, hPerBar: 0.5, dPres: 0.8, fMinutes: 3.4 });
 g('merengue', 'Merengue', 'latin', { tempo: 150, kDown: 1, kFour: 1, kEuc: 0, sBack: 0.2, sEuc: 0, pShaker: 1, pConga: 0.7, pHand: 0.6, pEuc: 0, pBell: 0.2,
-  bDown: 1, bFour: 0.4, bFifth: 0.9, bEuc: 0, bRest1: 0, bAnt: 0.1, c16: 0.8, cArp: 0.8, cLen: 0.2, cEuc: 0.2, mDens: 0.8, mArp: 0.5, scale: 'major', hPerBar: 0.5, hLoop: 4, hChords: 2, hDom: 1, mFifth: 0.8, dPres: 0.8 });
-g('bachata', 'Bachata', 'latin', { tempo: 128, pHand: 0.9, pShaker: 0.8, pEuc: 0, pConga: 0.2, pBell: 0, kDown: 0.6, kThree: 0.6, kEuc: 0, sRim: 0.2, sEuc: 0, bDown: 1, bEuc: 0.5, bAnt: 0.3, bRest1: 0, bFifth: 0.7, cArp: 1, c8: 1, cEuc: 0, cAnt: 0.2, cLen: 0.5, mDens: 0.6, mOrn: 0.3, mReg: 0.7,
-  hPerBar: 1, hLoop: 4, hChords: 4, mFifth: 0.6, mPlagal: 0.5, fArch: 'song' });
-g('reggaeton', 'Reggaeton', 'latin', { tempo: 94, human: 0.05, kDown: 1, kFour: 1, kEuc: 0, sEuc: 1, timeline: 'dembow', sClap: 0.2, sRim: 0.2, hDens: 0.5, hRide: 0, bKick: 0.7, bDown: 1, bEuc: 0.3, bRest1: 0, bAnt: 0.3, bLen: 0.7, hLoop: 4, hChords: 4, hPerBar: 1, cAnt: 0.5, cArp: 0.4, cEuc: 0.3, c8: 0.2, mRep: 0.4, mPres: 0.6,
-  pEuc: 0, pConga: 0.1, pShaker: 0.3, pBell: 0, pHand: 0, xRev: 0.3, fArch: 'song|track', dPres: 1, vDrums: 0.8, dTom: 0.2, dFill: 0.3 });
-g('bossa', 'Bossa nova', 'latin', { tempo: 127, human: 0.4, kDown: 1, kThree: 1, kAnt: 0.28, kEuc: 0, sRim: 1, sEuc: 1, timeline: 'bossa', hDens: 0.66, hRide: 0, hAcc: 0.3, pShaker: 0.5, pConga: 0, pBell: 0, pEuc: 0, pHand: 0,
-  bDown: 1, bKick: 1, bFifth: 1, bEuc: 0, bRest1: 0, bAnt: 0.2, bLen: 0.7, cEuc: 0.6, cAnt: 0.7, cDown: 0.6, c8: 0, cArp: 0.1, cLen: 0.45, cVoice: 0.6,
-  h7: 1, h9: 0.8, mFifth: 0.9, hSecDom: 0.4, scale: 'major', hPerBar: 1, hLoop: 8, hChords: 6, mDens: 0.35, mLong: 0.5, mSync: 0.7, xRev: 0.3, dFill: 0.15, vDrums: 0.5, dPres: 0.9, fArch: 'song|aaba' });
-g('samba', 'Samba', 'latin', { tempo: 100, sw16: 0.56, kDown: 1, kThree: 1, kAnt: 0.3, kEuc: 0, pEuc: 1, timeline: 'samba', pShaker: 1, pHand: 0.6, pBell: 0.5, pConga: 0.3, sGhost: 0.7, sRim: 0, sEuc: 0, hRide: 0,
-  bKick: 1, bDown: 1, bFifth: 1, bAnt: 0.4, bEuc: 0, bRest1: 0, c16: 0.8, cAnt: 0.7, cEuc: 0.3, cArp: 0.2, cLen: 0.25,
-  scale: 'major', h7: 0.7, mFifth: 0.8, hSecDom: 0.4, hPerBar: 1, hChords: 5, hLoop: 4, mDens: 0.6, vPerc: 1, dPres: 0.8 });
-g('baiao', 'Baião / forró', 'latin', { tempo: 100, kDown: 1, kEuc: 1, timeline: 'tresillo', pShaker: 0.9, pEuc: 0, pConga: 0, pBell: 0, pHand: 0.3, sRim: 0.5, sAnt: 0.4, sEuc: 0, hRide: 0,
-  bEuc: 1, bDown: 1, bFifth: 0.8, bRest1: 0, scale: 'mixo', hDrone: 0.3, hChords: 2, hLoop: 2, hPerBar: 0.5, c8: 0.6, cAnt: 0.6, cEuc: 0.5, cArp: 0.2, mDens: 0.7, mOrn: 0.3, dPres: 0.8 });
-g('tango', 'Tango', 'latin', { tempo: 120, dPres: 0, pEuc: 0, pConga: 0, pBell: 0, pShaker: 0, pHand: 0, cFour: 1, cLen: 0.2, cAnt: 0.3, cEuc: 0, c8: 0, cArp: 0, cDown: 1,
-  bFour: 1, bDown: 1, bEuc: 0, bRest1: 0, bLen: 0.3, bWalk: 0.3, bChrom: 0.4, bAnt: 0.2, scale: 'harmonic', mFifth: 0.8, hDom: 1, hSecDom: 0.3, h7: 0.5, hPerBar: 1, hLoop: 8, hChords: 5, mPres: 1, mDens: 0.5, mOrn: 0.4, mLong: 0.4, mStepw: 0.6, mRange: 0.7, mSync: 0.5, cPad: 0.3, fArch: 'song', dyn: 0.9, human: 0.4, fContrast: 0.8, fThemes: 3 });
-g('soca', 'Soca / calypso', 'latin', { tempo: 125, kDown: 1, kFour: 1, kEuc: 0, sBack: 0.2, sEuc: 1, timeline: 'dembow', sRim: 0.1, hDens: 1, hRide: 0, pBell: 0.7, pShaker: 0.6, pConga: 0.4, pEuc: 0, bDown: 1, bEuc: 0.6, bAnt: 0.5, bOct: 0.3, bRest1: 0, scale: 'major', hLoop: 2, hChords: 3, hPerBar: 1, mPlagal: 0.7, cAnt: 0.7, cOff8: 0.4, cEuc: 0.3, mDens: 0.6, mRep: 0.3, vPerc: 0.7, dPres: 1, vDrums: 0.75 });
-g('zouk', 'Zouk / kompa', 'latin', { tempo: 118, kDown: 1, kFour: 1, kEuc: 0, sRim: 0.8, sEuc: 0.8, timeline: 'cinquillo', hDens: 0.66, hOpen: 0.3, hRide: 0, pBell: 0.6, pShaker: 0.5, pConga: 0.3, pEuc: 0,
-  bDown: 1, bEuc: 0.5, bAnt: 0.4, bRest1: 0, cArp: 0.6, c16: 0.5, cLen: 0.3, cAnt: 0.5, cEuc: 0.3, scale: 'major', h7: 0.5,
-  hLoop: 4, hChords: 4, hPerBar: 1, mDens: 0.5, xRev: 0.35, dPres: 1, vDrums: 0.7 });
+  bDown: 1, bFour: 0.85, bFifth: 0.9, bEuc: 0, bRest1: 0, bAnt: 0.1, c16: 0.8, cArp: 0.8, cLen: 0.2, cEuc: 0.2, mDens: 0.8, mArp: 0.7, mMotif: 0.85, scale: 'major', hPerBar: 0.5, hChords: 2, hDom: 1, hBorrow: 0, mFifth: 0.8, dPres: 0.8,
+  fArch: 'song' });
+g('bachata', 'Bachata', 'latin', { tempo: 128, dPres: 0.05, pHand: 0.9, pShaker: 0.8, pEuc: 0, pConga: 0.2, pBell: 0, kDown: 0.95, kThree: 0.95, kEuc: 0, sRim: 0.2, sEuc: 0, bDown: 1, bKick: 0.9, bEuc: 0.5, bRest1: 0, bFifth: 0.7,
+  cArp: 0.5, c8: 1, cEuc: 0, cAnt: 0.2, cLen: 0.3, mDens: 0.6, mOrn: 0.5, mReg: 0.7, mSync: 0.5, mArp: 0.4, hChords: 4, mFifth: 0.6, mPlagal: 0.5, fArch: 'song', fMinutes: 3.8 });
+g('reggaeton', 'Reggaeton', 'latin', { tempo: 94, human: 0.05, kDown: 1, kFour: 1, kEuc: 0, sEuc: 1, timeline: 'dembow', sClap: 0.2, sRim: 0.2, hDens: 0.4, hRide: 0, bKick: 0.7, bDown: 1, bEuc: 0.3, bRest1: 0, bLen: 0.7, hChords: 4, hDom: 0.3, mThird: 0.4, cAnt: 0.5, cArp: 0.4, cEuc: 0.3, c8: 0.2, mRep: 0.4, mPres: 0.6,
+  pEuc: 0.4, pConga: 0.1, pShaker: 0.6, pBell: 0, pHand: 0, xRev: 0.3, fArch: 'song*3|track', fMinutes: 3.3, dPres: 1, vDrums: 0.8, dTom: 0.2, dFill: 0.3 });
+g('bossa', 'Bossa nova', 'latin', { tempo: 127, human: 0.4, kDown: 1, kThree: 1, kAnt: 0.28, kEuc: 0, sRim: 1, sEuc: 1, timeline: 'bossa', hDens: 0.72, hRide: 0, hAcc: 0.3, pShaker: 0.6, pConga: 0, pBell: 0, pEuc: 0, pHand: 0,
+  bDown: 1, bKick: 1, bFifth: 1, bEuc: 0, bRest1: 0, bAnt: 0.2, bLen: 0.7, cEuc: 0.6, cAnt: 0.7, cDown: 0.6, c8: 0, cArp: 0.1, cLen: 0.45, cVoice: 0.6, cPad: 0.16,
+  h7: 1, h9: 0.8, mFifth: 0.9, hSecDom: 0.4, hBorrow: 0.25, scale: 'major', hLoop: 8, hChords: 6, mDens: 0.35, mLong: 0.5, mSync: 0.7, xRev: 0.3, dFill: 0.15, vDrums: 0.5, dPres: 0.9, fArch: 'song|aaba', fMinutes: 2.6 });
+g('samba', 'Samba', 'latin', { tempo: 110, kDown: 1, kThree: 1, kFour: 1, kAnt: 0.1, kEuc: 0, pEuc: 1, timeline: 'samba*2|euclid', eucK: 7, eucN: 16, eucRot: 10, pShaker: 1, pHand: 0.6, pBell: 0.5, pConga: 0, sGhost: 0.7, sRim: 0, sEuc: 0, hRide: 0,
+  bKick: 1, bDown: 1, bFifth: 1, bAnt: 0.4, bEuc: 0, bRest1: 0, bLen: 0.4, c16: 0.8, cAnt: 0.7, cEuc: 0.3, cArp: 0.2, cLen: 0.25,
+  scale: 'major', h7: 0.4, mFifth: 0.8, hSecDom: 0.4, hPerBar: 2, hChords: 5, hLoop: 8, mDens: 0.6, vPerc: 1, dPres: 0.8, fArch: 'song' });
+g('baiao', 'Baião / forró', 'latin', { tempo: 96, kDown: 1, kEuc: 1, timeline: 'tresillo', pShaker: 0.9, pEuc: 0, pConga: 0, pBell: 0, pHand: 0.3, sRim: 0.9, sAnt: 0.4, sEuc: 0, hRide: 0, hDens: 1, hOpen: 0.8, hAcc: 0.2,
+  bEuc: 0, bKick: 0.9, bDown: 1, bFifth: 0.8, bRest1: 0, scale: 'mixo', hDrone: 0.3, hDom7: 0.4, c8: 0.6, cAnt: 0.6, cEuc: 0.5, cArp: 0.2, mDens: 0.7, mOrn: 0.3, mRep: 0.3, mArp: 0.25, dPres: 0.8, fMinutes: 2.7 });
+g('tango', 'Tango', 'latin', { tempo: 124, dPres: 0, pEuc: 0, pConga: 0, pBell: 0, pShaker: 0, pHand: 0, cFour: 1, cLen: 0.2, cAnt: 0.3, cEuc: 0, c8: 0, cArp: 0, cDown: 1,
+  bFour: 1, bDown: 1, bEuc: 0.15, bRest1: 0, bLen: 0.3, bWalk: 0.3, bChrom: 0.4, bAnt: 0.2, scale: 'harmonic', mFifth: 0.8, hDom: 1, hSecDom: 0.45, hBorrow: 0.2, hContrast: 0.7, h7: 0.5, hLoop: 8, hChords: 5, mPres: 1, mDens: 0.5, mOrn: 0.4, mLong: 0.4, mStepw: 0.6, mRange: 0.7, mSync: 0.5, cPad: 0.3,
+  fArch: 'song', fPhrase: 16, fFade: 0, fMinutes: 2.6, dyn: 0.9, human: 0.4, fContrast: 0.8, fThemes: 2.5 });
+g('soca', 'Soca / calypso', 'latin', { tempo: 125, kDown: 1, kFour: 1, kEuc: 0, sBack: 0.2, sEuc: 1, timeline: 'dembow', sRim: 0.1, hDens: 0.66, hOff: 0.6, hRide: 0, pBell: 0.7, pShaker: 0.6, pConga: 0.4, pEuc: 0, bDown: 1, bFour: 0.5, bEuc: 0.6, bAnt: 0.5, bOct: 0.3, bWalk: 0.3, bRest1: 0,
+  scale: 'major', h7: 0.25, mPlagal: 0.7, cAnt: 0.7, cOff8: 0.8, c8: 0.3, cArp: 0.15, cEuc: 0.3, mDens: 0.6, mRep: 0.3, vPerc: 0.7, dPres: 1, vDrums: 0.75 });
+g('zouk', 'Zouk / kompa', 'latin', { tempo: 108, kDown: 1, kFour: 1, kEuc: 0, sRim: 0.8, sEuc: 0.8, timeline: 'cinquillo', hDens: 0.85, hOpen: 0.3, hRide: 0, pBell: 0.6, pShaker: 0.5, pConga: 0.55, pEuc: 0,
+  bDown: 1, bEuc: 0.5, bAnt: 0.4, bWalk: 0.3, bRest1: 0, cArp: 0.6, c16: 0.5, cLen: 0.3, cAnt: 0.5, cEuc: 0.3, scale: 'major', h7: 0.5,
+  mDens: 0.5, xRev: 0.35, dPres: 1, vDrums: 0.7, fMinutes: 4 });
 
 // =====================================================================================================
 fam('african', 'African', 45, {
@@ -271,7 +279,7 @@ fam('african', 'African', 45, {
 });
 g('afrobeat', 'Afrobeat', 'african');
 g('highlife', 'Highlife', 'african', { tempo: 118, scale: 'major', hChords: 3, hPerBar: 1, mFifth: 0.5, mPlagal: 0.7, hDom: 0.7, hDrone: 0, h7: 0.2, cArp: 0.9, c16: 0.6, c8: 0.8,
-  timeline: 'son32', kFour: 0.5, sAnt: 0.3, sGhost: 0.3, mDens: 0.6, mStepw: 0.8, mPenta: 0.5, bDown: 1, bEuc: 0.4, bAnt: 0.5, bFifth: 0.7, b16: 0.1, fArch: 'song|jam' });
+  timeline: 'son32h', kFour: 0.5, sAnt: 0.3, sGhost: 0.3, mDens: 0.6, mStepw: 0.8, mPenta: 0.5, bDown: 1, bEuc: 0.4, bAnt: 0.5, bFifth: 0.7, b16: 0.1, fArch: 'song|jam' });
 g('afrobeats', 'Afrobeats', 'african', { tempo: 104, sw16: 0.5, human: 0.1, kEuc: 1, timeline: 'tresillo', kAnt: 0.2, kThree: 0, kOff8: 0, sBack: 0, sEuc: 0.7, sRim: 0.7, sClap: 0.4, sAnt: 0.1, sGhost: 0.1, hDens: 0.66, hOff: 0.3,
   pShaker: 0.8, pHand: 0.4, pConga: 0.3, pEuc: 0, bKick: 0.9, bLen: 0.6, bAnt: 0.4, b16: 0, b8: 0.1,
   scale: 'minor', hChords: 4, hPerBar: 1, hDrone: 0, h7: 0.6, cArp: 0.4, cAnt: 0.6, c16: 0.2, cLen: 0.4, mDens: 0.4, mOrn: 0.2, cPad: 0.4, xRev: 0.35, fArch: 'song', fLayer: 0.4 });
@@ -302,7 +310,7 @@ g('modal', 'Modal / cool jazz', 'jazz', { tempo: 132, scale: 'dorian', hPerBar: 
   mDens: 0.4, mLong: 0.5, mRest: 0.6, mPenta: 0.4, bWalk: 0.8, bPedal: 0.3, xRev: 0.4 });
 g('hardbop', 'Hard bop', 'jazz', { tempo: 170, hBlues: 0.4, mBlue: 0.7, mPenta: 0.4, sBack: 0.4, mMotif: 0.5, mPlagal: 0.5 });
 g('jazzwaltz', 'Jazz waltz', 'jazz', { tempo: 150, meter: '3/4' });
-g('latinjazz', 'Latin jazz', 'jazz', { tempo: 100, sw8: 0.5, hRide: 0.6, pEuc: 1, timeline: 'son23', pConga: 1, pShaker: 0.4, kEuc: 0.3, kDown: 0.1, sRim: 0.8, sEuc: 0.3, sBack: 0, sAnt: 0.2,
+g('latinjazz', 'Latin jazz', 'jazz', { tempo: 100, sw8: 0.5, hRide: 0.6, pEuc: 1, timeline: 'son23h', pConga: 1, pShaker: 0.4, kEuc: 0.3, kDown: 0.1, sRim: 0.8, sEuc: 0.3, sBack: 0, sAnt: 0.2,
   bEuc: 0.9, bAnt: 0.8, bRest1: 0.5, bFour: 0, bWalk: 0.2, cEuc: 0.8, cAnt: 0.8, c8: 0.4, hPerBar: 2, mSync: 0.8, h9: 0.8, vPerc: 0.8 });
 g('fusion', 'Jazz fusion', 'jazz', { xDrive: 0.25, tempo: 112, sw8: 0.5, sw16: 0.52, lag: 0, kDown: 1, kAnt: 0.7, kOff8: 0.3, kFour: 0, sBack: 0.9, sGhost: 0.7, sAnt: 0.3, hDens: 1, hOpen: 0.3, hRide: 0.3, bFour: 0, b16: 0.6, bAnt: 0.6, bKick: 0.7, bOct: 0.5, bWalk: 0.2, bLen: 0.4, cAnt: 0.8, c16: 0.3,
   scale: 'dorian', hPerBar: 0.5, hChords: 4, mThird: 0.6, mStep: 0.5, mFifth: 0.3, hSus: 0.5, h9: 0.9, hSecDom: 0.2, mDens: 0.7, mSeq: 0.4, mRange: 0.9,
@@ -338,7 +346,7 @@ g('jbfunk', 'Funk', 'blues', { tempo: 108, sw8: 0.5, sw16: 0.52, lag: 0, kAnt: 0
   fArch: 'jam|song', fPhrase: 8, fBreak: 0.6, dFill: 0.3, dVar: 0.2, xRev: 0.15, xDrive: 0.15, fThemes: 2 });
 g('pfunk', 'P-funk', 'blues', { tempo: 100, sw8: 0.5, sw16: 0.54, lag: 0.4, b16: 0.4, bAnt: 0.6, bOct: 0.5, bLen: 0.6, bFour: 0, b8: 0.2, bWalk: 0.1, kAnt: 0.5, sClap: 0.8, hOpen: 0.3, hRide: 0, c16: 0.5, cAnt: 0.6, c8: 0.2, mLong: 0.5, mOrn: 0.5, mReg: 0.8, mDens: 0.4, cPad: 0.5,
   scale: 'dorian', hDrone: 0.6, h9: 0.8, hDom7: 0.5, hBlues: 0, hLoop: 4, hPerBar: 0.5, hChords: 2, fArch: 'jam|song', fPhrase: 8, xRev: 0.3, xDrive: 0.2, fThemes: 2 });
-g('secondline', 'New Orleans second line', 'blues', { tempo: 100, sw8: 0.5, sw16: 0.6, kEuc: 0.9, timeline: 'son32', kThree: 0.2, sGhost: 1, sAnt: 0.7, sBack: 0.6, sEuc: 0.5, hDens: 0.2, hRide: 0, pBell: 0.4, pTamb: 0.5, bEuc: 0.6, bAnt: 0.5, bFifth: 0.8, bFour: 0.3, b8: 0.2, bLen: 0.5, bWalk: 0.3, mDens: 0.6, mMotif: 0.8, mBlue: 0.6, cAnt: 0.7, cLen: 0.25, c8: 0.2, hBlues: 0.5, hDom7: 0.7, dVar: 0.6, xDrive: 0.1 });
+g('secondline', 'New Orleans second line', 'blues', { tempo: 100, sw8: 0.5, sw16: 0.6, kEuc: 0.9, timeline: 'son32h', kThree: 0.2, sGhost: 1, sAnt: 0.7, sBack: 0.6, sEuc: 0.5, hDens: 0.2, hRide: 0, pBell: 0.4, pTamb: 0.5, bEuc: 0.6, bAnt: 0.5, bFifth: 0.8, bFour: 0.3, b8: 0.2, bLen: 0.5, bWalk: 0.3, mDens: 0.6, mMotif: 0.8, mBlue: 0.6, cAnt: 0.7, cLen: 0.25, c8: 0.2, hBlues: 0.5, hDom7: 0.7, dVar: 0.6, xDrive: 0.1 });
 g('gogo', 'Go-go', 'blues', { tempo: 88, sw8: 0.5, sw16: 0.62, kAnt: 0.7, kOff8: 0.4, kThree: 0.4, sGhost: 0.6, hDens: 1, hOpen: 0.3, hRide: 0, pConga: 1, pHand: 0.8, pBell: 0.7, pTamb: 0.3, b16: 0.4, bAnt: 0.6, bKick: 0.7, bFour: 0, b8: 0.3, bWalk: 0.1, scale: 'dorian', hDrone: 0.7, h9: 0.7, hDom7: 0.5, hBlues: 0, hLoop: 4, hPerBar: 0.5, hChords: 2, c16: 0.6, cAnt: 0.7, c8: 0.2, cLen: 0.2, mMotif: 1, fPhrase: 8, vPerc: 0.9, xDrive: 0.15 });
 
 // =====================================================================================================
@@ -608,8 +616,8 @@ g('kora', 'Mande kora', 'african', { tempo: 104, meter: '12/8', sw8: 0.5, dPres:
 g('mbira', 'Shona mbira', 'african', { tempo: 120, meter: '12/8', sw8: 0.5, dPres: 0, pShaker: 1, pEuc: 0, pConga: 0, pHand: 0, vPerc: 0.6,
   bPres: 0.6, bDown: 1, bLen: 0.5, b16: 0, bFifth: 0.5, scale: 'mixo', hChords: 3, hPerBar: 0.5, hLoop: 4, hDrone: 0, h7: 0, mStep: 0.5, mPlagal: 0.6, cArp: 1, c8: 1, c16: 0, cAnt: 0.6, cLen: 0.5, cPres: 1, cPad: 0, mDens: 0.55, mMotif: 0.95, mRep: 0.4, mPenta: 0.6,
   fArch: 'jam', fLayer: 0.8, fMinutes: 3 });
-g('steelband', 'Steelband (calypso)', 'latin', { tempo: 112, kDown: 1, kFour: 0.6, kEuc: 0, sBack: 0.6, sEuc: 0.4, timeline: 'son32', hDens: 0.66, pBell: 0.8, pShaker: 0.6, pConga: 0.3, pEuc: 0, dPres: 0.8, bDown: 1, bEuc: 0.5, bAnt: 0.4, bRest1: 0, scale: 'major', hChords: 3, hPerBar: 1, hLoop: 4, mPlagal: 0.7, hDom: 0.8, cArp: 0.6, c8: 0.8, c16: 0.4, cAnt: 0.5, cEuc: 0, cPad: 0, mDens: 0.7, mRep: 0.3, mOrn: 0.3, mSync: 0.5, fArch: 'song' });
-g('son', 'Son cubano', 'latin', { tempo: 96, timeline: 'son23', dPres: 0, pConga: 0.6, pBell: 0.6, pEuc: 1, pShaker: 0.6, bEuc: 1, bAnt: 0.7, bRest1: 0.8, cEuc: 0.8, c8: 0.6, cArp: 0.6, cLen: 0.3, scale: 'major', hDom: 0.9, hChords: 3, hPerBar: 1, mDens: 0.55, fArch: 'song' });
+g('steelband', 'Steelband (calypso)', 'latin', { tempo: 112, kDown: 1, kFour: 0.9, kEuc: 0, sBack: 0.6, sEuc: 0.4, timeline: 'son32', hDens: 0.66, pBell: 0.8, pShaker: 0.6, pConga: 0.3, pEuc: 0, dPres: 0.8, bDown: 1, bEuc: 0.8, bAnt: 0.4, bRest1: 0, scale: 'major', h7: 0.25, hLift: 0.6, mPlagal: 0.7, hDom: 0.8, cArp: 0.6, c8: 0.3, c16: 0.7, cOff8: 0.85, cAnt: 0.5, cEuc: 0, cPad: 0, mDens: 0.7, mRep: 0.3, mOrn: 0.3, mSync: 0.5, fArch: 'song', fMinutes: 3.5, fFade: 0.05 });
+g('son', 'Son cubano', 'latin', { tempo: 96, timeline: 'son23', dPres: 0, pConga: 0.4, pBell: 0.4, pEuc: 1, pShaker: 0.55, bEuc: 1, bRest1: 0.8, cEuc: 0.8, c8: 0.6, cArp: 0.6, cLen: 0.3, scale: 'major', hDom: 0.9, hTonic: 0.8, mThird: 0.05, h7: 0.3, mDens: 0.55, mRange: 0.35, fArch: 'song', fMinutes: 3.2 });
 g('hawaiian', 'Hawaiian steel guitar', 'country', { tempo: 84, sw8: 0.62, dPres: 0.4, kThree: 0.4, sRim: 0.7, hDens: 0.3, bFour: 0.4, cArp: 0.4, cBack: 0.6, c8: 0.4, mLong: 0.6, mOrn: 0.5, mBlue: 0.2, scale: 'major', h7: 0.5, hSecDom: 0.6, mFifth: 0.9, fArch: 'song' });
 g('pipeband', 'Pipe band', 'country', { tempo: 96, meter: '6/8', sw8: 0.5, human: 0.15, dPres: 1, kDown: 1, kThree: 0.6, kFour: 0.5, sBack: 0.4, sFour: 0.6, sGhost: 0.9, sAnt: 0.6, hDens: 0, dFill: 0.7, dTom: 0.6,
   bPres: 0, cPres: 0, cPad: 1, vPad: 0.6, hDrone: 1, hChords: 1, hPower: 1, scale: 'mixo', mDens: 0.85, mOrn: 1, mStepw: 0.7, mRest: 0.05, mMotif: 0.8, mBlue: 0, fArch: 'song', fLayer: 0.4 });

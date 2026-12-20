@@ -80,6 +80,13 @@
         <label>Seed <input id="seed" size="8" maxlength="8" spellcheck="false" autocomplete="off"></label>
         <button id="reroll">New seed</button>
       </div>
+      <div class="seedBox">
+        <span>Sound</span>
+        <div class="seg" id="sound" role="group" aria-label="Sound">
+          <button data-s="16" title="Every style on one small sampler, after a 1990s game console's sound chip">16-bit</button>
+          <button data-s="studio" title="The instruments the project began with: recorded sample sets and synthesis models">Studio</button>
+        </div>
+      </div>
     </div>
     <div class="status" id="status" role="status"></div>
     <div class="timeline" id="timeline"></div>
@@ -112,7 +119,7 @@
   <p>Nothing here is a stored pattern, loop or chord chart. Each of the 185 styles is a genome: about 150 rule settings such as "kick on every beat", "roots fall by fifths" or "lead stays pentatonic". A shared composer reads the settings and a 32-bit seed and writes the song: form, chords, drums, bass, comping, lead.</p>
   <p>The matrix decides whose settings each layer reads. Pins in a column share a fixed total, so adding a third style takes weight from the other two. Numbers are averaged; choices such as instruments or meter are drawn by weight.</p>
   <p>Every decision asks for a random number by name, so the same decision always gets the same number. A drum hit sounds when its number is under the odds the genome gives it. Slide a pin and hits switch on and off one at a time; nothing reshuffles.</p>
-  <p>Instruments are the MEGAjam library and Acoustic, plus Pluck, a plucked-string model written for this. Drum and percussion samples are CC0 (Versilian Studios, Sample Pi, Meadowlark); details are in the repo.</p>
+  <p>By default every style plays through one 16-bit band: a small sampler after a 1990s game console's sound chip, so the styles share one sound and differ in what they play. The Sound switch under Listen brings back the studio instruments: the MEGAjam library, Acoustic and the models written for this project, with CC0 drum and percussion samples (Versilian Studios, Sample Pi, Meadowlark). Details are in the repo.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 

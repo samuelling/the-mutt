@@ -17,6 +17,14 @@ const { chromium } = require('playwright');
   await page.click('#motionType [data-m="trade"]'); await page.waitForTimeout(1500);
   console.log('after edits: playing', await page.evaluate(() => __mutt.player.playing), 'mods', await page.evaluate(() => __mutt.patch.mods.length), 'hash', (await page.evaluate(() => location.hash)).slice(0, 110));
   await page.screenshot({ path: '/tmp/ui-playing.png', fullPage: true });
+  // the Sound switch while playing: the band changes, the trims change with it, and the song plays on from where it was
+  const band = () => page.evaluate(() => ({ sound: __mutt.player.rig.sound, playing: __mutt.player.playing, beat: +__mutt.player.beat.toFixed(1), url: location.search, on: document.querySelector('#sound .on').dataset.s, ids: [...__mutt.player.rig.tracks.values()].map((t) => t.id).join(',') }));
+  const b0 = await band();
+  await page.click('#sound [data-s="studio"]'); await page.waitForFunction(() => __mutt.player.rig.sound === 'studio' && __mutt.player.playing, null, { timeout: 60000 }); await page.waitForTimeout(1500);
+  const b1 = await band(), now1 = (await page.textContent('#now')).slice(0, 100);
+  await page.click('#sound [data-s="16"]'); await page.waitForFunction(() => __mutt.player.rig.sound === '16' && __mutt.player.playing, null, { timeout: 60000 }); await page.waitForTimeout(1500);
+  const b2 = await band();
+  console.log('sound switch', `${b0.sound}@${b0.beat} -> ${b1.sound}@${b1.beat} (url ${b1.url}, button ${b1.on}, playing ${b1.playing}, engines ${b1.ids.split(',')[0]}) -> ${b2.sound}@${b2.beat} (url '${b2.url}', playing ${b2.playing}, engines ${b2.ids.split(',')[0]}) | studio now: ${now1}`);
   await page.click('#play');
   await page.click('[data-view="workshop"]'); await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/ui-workshop.png', fullPage: true });
   await page.click('[data-view="audition"]'); await page.waitForTimeout(200);

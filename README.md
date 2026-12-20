@@ -16,7 +16,7 @@ The only stored musical facts are some timelines (son and rumba clave, tresillo,
 
 ### One 16-bit band
 
-Every style plays through the same small sampler, built after the sound chip of a 1990s console (`instruments/spc.js`). The styles still say who is in their band (an upright or a Precision bass, a Rhodes or a piano, a koto or a sitar; `js/bands.js`), and `js/sixteen.js` voices each of those on one of 68 instrument samples, 12 drum kits and 13 percussion sets. So the styles differ in what is played and not in how it was recorded: one sonic language, 185 grammars. The sections below on instruments describe the studio instruments, which are still there: add `?sound=studio` to the address to hear the band on them (their per-style mix is no longer maintained).
+Every style plays through the same small sampler, built after the sound chip of a 1990s console (`instruments/spc.js`). The styles still say who is in their band (an upright or a Precision bass, a Rhodes or a piano, a koto or a sitar; `js/bands.js`), and `js/sixteen.js` voices each of those on one of 68 instrument samples, 12 drum kits and 13 percussion sets. So the styles differ in what is played and not in how it was recorded: one sonic language, 185 grammars. The sections below on instruments describe the studio instruments, which are still there: the Sound switch under Listen (16-bit or Studio) changes the band while the song plays on, and the choice is remembered (`?sound=studio` in the address does the same, for a link). Each band has its own loudness trims (`js/levels.js`, `js/levels_studio.js`) and its own per-style mix trims (`js/mixes.js`, `js/mixes_studio.js`). The studio set is frozen as last measured before the 16-bit band became the default, so families checked since then (breaks, techno / trance) are mixed approximately on the studio instruments.
 
 What is kept from the console chip: each instrument is one short sample (the note as it was struck or blown, then a loop of a whole number of periods held for as long as the note lasts) played faster or slower for pitch; drums are one-shots; samples are stored in the chip's 4-bit codec (BRR, 16 samples in 9 bytes) at 8 to 32 kHz; voices are mixed at 32 kHz and read between sample points with a four-point Gaussian interpolation, a low-pass that moves with the note and gives the machine its warmth; each voice has a volume envelope and nothing else; the room is an echo with a low-pass in its feedback, where the studio band has a convolution reverb. What is not kept: the chip's eight voices and its 64 KB of memory (the bank is 1.4 MB, most of it the percussion of 185 styles).
 
@@ -55,6 +55,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `js/bands.js` | the band for every style: which instruments play each of its six parts, one row per style |
 | `js/blend.js` | matrix, modulation, blending, share links |
 | `js/form.js`, `harmony.js`, `rhythm.js`, `lines.js`, `compose.js` | the composer |
+| `js/sound.js` | which band plays (16-bit or studio): the Sound switch, `?sound=`, the remembered choice |
 | `js/audio.js`, `js/levels.js`, `js/levels_studio.js` | instrument host, mixer, player, offline render, loudness trims (16-bit band; studio instruments) |
 | `instruments/spc.js`, `instruments/spc/` | the 16-bit sampler and its bank (`bank.brr`, `bank.json`) |
 | `js/sixteen.js`, `js/voices.js` | which 16-bit voice stands for each instrument a style asks for; the voices' names (generated) |
@@ -68,6 +69,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `tools/mixvet.cjs`, `tools/mixvet.py` | the band mix check: each part of each style rendered alone from the section where most of the band plays, and the parts that sit far from where that part sits in most styles |
 | `tools/mixset.py` | the per-style mix: the brightness and balance targets for every style, and the solver that writes `js/mixes.js` from what `mixvet` measured |
 | `js/mixes.js` | each style's brightness and level genes and the measured trims that deliver them (generated) |
+| `js/mixes_studio.js` | the mix trims for the studio instruments, frozen as last measured on them |
 | `docs/genome/` | the research record for each family whose genomes have been checked against sources, one file per family |
 | `tools/`, `tests/` | measurement and tests |
 
@@ -102,7 +104,7 @@ The same pass is being run over every family, one research pass per style and on
 `node tools/vet.cjs && python3 -I tools/vet.py` renders all 280 instrument settings the styles use and measures each. The first run found, and this version fixes: every Pluck preset going sharp with pitch (20 cents at the top of a lead line: the string's delay line was half a sample short); the clarinet and reed up to 90 cents sharp and slow to speak; the flute sounding its second, fifth or eighth harmonic in place of the note; the breathy flute giving noise with no pitch; the gruff reed falling silent on loud notes; Balinese and Javanese metallophones sharp by half their shimmer; pad and reese-bass detunes wide enough to sound out of tune; the speech-synthesis voice entering an eighth of a second late; and standing offsets on the electric pianos and pulse waves. What a measurement cannot say is whether an instrument sounds good; the Audition view is for that.
 
 ## Known limits
-- The 16-bit band has one sample per instrument. A sample played far from the note it was recorded at carries its formants with it (brighter above, duller and slower to speak below), there are no velocity layers (a hard and a soft note differ only in level), and a sound whose character is a moving filter (an acid bass line, a wobble bass) is a still picture of it. The limits below that name an instrument (the electric guitars, Tapestry, the Acoustic guitar) apply to the studio instruments (`?sound=studio`).
+- The 16-bit band has one sample per instrument. A sample played far from the note it was recorded at carries its formants with it (brighter above, duller and slower to speak below), there are no velocity layers (a hard and a soft note differ only in level), and a sound whose character is a moving filter (an acid bass line, a wobble bass) is a still picture of it. The limits below that name an instrument (the electric guitars, Tapestry, the Acoustic guitar) apply to the studio instruments (Sound: Studio).
 - The electric guitars are single notes from a sample set, so there are no slides, bends, hammer-ons or string noise between notes, and the muted set has one dynamic.
 
 - One meter and one tempo per song (the dominant style in the Feel column picks them). No polymeter yet.

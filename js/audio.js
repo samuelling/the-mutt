@@ -10,8 +10,8 @@ export const SR = 48000;
 // The band plays through the 16-bit console sampler (instruments/spc.js, mapped by js/sixteen.js). The instruments
 // it was sampled from are still here and can be heard with ?sound=studio in the address; tools/spc_render.cjs uses
 // that to make the bank. Their mix is no longer looked after.
-export const SOUND = globalThis.location && new URLSearchParams(globalThis.location.search).get('sound') === 'studio' ? 'studio' : '16';
-const LEVELS = SOUND === '16' ? LEVELS16 : LEVELS_STUDIO;
+import { SOUND } from './sound.js';
+export { SOUND };
 const LOOKAHEAD = 0.32;                                       // seconds of notes handed to the instruments ahead of time
 const BASE = new URL('../', import.meta.url).href;            // site root (instruments/ sits beside js/)
 const defs = new Map();                                        // instrument id -> Promise<definition>
@@ -81,6 +81,7 @@ function crushCurve(levels) {
 export class Rig {
   constructor(ctx, { offline = false } = {}) {
     this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.bpm = 120; this.t0 = 0;
+    this.sound = SOUND;                                            // a rig plays one band for its whole life (js/sound.js)
     const c = ctx;
     this.master = c.createGain(); this.master.gain.value = 0.95;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
@@ -104,7 +105,7 @@ export class Rig {
     this.out = this.master;
     // effects
     this.revOut = c.createGain(); this.revOut.gain.value = 0.9;
-    if (SOUND === '16') {
+    if (this.sound === '16') {
       // the console's one effect: an echo of about an eighth of a second that feeds back through a low-pass (its
       // 8-tap filter), which is what stood in for reverb. The two sides are set a little apart for width.
       this.rev = c.createGain();
@@ -142,7 +143,7 @@ export class Rig {
       let [id, preset] = t.role === 'perc' && !t.inst.includes(':') ? ['pads', t.inst] : t.inst.split(':');
       let voiced = null;
       const asked = (id === 'pads' ? 'pads' : id) + ':' + preset;                       // levels are kept by the instrument the style asked for
-      if (SOUND === '16') { voiced = sixteen(t.role, t.inst); id = 'spc'; preset = voiced.preset; }
+      if (this.sound === '16') { voiced = sixteen(t.role, t.inst); id = 'spc'; preset = voiced.preset; }
       if (EXTERNAL[id] && this.offline) [id, preset] = EXTERNAL[id].offline(preset);   // their hands run on a live clock
       let def, inst = null;
       try {
@@ -155,7 +156,7 @@ export class Rig {
           await m.get(k);
         }
         const g = this.ctx.createGain();
-        const lk = SOUND === '16' ? asked : (id === 'pads' ? 'pads' : id) + ':' + preset;
+        const lk = this.sound === '16' ? asked : (id === 'pads' ? 'pads' : id) + ':' + preset, LEVELS = this.sound === '16' ? LEVELS16 : LEVELS_STUDIO;
         g.gain.value = (LEVELS[t.role + '|' + lk] ?? LEVELS[lk] ?? 1);           // a part's own trim where it has one (tools/calibrate.cjs)
         g.connect(this.bus[t.role].g);
         // every instrument passes a 24 Hz high-pass on its way in: several models leave a standing offset while a
@@ -278,6 +279,16 @@ export class Player {
     this.rig.allOff(now);
     if (this.playing || this.quietUntil > now) { this.quietUntil = Math.max(this.quietUntil, now + LOOKAHEAD + 0.05); this.rig.allOff(this.quietUntil, true); }
     return Math.max(now, this.quietUntil);
+  }
+  // The band changed (js/sound.js): a new rig on the same context, and the song carries on from the same beat. The
+  // old rig is let go once the notes already handed to it have been released.
+  async resound(song) {
+    if (!this.ctx) { this.song = song; return; }
+    const playing = this.playing, at = this.beat;
+    this.stop(true);
+    const old = this.rig; this.rig = new Rig(this.ctx); this.song = null;
+    setTimeout(() => old.dispose(), (LOOKAHEAD + 0.5) * 1000);
+    if (song) { await this.load(song); if (playing) await this.play(Math.min(at, song.beats - 0.01)); }
   }
   unhush(at) { const g = this.rig.master.gain; g.setTargetAtTime(0.95, Math.max(this.ctx.currentTime, at - 0.02), 0.008); }
   stop(silent) {

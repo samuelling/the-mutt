@@ -11,6 +11,8 @@
 import { defaults, SCALES, catOf, GENE } from './genes.js';
 import { BANDS } from './bands.js';
 import { MIXES } from './mixes.js';
+import { MIXES_STUDIO } from './mixes_studio.js';
+import { SOUND, onSound } from './sound.js';
 
 export const FAMILIES = [];
 export const GENRES = [];
@@ -627,6 +629,14 @@ for (const x of GENRES) {
 for (const x of GENRES) {
   for (const [gene, v] of Object.entries(MIXES[x.id] || {})) { x.genome[gene] = v; if (!x.own.includes(gene)) x.own.push(gene); }
 }
+// The trims are what one band needs to deliver those genes, so each band has its own set: js/mixes.js for the 16-bit
+// band, js/mixes_studio.js for the studio instruments. The Sound switch swaps them (js/sound.js).
+const TRIMS = ['kTilt', 'kDrums', 'kPerc', 'kBass', 'kComp', 'kLead', 'kPad'];
+function useTrims(sound) {
+  const table = sound === 'studio' ? MIXES_STUDIO : MIXES;
+  for (const x of GENRES) for (const k of TRIMS) { const v = (table[x.id] || {})[k]; x.genome[k] = v === undefined ? GENE[k].def : v; }
+}
+useTrims(SOUND); onSound(useTrims);
 
 export const GENRE = Object.fromEntries(GENRES.map((x) => [x.id, x]));
 export const FAMILY = FAM;

@@ -4,7 +4,8 @@ import { GROUPS, BY_GROUP, GENE } from './genes.js';
 import { GENRES, GENRE, FAMILIES } from './genres.js';
 import { newPatch, addRow, GROUP_IDS, pinsAt, normalize, genomeAt, encodePatch, decodePatch } from './blend.js';
 import { compose } from './compose.js';
-import { Player, renderSong, wavBlob, SOUND } from './audio.js';
+import { Player, renderSong, wavBlob } from './audio.js';
+import { SOUND, setSound } from './sound.js';
 import { sixteen } from './sixteen.js';
 import { VOICES } from './voices.js';
 import { midiFile } from './midi.js';
@@ -267,6 +268,21 @@ function setView(v) {
 }
 function all() { renderPick(); renderBoard(); renderMotion(); changed(true); }
 
+// ---------------------------------------------------------------- the band: 16-bit or studio
+function renderSound() { for (const b of $$('#sound button')) { const on = b.dataset.s === SOUND; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+async function switchSound(mode) {
+  if (mode === SOUND) return;
+  if (audPlaying) stop();
+  setSound(mode); renderSound();
+  try { const q = new URLSearchParams(location.search); if (mode === '16') q.delete('sound'); else q.set('sound', mode); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* the choice is kept in storage anyway */ }
+  // the trims each band needs are part of the genome (js/genres.js), so the song is written again before it plays on
+  clearTimeout(timer); buildMods(); save();
+  song = patch.rows.length ? compose(patch) : null;
+  renderDeck(); renderTimeline(); renderShares(); renderGenes(); renderModTable();
+  status(mode === '16' ? 'Switching to the 16-bit band…' : 'Switching to the studio instruments…');
+  try { await player.resound(song); status(''); if (song && player.rig) warnFailed(song); } catch (e) { fail(e); }
+}
+
 for (const b of $$('.views [data-view]')) b.onclick = () => setView(b.dataset.view);
 $('#howBtn').onclick = () => $('#how').showModal();
 $('#surprise').onclick = surprise;
@@ -287,6 +303,7 @@ $('#wav').onclick = async () => {
     status(guitar ? 'Saved. The Acoustic guitar only plays live, so the file uses the plucked-string model in its place.' : 'Saved.');
   } catch (e) { fail(e); } finally { $('#wav').disabled = false; }
 };
+for (const b of $$('#sound button')) b.onclick = () => switchSound(b.dataset.s);
 $('#link').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the whole song.'); } };
 $('#copyFlags').onclick = async () => { const t = [...flags].join(', ') || '(nothing flagged)'; try { await navigator.clipboard.writeText(t); status('Copied.'); } catch (e) { prompt('Flagged styles', t); } };
 window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); player.playing ? stop() : start(0); } });
@@ -295,5 +312,5 @@ document.title = `${APP}: a pin matrix for breeding genres`; $('#appName').textC
 if (!load()) { addRow(patch, 'bossa'); addRow(patch, 'dnb'); quick('split', true); family = 'latin'; }
 else family = GENRE[patch.rows[0].genre].family;
 $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1);
-setView('guided'); all();
+setView('guided'); renderSound(); all();
 window.__mutt = { get song() { return song; }, get patch() { return patch; }, player };

@@ -204,7 +204,9 @@ export function compSection(S) {
     const gap = Math.min(next - h.a, 2 * N);
     const len = G.cLen > 0.93 ? gap : Math.max(0.5, gap * (0.12 + 0.85 * G.cLen));
     const v = G.cCluster > 0.5 ? clusterVoicing(ch, key, center, S.sk) : voicing(ch, key, center, G, G.cVoice > 0.75 && ch.use && ch.use.sev);
-    const vel = (h.change || h.lvl <= 1 ? 0.8 : h.lvl === 2 ? 0.68 : 0.52) * (0.8 + 0.3 * sec.energy);
+    // a strummer on all four beats still leans on two and four (la pompe)
+    const four = G.cFour * G.cBack > 0.3 && h.lvl <= 1 ? (m.back[h.a % m.steps] ? 1.08 : 0.84) : 1;
+    const vel = four * (h.change || h.lvl <= 1 ? 0.8 : h.lvl === 2 ? 0.68 : 0.52) * (0.8 + 0.3 * sec.energy);
     if (arp) {
       const nV = v.length, seq = pat === 'up' ? h.k % nV : pat === 'down' ? nV - 1 - (h.k % nV) : pat === 'updown' ? (nV === 1 ? 0 : (h.k % (2 * nV - 2) < nV ? h.k % (2 * nV - 2) : 2 * nV - 2 - (h.k % (2 * nV - 2)))) : pat === 'alberti' ? [0, nV - 1, Math.min(1, nV - 1), nV - 1][h.k % 4] : [0, Math.min(2, nV - 1), Math.min(1, nV - 1), nV - 1][h.k % 4];
       let note = v[clamp(seq, 0, nV - 1)];
@@ -238,11 +240,15 @@ const PLANS = [['a', 'a', 'a', 'b'], ['a', 'b', 'a', 'b'], ['a', 'a', 'b', 'a'],
 const TIER = [0, 0.1, 0.36, 0.62];
 
 export function leadSection(S) {
-  const { seed, m, sec, key, chords, sk } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  const { seed, m, sec, key, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  let sk = S.sk;
   const CI = chordIndex(chords), E = sec.energy, G0 = S.G(0);
   const solo = sec.role === 'solo' ? 'solo' + sec.solo : '';
   const rep = clamp(G0.mMotif - (solo ? 0.35 : 0));
   const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, 1.2 - rep, (1 - rep) * 1.6, rep > 0.9 ? 1.5 : 0.08]);
+  // over a blues the singer's notes are not the chords' notes: the flat third and flat seventh lie on top of major
+  // chords. mBlue says how often a theme leans on the minor pentatonic, otherwise it is the sweeter major one.
+  if (chords.blues && !sk.minor && G0.mBlue > 0.1) sk = { ...sk, scale: [0, 2, 3, 4, 5, 7, 9, 10], color: { 3: 1, 6: 1, 10: 1 }, penta: u(seed, 'bluelad', T, solo) < G0.mBlue ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9] };
   // the ladder: every scale note across the playable range
   const ladder = [], isPenta = [];
   for (let nn = 36; nn <= 98; nn++) { const pc = mod12(nn - key); if (sk.scale.includes(pc)) { ladder.push(nn); isPenta.push(sk.penta.includes(pc)); } }

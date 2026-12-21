@@ -89,7 +89,7 @@ What the genome cannot say:
 - Guitar and piano chopping together. The band draws one comp instrument; classic ska has rhythm guitar and piano both on the offbeat, with the piano's left hand often doubling the walking or boogie bass line.
 - Horn section on the offbeat. Behind a soloist or singer the horns frequently punch the same offbeat riff as the guitar (Britannica, Wikipedia, Dread Library).
 - Two tonalities in one style. scale holds a single profile, so ska cannot be 'mostly major, with a substantial minority of minor-key instrumentals' (the Don Drummond repertoire).
-- hBlues is a switch at 0.5 and only fires when the section length is a multiple of 12 bars, so 'some tunes are twelve-bar blues' cannot be said by a style on its own.
+- hBlues is a switch at 0.5 and only fires when the section length is a multiple of 12 bars, so 'some tunes are twelve-bar blues' cannot be said by a style on its own. (Since changed: `hBlues` is now drawn once per song, so at 0.3 about three ska tunes in ten are twelve-bar blues.)
 - Era drift within the style: 1960-62 sides are closer to a shuffle (swung, piano boogie bass, horns on the beat), 1964-65 Skatalites sides are straighter and faster with offbeat horns.
 - Vocal ska: solo singers and three-part harmony groups (tenor and alto sparring for the lead), spoken or shouted interjections and toasting (Prince Buster on Al Capone, Lee Perry's shouts on Guns of Navarone), and sound-effect intros.
 - Burru / Rasta hand drumming (bass drum, funde, repeater) folded into the kit part on particular tunes; pHand could add chatter but not the three-drum pattern or its replacing the normal beat for a whole tune.

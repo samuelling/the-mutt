@@ -35,6 +35,8 @@ export function kickMap(S, G, TL) {
     if (tier >= 0) pV = Math.max(pV, 0.92 * rec(G.kAnt, Math.max(TIER_MIN, tier + (u(seed, 'kt', T, s) - 0.5) * 0.3 - (bar2 ? 0.08 : 0))));
     if (lvl === 2) pV = Math.max(pV, 0.9 * rec(G.kOff8, 0.1 + 0.5 * u(seed, 'ko', T, s)));
     if (G.kDbl > 0.05) pV = Math.max(pV, lvl <= 2 ? rec(G.kDbl, 0, 0.3) : rec(G.kDbl, 0.1 + 0.4 * u(seed, 'kd', T, s)));
+    // funk's kicks sit on the sixteenths either side of a beat: the pickup just before it, more rarely the one just after
+    if (G.k16 > 0 && m.fine && lvl === 3) pV = Math.max(pV, 0.9 * rec(G.k16, (dist === 1 ? 0.05 : 0.4) + 0.45 * u(seed, 'k16', T, i)));
     if (lvl >= 2) pV *= 0.55 + 0.45 * E;
     if (lvl === 3) pV *= 1 - 0.9 * sw;
     strong[i] = u(seed, 'drs', T, 'k', s) < pS || u(seed, 'drt', T, 'k', i) < tl;
@@ -79,6 +81,7 @@ export function drumCell(S, c, G, TL, kick) {
   if (present) {
     const useRim = G.sRim > u(seed, 'rim', T), clap = G.sClap > u(seed, 'clap', T), clapOnly = G.sClap > 0.85;
     const half = G.sHalf > u(seed, 'half', T);
+    const four = G.sFour > 0.08 + 0.8 * u(seed, 'sfour', T);      // a snare on all four is a groove of its own, not a sprinkle
     const ride = G.hRide > u(seed, 'ride', T);
     const hE = clamp(G.hDens * (0.72 + 0.4 * E) * (light ? 0.9 : 1));
     for (let i = 0; i < len; i++) {
@@ -90,13 +93,15 @@ export function drumCell(S, c, G, TL, kick) {
       if (kOn && light && sec.role !== 'intro' && sec.role !== 'outro' && s !== 0 && u(seed, 'lightk', T, s) < 0.6) kOn = false;
       if (build && lvl > 1) kOn = false;
       if (kOn) hit('kick', i, lvl <= 1 ? 0.95 : 0.78);
+      // the feathered four of swing and bebop: under the bass, never against it (the bass does not read these)
+      else if (lvl <= 1 && !light && !build && US('ks', s) < G.kSoft) hit('kick', i, 0.32);
 
       // snare family
       if (!light && !build) {
         const isBack = half ? (m.mid >= 0 ? s === m.mid : s === m.lastStart) : m.back[s];
         let pS = 0, pV = 0;
         if (isBack) pS = G.sBack;
-        if (lvl <= 1) pS = Math.max(pS, G.sFour);
+        if (lvl <= 1 && four) pS = Math.max(pS, 0.95);
         const tl = TL[i] && !(s === 0 && kick.strong[i]) ? G.sEuc : 0;
         if (lvl >= 2) {
           const near = m.back[(s + 1) % N] || m.back[(s + N - 1) % N] || m.back[(s + 2) % N];
@@ -119,7 +124,11 @@ export function drumCell(S, c, G, TL, kick) {
       // hats or ride
       let hp = lvl <= 1 ? clamp(3 * hE) : lvl === 2 ? clamp(3 * hE - 1) : clamp(3 * hE - 2);
       const off8 = lvl === 2 && (m.len[s] !== 4 || m.pos[s] === 2);
-      if (ride) { if (lvl === 2) hp *= m.backG[m.grp[s]] && off8 ? 0.85 : 0.2; if (lvl === 3) hp *= 0.15; }
+      // the swing pattern keeps only the skip notes that lead out of the backbeats (in three, out of beat two). How far
+      // the cymbal follows it is hSpang: even eighths at 0, the ride alone at a half, the hats as well at 1.
+      const spang = clamp(ride ? 2 * G.hSpang : 2 * G.hSpang - 1);
+      if (lvl === 2 && spang > 0) hp *= 1 + spang * ((m.backG[m.grp[s]] && off8 ? (m.ng === 3 && m.grp[s] === 2 ? 0.3 : 0.85) : 0.2) - 1);
+      if (lvl === 3) hp *= ride ? 0.15 : 1 - 0.85 * spang;
       if (G.hOff > 0) { if (lvl <= 1) hp *= 1 - G.hOff; if (off8) hp = Math.max(hp, G.hOff); }
       const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) && !ride;
       if (open) hit('ohh', i, 0.66);
@@ -130,7 +139,8 @@ export function drumCell(S, c, G, TL, kick) {
         hit(ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.66) * acc);
         if (!ride && G.hRoll > 0.05 && u(seed, 'roll', T, c % 2, i) < G.hRoll * 0.28) { hit('chh', i, 0.5 * acc, 'drums', 1 / 3); hit('chh', i, 0.42 * acc, 'drums', 2 / 3); }
       }
-      if (ride && m.back[s] && U('p', i) < G.hRide) hit('phh', i, 0.5);
+      // the hi-hat foot closes on two and four; in three it is two, and only some drummers add the third beat
+      if ((ride || G.hSpang > 0.75) && m.back[s] && (m.ng !== 3 || m.grp[s] === 1 || u(seed, 'phh3', T) < 0.3) && U('p', i) < Math.max(G.hRide, G.hSpang > 0.75 ? 0.7 : 0)) hit('phh', i, 0.5);
     }
     // build-up: a snare roll that tightens and swells
     if (build) for (let i = 0; i < len; i++) {

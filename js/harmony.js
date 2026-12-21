@@ -86,22 +86,29 @@ function loopFor(G, sk, seed, theme, nSlots) {
   return out;
 }
 
+// is this song a twelve-bar blues? drawn once per song, so a style can say 'about a third of our tunes are'
+export const isBlues = (G, seed) => G.hBlues > u(seed, 'hblues');
+// a seventh on a major chord in a blues is a flat seventh, on the I and the IV as much as on the V
+const bluesChord = (c, G) => { if (c.third === 4) { if (G.hDom7 > 0.5) c.use.sev = true; if (c.use.sev) c.sev = 10; } return c; };
+
 // chords for a whole section: [{step, len, c}] in steps from the section start
 export function progression(G, sk, seed, sec, m) {
   const N = m.steps, theme = sec.theme, bars = sec.bars;
   const ev = [];
   const push = (step, len, c) => { if (len > 0) ev.push({ step, len, c }); };
 
-  if (G.hBlues > 0.5 && bars % 12 === 0 && !(G.hDrone > 0.8)) {
-    // twelve-bar blues: the form is the rule
+  if (isBlues(G, seed) && bars % 12 === 0) {
+    // twelve-bar blues: the form is the rule. Now and then the whole tune sits on one chord (Smokestack Lightning,
+    // Mannish Boy), as often as hDrone says.
+    ev.blues = true;
+    if (G.hDrone > 0.1 + 0.75 * u(seed, 'onechord')) { push(0, bars * N, bluesChord(colour(chordOn(0, sk), G, seed, [theme, 'bl', 0]), G)); return ev; }
     const I = () => chordOn(0, sk), IV = () => chordOn(5, sk, { major: !sk.minor }), V = () => { const c = chordOn(7, sk, { major: true }); c.fifth = 7; return c; };
     const quick = u(seed, 'blues', theme, 'quick') < 0.45, jazz = G.mFifth > 0.75;
     for (let b = 0; b < bars; b++) {
       const i = b % 12;
       let c = [I, quick ? IV : I, I, I, IV, IV, I, I, jazz ? () => chordOn(2, sk) : V, jazz ? V : IV, I, b === bars - 1 && sec.end ? I : V][i]();
       c = colour(c, G, seed, [theme, 'bl', c.root]);
-      if (G.hDom7 > 0.5 && c.third === 4) { c.sev = 10; c.use.sev = true; }
-      push(b * N, N, c);
+      push(b * N, N, bluesChord(c, G));
     }
     return ev;
   }

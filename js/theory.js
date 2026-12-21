@@ -68,6 +68,7 @@ export const TIMELINES = {
   son32h: { n: 16, on: [0, 3, 6, 10, 12], label: 'son clave 3-2 (one bar)' },
   son23h: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3 (one bar)' },
   samba: { n: 16, on: [0, 2, 4, 5, 7, 9, 11, 13, 14], label: 'samba tamborim' },
+  gogo: { n: 16, on: [0, 6, 10, 13], label: 'go-go kick' },
   gahu: { n: 16, on: [0, 3, 6, 10, 14], label: 'gahu bell' },
   maqsum: { n: 16, on: [2, 6, 12], label: 'maqsum (teks)' },
   bell68: { n: 12, on: [0, 2, 4, 5, 7, 9, 11], label: '6/8 bell' },

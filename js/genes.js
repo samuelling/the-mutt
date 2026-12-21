@@ -34,11 +34,13 @@ const G = [
   // ---- drums: kick
   ['kDown', 'drums', 'n', 1, 0, 1, 'Kick on the downbeat'],
   ['kFour', 'drums', 'n', 0, 0, 1, 'Kick on every beat (four on the floor)'],
+  ['kSoft', 'drums', 'n', 0, 0, 1, 'Feathered kick: every beat, felt more than heard'],
   ['kThree', 'drums', 'n', 0.8, 0, 1, 'Kick on the middle of the bar'],
   ['kBack', 'drums', 'n', 0, 0, 1, 'Kick on the backbeats (the one drop)'],
   ['k8', 'drums', 'n', 0, 0, 1, 'Kick on every eighth (steppers)'],
   ['kAnt', 'drums', 'n', 0.2, 0, 1, 'Kicks that anticipate a beat'],
   ['kOff8', 'drums', 'n', 0.1, 0, 1, 'Kicks on the off-eighths'],
+  ['k16', 'drums', 'n', 0, 0, 1, 'Kicks on the sixteenths either side of a beat (funk)'],
   ['kEuc', 'drums', 'n', 0, 0, 1, 'Kick follows an evenly spread timeline'],
   ['kDbl', 'drums', 'n', 0, 0, 1, 'Double-kick stream'],
   // snare
@@ -55,6 +57,7 @@ const G = [
   ['hOff', 'drums', 'n', 0, 0, 1, 'Hats only on the offbeat'],
   ['hOpen', 'drums', 'n', 0.1, 0, 1, 'Open hats'],
   ['hRide', 'drums', 'n', 0, 0, 1, 'Ride cymbal instead of hats'],
+  ['hSpang', 'drums', 'n', 0.5, 0, 1, 'Cymbal pattern: even eighths, swing ride, swing on the hats too'],
   ['hAcc', 'drums', 'n', 0.5, 0, 1, 'Hat accent depth'],
   ['hRoll', 'drums', 'n', 0, 0, 1, 'Hat rolls and ratchets'],
   // percussion

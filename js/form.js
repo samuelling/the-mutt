@@ -1,6 +1,7 @@
 // Form: how the song is laid out. A small grammar per layout type, steered by the form genes.
 // Output: sections [{name, role, theme, bars, energy 0..1, layers{drums,perc,bass,comp,pad,lead} 0..1, fill, crash, lift, solo}]
 import { u, pick, pickMap, clamp } from './rng.js';
+import { isBlues } from './harmony.js';
 
 const snap = (x, opts) => opts.reduce((a, b) => (Math.abs(Math.log(b / x)) < Math.abs(Math.log(a / x)) ? b : a));
 const ALL = { drums: 1, perc: 1, bass: 1, comp: 1, pad: 1, lead: 1 };
@@ -8,14 +9,15 @@ const L = (o) => ({ drums: 0, perc: 0, bass: 0, comp: 0, pad: 0, lead: 0, ...o }
 
 export function buildForm(G, seed, m, bpm) {
   let P = snap(G.fPhrase, [4, 8, 12, 16]);
-  if (G.hBlues > 0.5) P = 12;
+  const blues = isBlues(G, seed);
+  let arch = pickMap(seed, ['arch'], G.fArch) || 'song';
+  if (blues) { P = 12; if (arch === 'aaba') arch = 'jam'; }       // a blues has no bridge: it goes round
   if (m.beats >= 5 && P > 8) P = 8;
   const barSec = (m.beats * 60) / bpm;
   if (P * barSec > 40) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
-  if (P * barSec < 9 && P < 16) P *= 2;                           // very fast: longer ones
+  if (P * barSec < 9 && P < 16 && arch !== 'aaba') P *= 2;        // very fast: longer ones (a 32-bar chorus stays 32 bars)
   const half = Math.max(2, Math.round(P / 2 / 2) * 2);
   const target = clamp(Math.round((G.fMinutes * 60) / barSec / half) * half, 3 * P, 400);
-  const arch = pickMap(seed, ['arch'], G.fArch) || 'song';
   const C = G.fContrast, themes = clamp(Math.round(G.fThemes + (u(seed, 'themes') - 0.5) * 0.6), 1, 3);
   const B = themes >= 2 ? 'B' : 'A', Cth = themes >= 3 ? 'C' : B;
   const chance = (k, p) => u(seed, 'form', k) < p;
@@ -53,10 +55,9 @@ export function buildForm(G, seed, m, bpm) {
   } else if (arch === 'jam') {
     add('Intro', 'intro', 'A', half, 0.4, layered ? upTo(2, false) : { ...ALL, lead: 0 });
     add('Head', 'head', 'A', P, 0.6, ALL);
-    if (themes >= 2 && P <= 8) add('Head B', 'head', 'B', P, 0.65, ALL);
-    let k = 0;
-    const want = Math.max(1, Math.round((target - total() - P - half) / P));
-    for (; k < want && k < 8; k++) {
+    if (themes >= 2 && (P <= 8 || target >= 8 * P)) add('Head B', 'head', 'B', P, 0.65, ALL);
+    const want = clamp(Math.round((target - total() - P - half) / P), 1, 24);
+    for (let k = 0; k < want; k++) {
       const brk = k > 0 && k === want - 1 && chance('trade', G.fBreak);
       if (brk) add('Breakdown', 'break', 'A', P, 0.35, riddim ? strip(0) : { drums: 1, perc: 1, bass: chance('bb', 0.5) ? 1 : 0, lead: 0 });
       else add(`Solo ${k + 1}`, 'solo', k % 3 === 2 && themes >= 2 ? 'B' : 'A', P, 0.6 + 0.3 * (k / Math.max(1, want - 1)) * (0.5 + C), ALL, { solo: k + 1 });
@@ -79,15 +80,17 @@ export function buildForm(G, seed, m, bpm) {
     }
   } else if (arch === 'aaba') {
     add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: 0, drums: 0.5 });
+    // the tune, then choruses of solos over the whole form (bridge included), then the tune again
     const round = (tag, e, solo) => {
-      add(`A${tag}`, solo ? 'solo' : 'verse', 'A', P, e, ALL, solo ? { solo } : {});
-      add(`A${tag}`, solo ? 'solo' : 'verse', 'A', P, e + 0.05, ALL, solo ? { solo } : {});
-      add(`B${tag}`, 'bridge', B, P, e + 0.2 * C, ALL);
-      add(`A${tag}`, 'verse', 'A', P, e + 0.1, ALL);
+      const x = solo ? { solo } : {}, role = solo ? 'solo' : 'verse';
+      add(`A${tag}`, role, 'A', P, e, ALL, x);
+      add(`A${tag}`, role, 'A', P, e + 0.05, ALL, x);
+      add(`B${tag}`, solo ? 'solo' : 'bridge', B, P, e + 0.2 * C, ALL, x);
+      add(`A${tag}`, role, 'A', P, e + 0.1, ALL, x);
     };
+    const n = clamp(Math.round((target - half) / (4 * P)), 1, 12);
     round('', 0.55);
-    let k = 1;
-    while (total() < target - 4 * P && k < 4) { round('′'.repeat(k), 0.65, k); k++; }
+    for (let k = 1; k < n; k++) { const last = k === n - 1 && n > 2; round('′'.repeat(Math.min(k, 3)) + (k > 3 ? k : ''), last ? 0.62 + 0.2 * C : 0.6 + 0.2 * (k / n), last ? 0 : k); }
     add('Tag', 'outro', 'A', Math.min(4, half), 0.5, ALL, { end: true });
   } else {
     // verse / chorus song

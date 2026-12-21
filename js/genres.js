@@ -408,21 +408,26 @@ g('motorik', 'Krautrock (motorik)', 'rock', { tempo: 148, kEuc: 1, timeline: 'mo
 // =====================================================================================================
 fam('metal', 'Metal', 265, {
   tempo: 150, human: 0.15, dyn: 0.3,
-  kThree: 0.8, kAnt: 0.4, kOff8: 0.4, kDbl: 0.15, hRide: 0.4, hOpen: 0.4, dFill: 0.8, dTom: 0.8, dCrash: 0.9,
-  b8: 0.9, b16: 0.35, bKick: 0.8, bFifth: 0.1, bLen: 0.6, bReg: 0.25,
+  kThree: 0.8, kAnt: 0.4, kOff8: 0.4, kDbl: 0, hRide: 0.4, hSpang: 0, hOpen: 0.4, dFill: 0.8, dTom: 0.8, dCrash: 0.9,
+  bRiff: 0.9, b8: 0.9, b16: 0.35, bKick: 0.8, bFifth: 0.1, bLen: 0.6, bReg: 0.25,
   scale: 'minor', hPower: 1, hLoop: 4, hChords: 4, mStep: 0.7, mThird: 0.5, mFifth: 0.2, mPlagal: 0.2, hDom: 0.3, hBorrow: 0.3,
   cDown: 1, c8: 0.9, c16: 0.45, cAnt: 0.4, cLen: 0.5, cStrum: 0.05, cReg: 0.3, cPad: 0,
   mPres: 0.85, mDens: 0.6, mStepw: 0.7, mRange: 0.8, mOrn: 0.5, mSeq: 0.5, mArp: 0.4, mPenta: 0.3, mBlue: 0.2, mMotif: 0.7, xDrive: 0.9, xRev: 0.25, vComp: 0.75,
-  fArch: 'song', fThemes: 3, fContrast: 0.6, fBreak: 0.3, fMinutes: 2.8
+  fArch: 'song', fThemes: 3, fContrast: 0.6, fBreak: 0.3, fMinutes: 4
 });
-g('heavymetal', 'Classic heavy metal', 'metal');
-g('thrash', 'Thrash metal', 'metal', { tempo: 190, kDbl: 0.5, kOff8: 0.7, c16: 0.9, cLen: 0.25, scale: 'phrygian', mStep: 0.9, bChrom: 0.4, mDens: 0.8, mSeq: 0.6, mArp: 0.5, hRide: 0.5, xDrive: 1, dFill: 0.9 });
-g('doom', 'Doom metal', 'metal', { tempo: 62, kThree: 0.6, kAnt: 0.15, kOff8: 0.1, kDbl: 0, sHalf: 0.5, hDens: 0.33, hRide: 0.6, hOpen: 0.7, c8: 0.2, cLen: 1, c16: 0, b8: 0.2, b16: 0, bLen: 1,
-  scale: 'blues', hChords: 3, hPerBar: 0.5, mStep: 0.6, mThird: 0.5, mDens: 0.3, mLong: 0.7, mBlue: 0.7, mPenta: 0.8, xDrive: 1, xRev: 0.5, xBright: 0.25, cPad: 0.3,
-  fMinutes: 3, lag: 0.5, human: 0.3 });
-g('death', 'Death metal', 'metal', { tempo: 200, kDbl: 0.9, sBack: 0.5, sFour: 0.7, sAnt: 0.3, hRide: 0.7, c16: 1, cLen: 0.2, b16: 0.9, scale: 'chromatic', mStep: 1, mThird: 0.6, mFifth: 0, mPlagal: 0, hDom: 0, hTonic: 0.5,
-  hChords: 5, hPerBar: 2, mDens: 0.8, mStepw: 0.5, mArp: 0.5, mPenta: 0, mBlue: 0, mPres: 0.5, meter: '4/4*3|7/8', xDrive: 1, xBright: 0.4, dVar: 0.6, dFill: 0.9 });
-g('blackmetal', 'Black metal', 'metal', { tempo: 170, kDbl: 0.7, sFour: 0.9, sBack: 0.5, hRide: 0.6, hDens: 1, hOpen: 0.5, c16: 1, cLen: 0.6, hPower: 0.3, scale: 'harmonic', mThird: 0.7, hPerBar: 0.5, cPad: 0.6, mPres: 0.6, mLong: 0.5, mDens: 0.5, mRep: 0.8, xRev: 0.8, xLofi: 0.4, xBright: 0.65, vBass: 0.5, fArch: 'song|through', fContrast: 0.5 });
+// A timeline is drawn once per theme, and every part that follows it does so whole. So a figure that only some themes have
+// (a gallop, a blast) is weighed against 'euclid' set to a single stroke. One in sixteen falls on the downbeat, where it
+// changes nothing. In a blast theme the generator leaves the backbeat out by itself.
+g('heavymetal', 'Classic heavy metal', 'metal', { timeline: 'gallop|euclid*2', eucK: 1, eucN: 16, cEuc: 1, kEuc: 1, c16: 0.1, cLen: 0.4, b16: 0.15, bRiff: 0.7, bPedal: 0.3 });
+g('thrash', 'Thrash metal', 'metal', { tempo: 205, kOff8: 0.45, kAnt: 0.15, hDens: 0.42, hOpen: 0.15, timeline: 'gallop|euclid*2', eucK: 1, eucN: 16, cEuc: 1, kEuc: 1, c16: 0.25, cLen: 0.25, scale: [1, 1, 0, 1, 0, 1, 0.45, 1, 1, 0, 1, 0], hChords: 3, hTonic: 0.8, mStep: 0.9, bChrom: 0.4,
+  mPres: 0.5, mDens: 0.8, mSeq: 0.6, mArp: 0.5, mBlue: 0.05, hRide: 0.5, xDrive: 1, xRev: 0.1, dFill: 0.9, fPhrase: 16 });
+g('doom', 'Doom metal', 'metal', { tempo: 62, kThree: 0.6, kAnt: 0.15, kOff8: 0.1, sHalf: 0.15, hDens: 0.33, hRide: 0.6, hOpen: 0.15, c8: 0.2, cLen: 1, c16: 0, b8: 0.2, b16: 0, bChord: 0.05, bLen: 1,
+  scale: [1, 0, 0.3, 1, 0.45, 1, 1, 1, 0, 0.3, 1, 0], hChords: 3, hPerBar: 1, mStep: 0.6, mThird: 0.5, mDens: 0.3, mLong: 0.7, mBlue: 0.7, mPenta: 0.8, xDrive: 1, xRev: 0.5, xBright: 0.25, cPad: 0.18,
+  fArch: 'song*3|jam', lag: 0.5, human: 0.3 });
+g('death', 'Death metal', 'metal', { tempo: 200, kDbl: 0.9, timeline: 'blast|euclid', eucK: 1, eucN: 16, sEuc: 1, sHalf: 0.2, sAnt: 0.05, hRide: 0.7, c16: 1, cLen: 0.2, cReg: 0, b16: 0.9, bReg: 0, scale: [1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0], mStep: 1, mThird: 0.6, mFifth: 0, mPlagal: 0, hDom: 0, hTonic: 0.7,
+  hChords: 5, hPerBar: 2, mDens: 0.8, mStepw: 0.5, mArp: 0.5, mChord: 0.3, mPenta: 0, mBlue: 0, mPres: 0.35, meter: '4/4*7|7/8', xDrive: 1, xBright: 0.4, dVar: 0.2, dFill: 0.9 });
+g('blackmetal', 'Black metal', 'metal', { tempo: 180, k8: 1, kAnt: 0.1, timeline: 'blast*3|euclid', eucK: 1, eucN: 16, sEuc: 1, hRide: 0.6, hDens: 0.72, hOpen: 0.5, dFill: 0.4, c16: 1, cLen: 0.6, cReg: 0.5, hPower: 0.1, scale: 'minor', mThird: 0.9, mFifth: 0.1, hDom: 0.05, hPerBar: 0.5, hLoop: 8, cPad: 0.22,
+  mPres: 0.45, mLong: 0.1, mDens: 0.9, mRep: 0.9, mPenta: 0.05, mBlue: 0, xRev: 0.8, xLofi: 0.4, xBright: 0.65, vBass: 0.5, fArch: 'song|through*3', fContrast: 0.5 });
 
 // =====================================================================================================
 fam('country', 'Country / folk', 95, {

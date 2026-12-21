@@ -114,11 +114,11 @@ export const BANDS = {
   mathrock: { drums: 'sampler:indie|sampler:fusion', perc: 'latin', bass: 'guitar:basspick|sampler:ebass|sampler:pickbass', comp: 'guitar:clean*4|guitar:edge', lead: 'guitar:clean*5|guitar:edge|tapestry:vibes|horns:trumpet', pad: 'tine:wurly|tine:keys' },
   motorik: { drums: 'sampler:indie|sampler:garage', perc: 'latin', bass: 'guitar:basspick*2|guitar:basstube|monolith:bass', comp: 'guitar:edge*2|tonewheel:rock|juniper:keys', lead: 'guitar:lead*2|guitar:fuzz|monolith:soft', pad: 'juniper:strings|tapestry:strings' },
   // metal
-  heavymetal: { drums: 'sampler:arena|sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:dist|guitar:metal', lead: 'guitar:lead', pad: 'ensemble:strings' },
-  thrash: { drums: 'sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:metal', lead: 'guitar:lead', pad: 'ensemble:strings' },
-  doom: { drums: 'sampler:arena|sampler:rock', perc: 'latin', bass: 'guitar:bassfuzz*2|guitar:bassgrind', comp: 'guitar:fuzz|guitar:dist', lead: 'guitar:lead', pad: 'tonewheel:rock' },
+  heavymetal: { drums: 'sampler:arena|sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:dist*2|guitar:metal', lead: 'guitar:lead', pad: 'tonewheel:rock|vapoly:strings|ensemble:strings' },
+  thrash: { drums: 'sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:basspick', comp: 'guitar:metal', lead: 'guitar:lead', pad: 'ensemble:strings' },
+  doom: { drums: 'sampler:arena|sampler:rock', perc: 'latin', bass: 'guitar:bassfuzz*2|guitar:bassgrind', comp: 'guitar:fuzz|guitar:dist', lead: 'guitar:lead*2|voice:baritone|guitar:fuzz', pad: 'tonewheel:rock*2|tapestry:choir|tapestry:strings' },
   death: { drums: 'sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:metal', lead: 'guitar:lead', pad: 'ensemble:strings' },
-  blackmetal: { drums: 'sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:metal', lead: 'guitar:lead', pad: 'ensemble:lush|tapestry:choir' },
+  blackmetal: { drums: 'sampler:metal', perc: 'latin', bass: 'guitar:bassgrind*2|guitar:bassrock', comp: 'guitar:dist*2|guitar:metal', lead: 'guitar:dist*2|guitar:lead', pad: 'ensemble:lush|tapestry:choir' },
   // country
   oldtime: { drums: 'sampler:brushes', perc: 'latin', bass: 'sampler:upright*3', comp: 'banjo:clawhammer*2|banjo:frailing|acoustic:parlor', lead: 'silk:fiddle*2', pad: 'tonewheel:ballad' },
   bluegrass: { drums: 'sampler:brushes', perc: 'latin', bass: 'sampler:upright*3', comp: 'banjo:scruggs*2|banjo:foggy|acoustic:dreadnought|pluck:mandolin', lead: 'silk:fiddle*2|pluck:mandolin|pluck:dobro|banjo:melodic', pad: 'tonewheel:ballad' },

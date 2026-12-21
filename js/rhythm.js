@@ -21,7 +21,7 @@ export function kickMap(S, G, TL) {
     const s = i % N, bar2 = i >= N, lvl = m.lvl[s];
     let pS = 0, pV = 0;
     if (s === 0) pS = Math.max(pS, G.kDown);
-    if (lvl <= 1) pS = Math.max(pS, G.kFour);
+    if (lvl <= 1) pS = Math.max(pS, G.kFour, G.kFloor > u(seed, 'kfloor', T) ? 1 : 0);
     if (s === m.mid) pS = Math.max(pS, G.kThree);
     if (m.back[s]) pS = Math.max(pS, G.kBack);          // the one drop: bass drum with the cross-stick
     if (lvl <= 2) pS = Math.max(pS, G.k8);              // steppers counted slow: a kick on every eighth

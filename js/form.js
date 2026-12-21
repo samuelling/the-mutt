@@ -11,11 +11,11 @@ export function buildForm(G, seed, m, bpm) {
   let P = snap(G.fPhrase, [4, 8, 12, 16]);
   const blues = isBlues(G, seed);
   let arch = pickMap(seed, ['arch'], G.fArch) || 'song';
-  if (blues) { P = 12; if (arch === 'aaba') arch = 'jam'; }       // a blues has no bridge: it goes round
+  if (blues) { P = 12; if (arch === 'aaba' || arch === 'tune') arch = 'jam'; }       // a blues has no bridge: it goes round
   if (m.beats >= 5 && P > 8) P = 8;
   const barSec = (m.beats * 60) / bpm;
   if (P * barSec > 40) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
-  if (P * barSec < 9 && P < 16 && arch !== 'aaba') P *= 2;        // very fast: longer ones (a 32-bar chorus stays 32 bars)
+  if (P * barSec < 9 && P < 16 && arch !== 'aaba' && arch !== 'tune') P *= 2;        // very fast: longer ones (a 32-bar chorus stays 32 bars)
   const half = Math.max(2, Math.round(P / 2 / 2) * 2);
   const target = clamp(Math.round((G.fMinutes * 60) / barSec / half) * half, 3 * P, 400);
   const C = G.fContrast, themes = clamp(Math.round(G.fThemes + (u(seed, 'themes') - 0.5) * 0.6), 1, 3);
@@ -30,6 +30,7 @@ export function buildForm(G, seed, m, bpm) {
   const order = pick(seed, ['order'], orders, [G.dPres + 0.2, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0.5]);
   const upTo = (k, light) => { const o = {}; order.slice(0, k).forEach((r) => { o[r] = 1; }); if (o.drums) { o.perc = 1; if (light) o.drums = 0.5; } return o; };
   const layered = chance('layered', G.fLayer);
+  const kick = chance('kickoff', G.fKick) ? 1 : 0;                 // a fiddle or steel turnaround before the singer
   // a reggae or dub breakdown is the reverse of a dance one: the chords and the tune drop out and the drums and bass
   // carry on alone (now and then with the chop left in), and there is no build back up, the band just returns
   const riddim = chance('riddim', G.fRiddim);
@@ -53,7 +54,7 @@ export function buildForm(G, seed, m, bpm) {
     add('Outro', 'outro', 'A', half, 0.4, upTo(3, false));
     add('Out', 'outro', 'A', half, 0.2, upTo(layered ? 1 : 2, true), { end: true });
   } else if (arch === 'jam') {
-    add('Intro', 'intro', 'A', half, 0.4, layered ? upTo(2, false) : { ...ALL, lead: 0 });
+    add('Intro', 'intro', 'A', half, 0.4, layered ? upTo(2, false) : { ...ALL, lead: kick });
     add('Head', 'head', 'A', P, 0.6, ALL);
     if (themes >= 2 && (P <= 8 || target >= 8 * P)) add('Head B', 'head', 'B', P, 0.65, ALL);
     const want = clamp(Math.round((target - total() - P - half) / P), 1, 24);
@@ -78,8 +79,22 @@ export function buildForm(G, seed, m, bpm) {
       lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; lay.lead = 0; }
       add(`Part ${i + 1}`, i === 0 ? 'intro' : i === n - 1 ? 'outro' : 'main', th, P, e, lay, i === n - 1 ? { end: true } : {});
     }
+  } else if (arch === 'tune') {
+    // a dance tune: short strains, each played twice, the whole tune round and round, then the next tune of the
+    // set, if there is one, without a break. Four-bar strains are built from one-bar phrases (a b a c). No solos and no build: what changes is who plays and, slowly, how hard.
+    const parts = themes >= 3 ? 3 : 2, round = 2 * parts * P;
+    const rounds = Math.max(2, Math.round((target - Math.min(4, half)) / round)), tunes = clamp(Math.round(G.fSet + (u(seed, 'set') - 0.5) * 0.6), 1, Math.min(5, Math.floor(rounds / 2) || 1)), perTune = Math.ceil(rounds / tunes);
+    if (!layered) add('Intro', 'intro', 'A', Math.min(4, half), 0.4, { ...ALL, lead: kick });
+    for (let r = 0; r < rounds; r++) {
+      const tune = Math.floor(r / perTune), first = tune * parts, e = 0.5 + 0.3 * (r / Math.max(1, rounds - 1)) * (0.5 + C);
+      for (let p = 0; p < parts; p++) for (let k = 0; k < 2; k++) {
+        const lay = layered && r === 0 ? (p === 0 ? { lead: 1, pad: k, comp: k } : { ...ALL, drums: p === 1 && k === 0 ? 0.5 : 1 }) : ALL;
+        add(`${'ABCDEFGHIJKLMNOP'[(first + p) % 16]}${k + 1}`, 'verse', 'ABCDEFGHIJKLMNOP'[(first + p) % 16], P, e + 0.06 * p, lay, P <= 4 ? { cell: 1 } : {});
+      }
+    }
+    add('Tag', 'outro', 'A', Math.min(4, half), 0.6, ALL, { end: true });
   } else if (arch === 'aaba') {
-    add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: 0, drums: 0.5 });
+    add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: kick, drums: 0.5 });
     // the tune, then choruses of solos over the whole form (bridge included), then the tune again
     const round = (tag, e, solo) => {
       const x = solo ? { solo } : {}, role = solo ? 'solo' : 'verse';
@@ -96,7 +111,7 @@ export function buildForm(G, seed, m, bpm) {
     // verse / chorus song
     const eV = 0.58 - 0.18 * C, eC = 0.62 + 0.38 * C;
     if (layered) { add('Intro', 'intro', 'A', half, 0.25, upTo(1, true)); add('Intro 2', 'intro', 'A', half, 0.35, upTo(3, true)); }
-    else add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: 0 });
+    else add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: kick });
     const blocks = [];
     const V = (i) => ['Verse ' + i, 'verse', 'A', P, eV + 0.04 * i, { ...ALL, pad: i > 1 ? 1 : 0.5 }];
     const Ch = (i, lift) => ['Chorus' + (i > 1 ? ' ' + i : ''), 'chorus', B, P, eC + 0.03 * i, ALL, lift ? { lift } : {}];

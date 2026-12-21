@@ -54,11 +54,15 @@ function loopFor(G, sk, seed, theme, nSlots) {
   // three-chord music: the IV and V come forward and the other degrees step back
   if (G.hPrim > 0) for (const x of cands) if (x.c.root) x.w *= x.c.root === 5 || x.c.root === 7 ? 1 + 1.5 * G.hPrim : 1 - 0.9 * G.hPrim;
 
+  // and its V is a major chord, even where the tune's scale has a flat seventh
+  if (dom && !sk.minor && dom.c.third !== 4 && G.hPrim > 0.05 + 0.4 * u(seed, ...k, 'V')) { dom.c = { ...dom.c, third: 4, fifth: 7, sev: 10, sus: 0, dim: false }; }
+
   const move = (a, b) => {
     const d = (b - a + 12) % 12;
     const w = d === 5 ? G.mFifth * 1.2 : d === 7 ? G.mPlagal : d === 1 || d === 2 || d === 10 || d === 11 ? G.mStep : d === 3 || d === 4 || d === 8 || d === 9 ? G.mThird : d === 0 ? 0.04 : 0.1 * G.mStep;
     return w + 0.03;
   };
+  const close = nSlots > 2 && G.hClose > u(seed, ...k, 'close');       // a dance tune's strain comes home at its end
   const limit = clamp(Math.round(G.hChords + (u(seed, ...k, 'lim') - 0.5) * 0.8), 1, 7);
   const contrast = theme === 'A' ? 0 : G.hContrast;
   const out = [], used = new Set();
@@ -85,7 +89,9 @@ function loopFor(G, sk, seed, theme, nSlots) {
     const t = cands.findIndex((x) => x.c.root === 0), free = theme === 'A' ? 1 : 1 - 0.6 * contrast;
     const atLeast = (pT) => { const rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0); pT = clamp(pT, 0, 0.98); if (t >= 0 && rest > 0) w[t] = Math.max(w[t], (rest * pT) / (1 - pT)); };
     if (i === 0 && theme === 'A') atLeast(nSlots === 1 ? 0.5 + 0.8 * G.hTonic : 0.3 + 0.7 * G.hTonic);
-    if (last && !used.has(0)) atLeast((nSlots === 2 ? 0.2 + G.hTonic : G.hTonic - 0.1) * free);
+    if (close && last) atLeast(0.98);
+    else if (close && i === nSlots - 2) { const v = cands.findIndex((x) => x.c.root === 7); if (v >= 0) w[v] *= 1 + 3 * G.hDom; }
+    else if (last && !used.has(0)) atLeast((nSlots === 2 ? 0.2 + G.hTonic : G.hTonic - 0.1) * free);
     const ch = pick(seed, [...k, i], cands.map((x) => x.c.root), w);
     used.add(ch);
     const src = cands.find((x) => x.c.root === ch).c;
@@ -128,7 +134,9 @@ export function progression(G, sk, seed, sec, m) {
   loop = Math.max(loop, span); while (loop > bars && loop > span) loop /= 2;
   loop = Math.max(loop, Math.min(bars, span));
   const nSlots = Math.max(1, Math.round(loop * perBar));
-  const L = loopFor(G, sk, seed, theme, nSlots);
+  // some music changes the tune over one set of chords
+  const same = theme !== 'A' && G.hSame > u(seed, 'hsame', theme);
+  const L = loopFor(G, sk, seed, same ? 'A' : theme, nSlots);
   const slotSteps = (i) => {                                    // [start, len] of slot i within the loop, in steps
     if (perBar <= 1) return [i * span * N, span * N];
     const b = Math.floor(i / 2), h = m.mid > 0 ? m.mid : m.start[Math.ceil(m.ng / 2)];

@@ -25,6 +25,7 @@ export function bassSection(S) {
   if (G0.bColo > 0.15 + 0.7 * u(seed, 'bcolo', T)) return coloBass(S, rootMidi, floor);
   const pedal = G0.bPedal > 0.15 + 0.7 * u(seed, 'ped', T);
   const E = sec.energy;
+  const alt = G0.bAlt > 0.05 + 0.9 * u(seed, 'balt', T);
   // a riff in unison: the bass strikes exactly where the guitar does
   const riff = G0.bRiff > 0.05 + 0.9 * u(seed, 'briff', T) ? new Set(compOnsets(S).map((h) => h.a)) : null;
   let prev = rootMidi(chords[0].c.root);
@@ -65,6 +66,8 @@ export function bassSection(S) {
         G.bWalk * (beatish ? 1.6 : 0.8), approach ? G.bChrom * 2.2 : 0];
       role = pick(seed, ['br', T, j], roles, w);
       const tgt = rootMidi(pedal ? 0 : nx.root);
+      // oom-pah: the root on the strong beat, the fifth on the one that answers it (in three, on every other bar)
+      if (alt && beatish && !(approach && u(seed, 'bar', T, j) < G.bWalk)) { const g = m.grp[s]; role = (m.ng === 3 ? g === 0 && Math.floor(a / N) % 2 === 1 : G.bFour > 0.5 || m.ng === 2 ? g % 2 === 1 : s === m.mid) ? 'fifth' : 'root'; }
       if (role === 'fifth') note = R + cur.fifth - (R + cur.fifth > floor + 14 ? 12 : 0);
       else if (role === 'oct') note = R + 12;
       else if (role === 'chord') note = R + (u(seed, 'bc', T, j) < 0.5 && cur.use && cur.use.sev ? cur.sev - 12 : cur.third || cur.fifth);
@@ -249,12 +252,12 @@ const PLANS = [['a', 'a', 'a', 'b'], ['a', 'b', 'a', 'b'], ['a', 'a', 'b', 'a'],
 const TIER = [0, 0.1, 0.36, 0.62];
 
 export function leadSection(S) {
-  const { seed, m, sec, key, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+  const { seed, m, sec, key, chords } = S, N = m.steps, cellBars = sec.cell || 2, L2 = cellBars * N, T = sec.theme, total = sec.bars * N;
   let sk = S.sk;
   const CI = chordIndex(chords), E = sec.energy, G0 = S.G(0);
   const solo = sec.role === 'solo' ? 'solo' + sec.solo : '';
   const rep = clamp(G0.mMotif - (solo ? 0.35 : 0));
-  const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, 1.2 - rep, (1 - rep) * 1.6, rep > 0.9 ? 1.5 : 0.08]);
+  const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, (1.2 - rep) * (sec.cell ? 6 : 1), (1 - rep) * 1.6, rep > 0.9 && !sec.cell ? 1.5 : 0.08]);
   // over a blues the singer's notes are not the chords' notes: the flat third and flat seventh lie on top of major
   // chords. mBlue says how often a theme leans on the minor pentatonic, otherwise it is the sweeter major one.
   if (chords.blues && !sk.minor && G0.mBlue > 0.1) sk = { ...sk, scale: [0, 2, 3, 4, 5, 7, 9, 10], color: { 3: 1, 6: 1, 10: 1 }, penta: u(seed, 'bluelad', T, solo) < G0.mBlue ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9] };
@@ -267,10 +270,10 @@ export function leadSection(S) {
   const cIdx = nearest(centerNote), lo = Math.max(0, cIdx - span), hi = Math.min(ladder.length - 1, cIdx + span);
   const chordPcs = (ch) => tonesOf(ch).map((x) => mod12(key + ch.root + x));
   const anchor = {}, occ = {};
-  const cells = Math.ceil(sec.bars / 2), notes = [];
+  const cells = Math.ceil(sec.bars / cellBars), notes = [];
   let di = cIdx;
   for (let c = 0; c < cells; c++) {
-    const label = plan[c % 4], G = S.G(c * 2);
+    const label = plan[c % 4], G = S.G(c * cellBars);
     const o = (occ[label] = (occ[label] || 0) + 1) - 1;
     const cellLen = Math.min(L2, total - c * L2);
     // density; long-note styles thin out, solos fill in
@@ -311,6 +314,7 @@ export function leadSection(S) {
           return Math.max(v, 0.0005);
         });
         di = clamp(di + pick(seed, ['mp', T, label, solo, k], cand, w), lo, hi);
+        if (k === 0) anchor[label] = di;                 // the note the motif really began on is the one it comes back to
       } else if (k === 0) {
         // a repeat's first note bends to the current chord if it clashes on a strong beat
         if (!pcs.includes(mod12(ladder[di])) && G.mChord > 0.5) { const up = di + 1 <= hi && pcs.includes(mod12(ladder[di + 1])); di = clamp(di + (up ? 1 : -1), lo, hi); }
@@ -326,6 +330,10 @@ export function leadSection(S) {
         const nb = ladder[clamp(di + (u(seed, 'ornd', T, label, k) < 0.6 ? 1 : -1), 0, ladder.length - 1)];
         notes.push({ a, len: 0.5, note: nb, vel: vel * 0.75, dt: 0, grace: true }); notes.push({ a, len: len - 0.5, note, vel, frac: 0.5 });
         if (G.mOrn > 0.7 && gap >= 4) { notes.push({ a, len: 0.45, note: nb, vel: vel * 0.6, frac: 1 }); notes.push({ a, len: len - 1.5, note, vel: vel * 0.9, frac: 1.5 }); notes[notes.length - 3].len = 0.5; }
+      } else if (gap === 1 && G.mOrn > 0.75 && u(seed, 'orn', T, label, solo, k, o) < G.mOrn * 0.3) {
+        // a cut on a running note: gone before you can name its pitch
+        const nb = ladder[clamp(di + 1, 0, ladder.length - 1)];
+        notes.push({ a, len: 0.28, note: nb, vel: vel * 0.7, dt: 0, grace: true }); notes.push({ a, len: Math.max(0.4, len - 0.3), note, vel, frac: 0.3 });
       } else if (u(seed, 'blue', T, label, solo, k, o) < G.mBlue * 0.3 && (sk.color[mod12(note - 1 - key)] || 0) > 0.2 && gap >= 2) {
         notes.push({ a, len: 0.5, note: note - 1, vel: vel * 0.8, grace: true }); notes.push({ a, len: len - 0.5, note, vel, frac: 0.5 });
       } else notes.push({ a, len, note, vel });

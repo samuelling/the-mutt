@@ -34,6 +34,7 @@ const G = [
   // ---- drums: kick
   ['kDown', 'drums', 'n', 1, 0, 1, 'Kick on the downbeat'],
   ['kFour', 'drums', 'n', 0, 0, 1, 'Kick on every beat (four on the floor)'],
+  ['kFloor', 'drums', 'n', 0, 0, 1, 'Share of themes with a full four-on-the-floor kick'],
   ['kSoft', 'drums', 'n', 0, 0, 1, 'Feathered kick: every beat, felt more than heard'],
   ['kThree', 'drums', 'n', 0.8, 0, 1, 'Kick on the middle of the bar'],
   ['kBack', 'drums', 'n', 0, 0, 1, 'Kick on the backbeats (the one drop)'],
@@ -83,6 +84,7 @@ const G = [
   ['dVar', 'drums', 'n', 0.25, 0, 1, 'Bar-to-bar variation'],
 
   // ---- bass
+  ['bAlt', 'bass', 'n', 0, 0, 1, 'Alternates root and fifth (oom-pah, boom-chuck)'],
   ['bRiff', 'bass', 'n', 0, 0, 1, 'Doubles the chord part\'s rhythm (a riff in unison)'],
   ['bDown', 'bass', 'n', 1, 0, 1, 'Bass on chord changes'],
   ['bFour', 'bass', 'n', 0, 0, 1, 'Bass on every beat'],
@@ -115,6 +117,8 @@ const G = [
   ['mStep', 'harmony', 'n', 0.3, 0, 1, 'Roots move by step'],
   ['mThird', 'harmony', 'n', 0.2, 0, 1, 'Roots move by thirds'],
   ['hTonic', 'harmony', 'n', 0.6, 0, 1, 'Pull back to the tonic'],
+  ['hSame', 'harmony', 'n', 0, 0, 1, 'Every section keeps the first one\'s chords'],
+  ['hClose', 'harmony', 'n', 0, 0, 1, 'Each strain ends on its tonic'],
   ['hPrim', 'harmony', 'n', 0, 0, 1, 'Prefers the three main chords: I, IV and V'],
   ['hDom', 'harmony', 'n', 0.6, 0, 1, 'Dominant before the loop turns over'],
   ['hBorrow', 'harmony', 'n', 0.1, 0, 1, 'Borrowed chords (♭VII, ♭VI, ♭III)'],
@@ -199,7 +203,7 @@ const G = [
   ['kPad', 'timbre', 'n', 0, -8, 8, 'Pad trim (dB)', 1],
 
   // ---- form
-  ['fArch', 'form', 'cat', { song: 1 }, 0, 0, 'Layout (song, track, jam, through-composed)'],
+  ['fArch', 'form', 'cat', { song: 1 }, 0, 0, 'Layout (song, track, jam, 32-bar, dance tune, through-composed)'],
   ['fPhrase', 'form', 'log', 8, 4, 16, 'Section length (bars)'],
   ['fMinutes', 'form', 'n', 2.2, 1, 4, 'Length (minutes)'],
   ['fThemes', 'form', 'n', 2, 1, 3, 'Number of themes'],
@@ -207,6 +211,8 @@ const G = [
   ['fRiddim', 'form', 'n', 0, 0, 1, 'Breakdowns strip to drums and bass'],
   ['fContrast', 'form', 'n', 0.5, 0, 1, 'Loud/quiet contrast between sections'],
   ['fLayer', 'form', 'n', 0.3, 0, 1, 'Parts enter one at a time'],
+  ['fKick', 'form', 'n', 0, 0, 1, 'Kick-off: the lead instrument opens the song'],
+  ['fSet', 'form', 'n', 1, 1, 4, 'Dance tunes in a set, one after another'],
   ['fFade', 'form', 'n', 0.2, 0, 1, 'Fades out rather than ending'],
 ];
 

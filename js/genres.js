@@ -430,30 +430,44 @@ g('blackmetal', 'Black metal', 'metal', { tempo: 180, k8: 1, kAnt: 0.1, timeline
   mPres: 0.45, mLong: 0.1, mDens: 0.9, mRep: 0.9, mPenta: 0.05, mBlue: 0, xRev: 0.8, xLofi: 0.4, xBright: 0.65, vBass: 0.5, fArch: 'song|through*3', fContrast: 0.5 });
 
 // =====================================================================================================
+// Counted so that one beat holds a bass note and the chord that answers it: honky-tonk, western swing, zydeco and the
+// country-rock styles have their backbeat on 2 and 4, while the dance tunes (old-time, bluegrass, polka, klezmer,
+// norteño) have it on the off-eighths, because writing it on 2 and 4 would need 240 to 280 bpm and the tempo gene ends
+// at 220. In 6/8 the tempo is still the plain quarter note, so a jig's 116 dotted beats are written as 175.
+// Checked style by style against written sources: docs/genome/country.md.
 fam('country', 'Country / folk', 95, {
   tempo: 116, sw8: 0.56, human: 0.35,
   kThree: 1, kAnt: 0.05, kOff8: 0, sGhost: 0.3, sRim: 0.3, hDens: 0.5, hAcc: 0.4, dFill: 0.3, dCrash: 0.3, vDrums: 0.6,
-  bKick: 1, bFifth: 1, bWalk: 0.35, bAnt: 0.05, b8: 0.05, bLen: 0.6, bChrom: 0.15,
-  scale: 'major', hPerBar: 0.5, hLoop: 8, hChords: 3, mFifth: 0.7, mPlagal: 0.8, mStep: 0.1, mThird: 0.05, hDom: 0.9, h7: 0.2, hSecDom: 0.15, hBorrow: 0.05,
+  bKick: 1, bAlt: 0.8, bFifth: 1, bWalk: 0.35, bAnt: 0.05, b8: 0.05, bLen: 0.6, bChrom: 0.15,
+  scale: 'major', hPerBar: 0.5, hLoop: 8, hChords: 3, mFifth: 0.7, mPlagal: 0.8, mStep: 0.1, mThird: 0.05, hPrim: 0.8, hDom: 0.9, h7: 0.05, hV7: 0.3, hSecDom: 0.15, hBorrow: 0.05,
   cBack: 1, cDown: 0.6, c8: 0.3, cAnt: 0.05, cLen: 0.3, cStrum: 0.6, cVoice: 0.3, cPad: 0.05,
   mPres: 0.9, mDens: 0.5, mPenta: 0.7, mStepw: 0.75, mOrn: 0.5, mBlue: 0.3, mChord: 0.7,
-  fArch: 'song', fThemes: 2, fContrast: 0.4, fBreak: 0.1
+  fArch: 'song', fThemes: 2, fContrast: 0.4, fBreak: 0.1, fMinutes: 2.7
 });
-g('oldtime', 'Old-time', 'country', { tempo: 112, sw8: 0.54, dPres: 0, mDens: 0.9, mStepw: 0.8, mOrn: 0.6, mSeq: 0.4, mRep: 0.2, mRest: 0.1, mMotif: 0.8, c8: 0.7, c16: 0.4, cArp: 0.6, cBack: 0.5, bPres: 0.3, scale: 'mixo', hChords: 2.5, hDrone: 0.3, mStep: 0.5 });
-g('bluegrass', 'Bluegrass', 'country', { tempo: 150, sw8: 0.5, human: 0.25, dPres: 0, cArp: 0.8, c16: 0.9, cLen: 0.2, mDens: 1, mArp: 0.5, mBlue: 0.4, mPenta: 0.6, mRest: 0.15, fArch: 'jam' });
-g('honkytonk', 'Honky-tonk', 'country');
-g('westernswing', 'Western swing', 'country', { tempo: 170, sw8: 0.64, h7: 0.8, h9: 0.3, hSecDom: 0.5, mFifth: 0.9, bFour: 1, bWalk: 0.8, bKick: 0, hRide: 0.4,
-  mDens: 0.7, mArp: 0.4, mBlue: 0.4, cFour: 1, cLen: 0.2, cBack: 0, fArch: 'jam|song', hChords: 5 });
-g('outlaw', 'Outlaw country', 'country', { tempo: 104, sw8: 0.5, lag: 0.3, kFour: 0.5, b8: 0.5, bFifth: 0.7, bKick: 0.6, c8: 0.6, cBack: 0.5, mBlue: 0.5, mDens: 0.4, scale: 'mixo', hBorrow: 0.3, xDrive: 0.25, vDrums: 0.7 });
-g('popcountry', 'Pop country', 'country', { tempo: 124, sw8: 0.5, kThree: 0.8, kAnt: 0.3, hDens: 0.8, pTamb: 0.4, pShaker: 0.4, b8: 0.8, bFifth: 0.3, bKick: 0.5, c8: 0.8, c16: 0.4, cLen: 0.6, cBack: 0.2, cPad: 0.4, hChords: 4, hPerBar: 1, hLoop: 4, mThird: 0.3, hDom: 0.7, xDrive: 0.3, xRev: 0.35, fContrast: 0.8, fThemes: 3, vDrums: 0.8, sRim: 0 });
-g('celtic', 'Celtic (jig)', 'country', { tempo: 116, meter: '6/8', sw8: 0.5, dPres: 0, pHand: 0.8, vPerc: 0.7, mDens: 1, mStepw: 0.8, mOrn: 0.8, mSeq: 0.4, mRest: 0.05, mMotif: 0.8, mBlue: 0, c8: 0.8, cArp: 0.4, cStrum: 0.5, cLen: 0.5, cBack: 0.2, cDown: 1, hSus: 0.4, hPower: 0.3, bPres: 0.3, bPedal: 0.5, scale: 'dorian', hChords: 3, mStep: 0.8, mFifth: 0.3, hDom: 0.2, hPerBar: 1, cPad: 0.2 });
-g('polka', 'Polka', 'country', { tempo: 120, sw8: 0.5, kFour: 1, sBack: 0, hOff: 1, hDens: 0.66, bFour: 1, bKick: 0, bLen: 0.3, cOff8: 1, cDown: 0, cBack: 0, c8: 0, cLen: 0.15, mDens: 0.75, mStepw: 0.7, mArp: 0.5, mOrn: 0.3, mRest: 0.2, mBlue: 0, mFifth: 0.9, mPlagal: 0.5, hDom: 1, hPerBar: 1, fThemes: 3, hLift: 0.5 });
-g('klezmer', 'Klezmer', 'country', { tempo: 132, sw8: 0.5, scale: 'hijaz', kFour: 0.6, sBack: 0.2, sEuc: 0.5, timeline: 'tresillo', hOff: 0.8, bFour: 0.8, bEuc: 0.3, bKick: 0.3,
-  cOff8: 1, cBack: 0, cDown: 0, c8: 0, cLen: 0.15, mDens: 0.8, mOrn: 1, mStepw: 0.85, mSeq: 0.4, mRange: 0.7, mPenta: 0.1,
-  hChords: 3, mStep: 0.6, mFifth: 0.6, fThemes: 3, fContrast: 0.6 });
-g('zydeco', 'Zydeco', 'country', { tempo: 150, sw8: 0.58, kFour: 0.6, pShaker: 1, hDens: 0.3, c8: 0.8, cAnt: 0.5, cLen: 0.3, cOff8: 0.4, cBack: 0.3, mDens: 0.7, mBlue: 0.6, mRep: 0.4, b8: 0.6, bFifth: 0.7, bKick: 0.5, scale: 'bluesmaj', hBlues: 0.4, hDom7: 0.6, hChords: 2.5, xDrive: 0.2, vDrums: 0.75 });
-g('norteno', 'Norteño / Tex-Mex', 'country', { tempo: 112, sw8: 0.5, sBack: 0, hOff: 0.9, hDens: 0.66, sRim: 0.6, bFour: 1, bLen: 0.35, bKick: 0, cOff8: 1, cDown: 0, cBack: 0, c8: 0, cLen: 0.15, mDens: 0.75, mOrn: 0.6, mArp: 0.5, mStepw: 0.7, mChord: 0.8, mBlue: 0, mFifth: 0.9, hDom: 1 });
-g('shanty', 'Sea shanty', 'country', { tempo: 96, meter: '6/8', sw8: 0.5, dPres: 0.25, sClap: 0.6, hDens: 0, pHand: 0.4, mRest: 0.7, mRep: 0.3, mStepw: 0.8, mPenta: 0.5, mMotif: 0.9, mOrn: 0.1, mBlue: 0, cDown: 1, c8: 0.4, cLen: 0.7, cBack: 0.2, bPres: 0.4, scale: 'dorian', mStep: 0.7, mPlagal: 0.5, hDom: 0.5, cPad: 0.3 });
+g('oldtime', 'Old-time', 'country', { tempo: 128, sw8: 0.54, meter: '4/4*15|3/4', dPres: 0, timeline: 'gallop', bFour: 1, bPres: 0.6, cBack: 0, cOff8: 1, cEuc: 0.95, c8: 0.2, c16: 0.2, cArp: 0.6, cHet: 0.4, cHetDens: 0.55, cPad: 0,
+  mDens: 1, mLong: 0.1, mStepw: 0.8, mOrn: 0.6, mSeq: 0.1, mRep: 0.2, mRest: 0.1, mMotif: 0.8, scale: 'major', hPerBar: 1, hLoop: 4, hChords: 2.5, hDrone: 0.3, mStep: 0.5, hClose: 0.9, hLift: 0,
+  fArch: 'tune', fPhrase: 4, fThemes: 2.3, fMinutes: 2.9, fContrast: 0.2, fLayer: 0, fBreak: 0, fFade: 0 });
+g('bluegrass', 'Bluegrass', 'country', { tempo: 140, sw8: 0.5, human: 0.25, lag: -0.2, dPres: 0, bFour: 1, bWalk: 0.15, bChord: 0.05, bChrom: 0.05, cBack: 0, cOff8: 1, cArp: 0.95, c16: 0.9, cLen: 0.2, mDens: 0.75, mArp: 0.5, mBlue: 0.4, mPenta: 0.6, mRest: 0.15,
+  scale: [1, 0, 1, 0.3, 1, 1, 0, 1, 0, 1, 0.3, 1], hPerBar: 1, hLoop: 4, hTonic: 1, hClose: 0.9, hV7: 0.1, hContrast: 0.2, fArch: 'jam*2|song', fMinutes: 2.5, fKick: 0.8, fFade: 0.05 });
+g('honkytonk', 'Honky-tonk', 'country', { tempo: 126, sw8: 0.62, meter: '4/4*6|3/4', sGhost: 0.6, sRim: 0.4, hDens: 0.6, hV7: 0.6, fArch: 'song*3|aaba', fLayer: 0.05, fKick: 0.8 });
+g('westernswing', 'Western swing', 'country', { tempo: 200, sw8: 0.64, h7: 0.15, h6: 0.8, hV7: 0.9, hDom7: 0.3, h9: 0.3, hBlues: 0.15, hSecDom: 0.5, hPrim: 0, mFifth: 0.9, bFour: 1, bAlt: 0, bWalk: 0.8, bKick: 0, sRim: 0, hDens: 0.66, hRide: 0.4, hSpang: 1,
+  mDens: 0.7, mArp: 0.4, mBlue: 0.4, mPenta: 0.45, mChord: 0.8, cFour: 1, c8: 0.1, cLen: 0.2, cBack: 0, fArch: 'jam*2|aaba*2|song', hChords: 5 });
+g('outlaw', 'Outlaw country', 'country', { tempo: 110, sw8: 0.5, lag: 0.3, kFloor: 0.8, b8: 0.5, bAlt: 0.5, bFifth: 0.7, bKick: 0.6, c8: 0.6, cBack: 0.5, mBlue: 0.5, mDens: 0.4, mRest: 0.5, scale: 'mixo', hPrim: 0.45, xDrive: 0.25, vDrums: 0.7, fMinutes: 3.2 });
+g('popcountry', 'Pop country', 'country', { tempo: 124, sw8: 0.5, kThree: 0.8, kAnt: 0.3, hDens: 0.8, pTamb: 0.4, pShaker: 0.4, b8: 0.55, bAlt: 0, bFifth: 0.3, bWalk: 0.15, bKick: 0.7, c8: 0.8, c16: 0.4, cLen: 0.6, cBack: 0.2, cPad: 0.4, hChords: 4, hPerBar: 1, hLoop: 4, hPrim: 0.4, mThird: 0.1, hDom: 0.7, hLift: 0.2, mRange: 0.4,
+  xDrive: 0.3, xRev: 0.35, xDelay: 0.2, fContrast: 0.8, fThemes: 3, fPhrase: 16, fMinutes: 3.7, vDrums: 0.8, sRim: 0.25, sClap: 0.2 });
+g('celtic', 'Celtic (jig)', 'country', { tempo: 175, meter: '6/8', sw8: 0.55, dPres: 0, pHand: 0.8, vPerc: 0.7, mDens: 0.55, mSync: 0.05, mStepw: 0.7, mPenta: 0.4, mRange: 0.35, mOrn: 0.8, mSeq: 0.1, mRest: 0.05, mMotif: 0.8, mBlue: 0, c8: 0.8, cArp: 0.4, cStrum: 0.5, cLen: 0.5, cBack: 0.2, cDown: 1, cHet: 0.3, hSus: 0.25, hPower: 0.45,
+  bPres: 0.2, bFour: 0.5, bAlt: 0, bPedal: 0.5, scale: 'major', hChords: 4, hTonic: 0.95, hPrim: 0.25, mStep: 0.5, mFifth: 0.5, mThird: 0.3, hDom: 0.4, hClose: 0.7, hPerBar: 1, cPad: 0.15, fArch: 'tune', fSet: 2.5, fMinutes: 3.5, fContrast: 0.2 });
+g('polka', 'Polka', 'country', { tempo: 126, sw8: 0.5, kFour: 1, kFloor: 1, sBack: 0, sEuc: 1, timeline: 'offbeat', hDens: 0.66, bFour: 1, bKick: 0, bLen: 0.3, cOff8: 1, cDown: 0, cBack: 0, c8: 0, cLen: 0.15, mDens: 0.75, mStepw: 0.7, mArp: 0.5, mOrn: 0.3, mRest: 0.2, mPenta: 0.2, mBlue: 0, mFifth: 0.9, mPlagal: 0.5, hDom: 1, hPerBar: 1,
+  fArch: 'tune*2|song', fThemes: 3, fMinutes: 2.2, hLift: 0.5, fLayer: 0.1, fFade: 0 });
+g('klezmer', 'Klezmer', 'country', { tempo: 138, sw8: 0.5, scale: 'hijaz', kFloor: 0.9, sBack: 0.2, sEuc: 0.95, timeline: 'bulgar*2|offbeat', hOff: 0.8, hRide: 0.3, pEuc: 0.3, bFour: 0.95, bEuc: 0.1, bKick: 0.3,
+  cOff8: 1, cBack: 0, cDown: 0, c8: 0, cLen: 0.15, mDens: 0.4, mSync: 0.1, mRest: 0.25, mOrn: 1, mStepw: 0.85, mSeq: 0.4, mRange: 0.35, mPenta: 0.1,
+  hPerBar: 1, hChords: 3, hTonic: 1, hPrim: 0.3, hClose: 0.6, mStep: 0.6, mFifth: 0.6, fArch: 'tune', fThemes: 3, fMinutes: 3.2, fContrast: 0.3, fLayer: 0.05, fFade: 0 });
+g('zydeco', 'Zydeco', 'country', { tempo: 160, sw8: 0.58, kFloor: 0.6, kOff8: 0.45, sRim: 0.1, pShaker: 1, hDens: 0.3, c8: 0.35, cAnt: 0.5, cLen: 0.3, cOff8: 0.75, cBack: 0.3, mDens: 0.7, mBlue: 0.6, mRep: 0.4, mMotif: 0.8, b8: 0.6, bAlt: 0, bFifth: 0.7, bWalk: 0.5, bKick: 0.5, scale: 'bluesmaj', hBlues: 0.4, hDrone: 0.35, hDom7: 0.6, hSecDom: 0.05, hChords: 2.5, hLift: 0, hContrast: 0.2,
+  xDrive: 0.2, vDrums: 0.75, fArch: 'song*2|jam', fThemes: 1.4, fMinutes: 3.5 });
+g('norteno', 'Norteño / Tex-Mex', 'country', { tempo: 112, sw8: 0.5, kFour: 1, kFloor: 1, sBack: 0, sEuc: 1, timeline: 'offbeat', sRim: 0.2, hOff: 0.9, hDens: 0.66, bFour: 1, bLen: 0.35, bKick: 0, cOff8: 1, cDown: 0, cBack: 0, c8: 0, cLen: 0.15, cReg: 0.25,
+  mDens: 0.75, mOrn: 0.6, mArp: 0.5, mStepw: 0.7, mChord: 0.8, mPenta: 0.1, mBlue: 0, mFifth: 0.9, hV7: 0.8, hDom: 1, fMinutes: 2.9, fKick: 0.9, fLayer: 0.05, fFade: 0.05 });
+g('shanty', 'Sea shanty', 'country', { tempo: 108, meter: '4/4*3|6/8*2', sw8: 0.5, human: 0.5, dPres: 0, kFloor: 0.8, sClap: 0.6, hDens: 0, pHand: 0.4, mDens: 0.4, mSync: 0.1, mRange: 0.2, mRest: 0.7, mRep: 0.3, mStepw: 0.8, mPenta: 0.5, mMotif: 0.9, mOrn: 0.1, mBlue: 0, cDown: 1, c8: 0.4, cLen: 0.7, cBack: 0.2, cPres: 0.4, bPres: 0.4, bAlt: 0,
+  hPerBar: 1, mStep: 0.2, hDom: 0.8, hClose: 0.8, hSecDom: 0, cPad: 0.3, fThemes: 1.5, fMinutes: 2.2 });
 
 // =====================================================================================================
 fam('pop', 'Pop / synth', 305, {
@@ -645,11 +659,11 @@ g('mbira', 'Shona mbira', 'african', { tempo: 120, meter: '12/8', sw8: 0.5, dPre
   fArch: 'jam', fLayer: 0.8, fMinutes: 3 });
 g('steelband', 'Steelband (calypso)', 'latin', { tempo: 112, kDown: 1, kFour: 0.9, kEuc: 0, sBack: 0.6, sEuc: 0.4, timeline: 'son32', hDens: 0.66, pBell: 0.8, pShaker: 0.6, pConga: 0.3, pEuc: 0, dPres: 0.8, bDown: 1, bEuc: 0.8, bAnt: 0.4, bRest1: 0, scale: 'major', h7: 0.25, hLift: 0.6, mPlagal: 0.7, hDom: 0.8, cArp: 0.6, c8: 0.3, c16: 0.7, cOff8: 0.85, cAnt: 0.5, cEuc: 0, cPad: 0, mDens: 0.7, mRep: 0.3, mOrn: 0.3, mSync: 0.5, fArch: 'song', fMinutes: 3.5, fFade: 0.05 });
 g('son', 'Son cubano', 'latin', { tempo: 96, timeline: 'son23', dPres: 0, pConga: 0.4, pBell: 0.4, pEuc: 1, pShaker: 0.55, bEuc: 1, bRest1: 0.8, cEuc: 0.8, c8: 0.6, cArp: 0.6, cLen: 0.3, scale: 'major', hDom: 0.9, hTonic: 0.8, mThird: 0.05, h7: 0.3, mDens: 0.55, mRange: 0.35, fArch: 'song', fMinutes: 3.2 });
-g('hawaiian', 'Hawaiian steel guitar', 'country', { tempo: 84, sw8: 0.62, dPres: 0.4, kThree: 0.4, sRim: 0.7, hDens: 0.3, bFour: 0.4, cArp: 0.4, cBack: 0.6, c8: 0.4, mLong: 0.6, mOrn: 0.5, mBlue: 0.2, scale: 'major', h7: 0.5, hSecDom: 0.6, mFifth: 0.9, fArch: 'song' });
-g('pipeband', 'Pipe band', 'country', { tempo: 96, meter: '6/8', sw8: 0.5, human: 0.15, dPres: 1, kDown: 1, kThree: 0.6, kFour: 0.5, sBack: 0.4, sFour: 0.6, sGhost: 0.9, sAnt: 0.6, hDens: 0, dFill: 0.7, dTom: 0.6,
-  bPres: 0, cPres: 0, cPad: 1, vPad: 0.6, hDrone: 1, hChords: 1, hPower: 1, scale: 'mixo', mDens: 0.85, mOrn: 1, mStepw: 0.7, mRest: 0.05, mMotif: 0.8, mBlue: 0, fArch: 'song', fLayer: 0.4 });
-g('musette', 'Bal-musette waltz', 'country', { tempo: 168, meter: '3/4', sw8: 0.5, dPres: 0.3, kThree: 0, sBack: 0.5, hDens: 0.3, bLen: 0.4, bFifth: 0.6, bKick: 0,
-  cBack: 1, cDown: 0, cLen: 0.2, scale: 'harmonic', h7: 0.5, hSecDom: 0.4, hDom: 0.9, hChords: 4, hPerBar: 1, mDens: 0.7, mOrn: 0.6, mArp: 0.3, fArch: 'song' });
+g('hawaiian', 'Hawaiian steel guitar', 'country', { tempo: 108, sw8: 0.62, dPres: 0.1, sRim: 0.7, hDens: 0.3, bFour: 0.4, cFour: 0.8, cDown: 0.9, cArp: 0.1, c8: 0.55, mLong: 0.6, mOrn: 0.5, mBlue: 0.2, scale: 'major', hPrim: 0.5, h7: 0.1, h6: 0.7, hV7: 0.9, h9: 0.2, hSecDom: 1, mFifth: 0.9, fArch: 'aaba*2|song', fKick: 0.8, fLayer: 0.05, fFade: 0.05 });
+g('pipeband', 'Pipe band', 'country', { tempo: 84, meter: '4/4', sw8: 0.5, sw16: 0.66, human: 0.15, dPres: 1, kDown: 1, kFour: 0.5, kFloor: 0.7, sBack: 0, sFour: 0.9, sGhost: 0.9, sAnt: 0.6, sRim: 0, hTom: 1, hDens: 0.4, hOpen: 0, dFill: 0.7, dTom: 0.6, dCrash: 0,
+  bPres: 0, bAlt: 0, bPedal: 1, bFifth: 0, bWalk: 0, cPres: 0, cPad: 1, vPad: 0.6, hDrone: 1, hChords: 1, hPower: 1, hLift: 0, scale: 'mixo', mDens: 0.8, mLong: 0.6, mSync: 0.1, mOrn: 1, mStepw: 0.7, mRange: 0.14, mReg: 0.77, mRest: 0, mSeq: 0.35, mMotif: 0.8, mBlue: 0, fArch: 'tune', fPhrase: 4, fSet: 3, fMinutes: 4, fLayer: 0, fFade: 0 });
+g('musette', 'Bal-musette waltz', 'country', { tempo: 200, meter: '3/4', sw8: 0.5, dPres: 0.6, kThree: 0, sBack: 0.5, hDens: 0.3, bLen: 0.4, bFifth: 0.6, bKick: 0,
+  cBack: 1, cDown: 0, c8: 0, cStrum: 0.1, cLen: 0.2, scale: 'harmonic', hPrim: 0, h7: 0.1, hV7: 0.8, hSecDom: 0.4, mFifth: 0.8, hDom: 0.9, hClose: 0.7, hContrast: 0.75, hChords: 4, hPerBar: 1, mDens: 0.5, mSync: 0.05, mPenta: 0.1, mBlue: 0.1, mOrn: 0.75, mArp: 0.55, fArch: 'tune', fPhrase: 16, fThemes: 3, fFade: 0.05 });
 
 // =====================================================================================================
 // The band: every style's instruments come from js/bands.js, one row per style, all six parts.

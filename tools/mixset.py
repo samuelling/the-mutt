@@ -83,7 +83,7 @@ BAL = {
     'psychedelic': 'D+1 B+1 C+2 L+1', 'punk': 'D+1 C+3', 'shoegaze': 'D-1 C+4 L-2 A+1', 'postpunk': 'D+1 B+3 L+1', 'newwave': 'D+1 A+1 L+1', 'surf': 'D+1 L+3', 'prog': 'D+1 C+1 L+1 A+1', 'grunge': 'D+1 C+3 L+1',
     'mathrock': 'D+2 C+2', 'motorik': 'D+2 B+1 L+1',
     'doom': 'B+1 C+4', 'blackmetal': 'B-2 C+3', 'death': 'D+3 C+3',
-    'bluegrass': 'B+1 C+1 L+2', 'oldtime': 'B+1 C+1 L+2', 'popcountry': 'D+1 C+1 L+2', 'celtic': 'D-1 L+3 C+1', 'polka': 'B+1 L+2 C+1', 'pipeband': 'D+2 L+3 A+2',
+    'bluegrass': 'B+1 C+1 L+2', 'oldtime': 'B+1 C+1 L+2', 'popcountry': 'D+1 C+1 L+2', 'celtic': 'D-1 L+3', 'honkytonk': 'D-2.5 C+1 L+2', 'outlaw': 'D-1 C+2 L+2', 'zydeco': 'P+1 B+1 L+2', 'polka': 'B+1 L+2 C+1', 'pipeband': 'D+2 L+3 A+2',
     'girlgroup': 'P+2 L+2 A+2', 'synthpop': 'D+1 B+1 L+2 A+1', 'eurodance': 'D+3 B+1 L+2', 'kpop': 'D+1 B+1 L+2', 'hyperpop': 'D+2 B+2 L+2', 'vaporwave': 'D-1 B+1 C+1 A+2',
     'chiptune': 'L+2', 'synthwave': 'D+1 B+1 L+1 A+2', 'citypop': 'D+1 B+1 C+1 L+2', 'yachtrock': 'D+1 C+1 L+2',
     'drone': 'D-4 A+6', 'berlin': 'D-2 C+2 L+1 A+2', 'minimalism': 'D-3 C+2 L+1 A+1', 'baroque': 'D-4 B+1 C+1 L+2', 'waltz': 'D-3 L+2 A+1', 'ragtime': 'D-4',

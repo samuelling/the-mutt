@@ -69,6 +69,7 @@ export const TIMELINES = {
   son23h: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3 (one bar)' },
   samba: { n: 16, on: [0, 2, 4, 5, 7, 9, 11, 13, 14], label: 'samba tamborim' },
   bulgar: { n: 16, on: [0, 6, 12], label: 'bulgar (3+3+2 across the bar)' },
+  offbeat: { n: 4, on: [2], label: 'off-beat (the and of every beat)' },
   gallop: { n: 4, on: [0, 2, 3], label: 'gallop (an eighth and two sixteenths)' },
   blast: { n: 4, on: [1, 3], label: 'blast beat snare (between the kicks)' },
   surf: { n: 16, on: [4, 6, 12], label: 'surf snare (2, the and of 2, and 4)' },

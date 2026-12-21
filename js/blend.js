@@ -80,20 +80,42 @@ export function splice(W, seed, sectionKey) {
   return out;
 }
 
+const EUC = new Set(['eucK', 'eucN', 'eucRot']);
+
 // blend genomes with per-column weights
 export function blendGenomes(genomes, W) {
   const out = {};
   if (!genomes.length) return out;
+  const raw = genomes.map((G, i) => W[i].drums * Math.max(G.kEuc, G.sEuc, G.pEuc, G.bEuc, G.cEuc));
+  const tot = raw.reduce((a, b) => a + b, 0), tl = tot > 1e-9 ? raw.map((x) => x / tot) : W.map((x) => x.drums);
+  // the numbers of an evenly spread timeline are one rhythm: averaged with another's they make a third that nobody
+  // plays, so they come whole from the style that leans on them most
+  const lean = genomes.map((G, i) => { let n = 0; for (const k in G.timeline) n += G.timeline[k]; return tl[i] * (G.timeline.euclid || 0) / (n || 1); });
+  const euc = lean.reduce((a, x, i) => (x > lean[a] + 1e-9 ? i : a), 0);
   for (const spec of GENES) {
-    const id = spec.id, w = W.map((x) => x[spec.group]);
+    const id = spec.id;
+    let w = W.map((x) => x[spec.group]);
+    // a timeline counts for as much as its style follows it; one that no part follows would only bring its default
+    if (id === 'timeline') w = tl;
+    if (EUC.has(id)) { out[id] = genomes[euc][id]; continue; }
     if (spec.kind === 'n') { let s = 0; genomes.forEach((G, i) => { s += w[i] * G[id]; }); out[id] = s; }
     else if (spec.kind === 'log') {
       if (id === 'tempo') {
-        // tempo has octaves: 87 and 174 are neighbours. Fold everyone to the octave nearest the loudest voice.
-        let lead = 0; w.forEach((x, i) => { if (x > w[lead]) lead = i; });
-        const ref = Math.log2(genomes[lead].tempo);
-        let s = 0;
-        genomes.forEach((G, i) => { let l = Math.log2(G.tempo); while (l - ref > 0.5) l -= 1; while (ref - l > 0.5) l += 1; s += w[i] * l; });
+        // tempo has octaves: 87 and 174 are neighbours. Fold everyone to the octave nearest the loudest voice. When
+        // several are equally loud, take the one whose blend lands nearest 120, so the order of the rows says nothing.
+        const top = Math.max(...w), leads = genomes.filter((_, i) => w[i] > top - 1e-6);
+        const folded = leads.map((L) => {
+          const ref = Math.log2(L.tempo);
+          let s = 0;
+          genomes.forEach((G, i) => { let l = Math.log2(G.tempo); while (l - ref > 0.5) l -= 1; while (ref - l > 0.5) l += 1; s += w[i] * l; });
+          return s;
+        });
+        const mid = Math.log2(120);
+        let s = folded.reduce((a, b) => {
+          const d = Math.abs(b - mid) - Math.abs(a - mid);
+          return d < -1e-9 || (d < 1e-9 && b < a) ? b : a;
+        });
+        if (s > Math.log2(spec.max ?? 220)) s -= 1;
         out[id] = Math.pow(2, s);
       } else { let s = 0; genomes.forEach((G, i) => { s += w[i] * Math.log(G[id]); }); out[id] = Math.exp(s); }
     } else if (spec.kind === 'cat') {

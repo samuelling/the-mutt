@@ -470,29 +470,36 @@ g('shanty', 'Sea shanty', 'country', { tempo: 108, meter: '4/4*3|6/8*2', sw8: 0.
   hPerBar: 1, mStep: 0.2, hDom: 0.8, hClose: 0.8, hSecDom: 0, cPad: 0.3, fThemes: 1.5, fMinutes: 2.2 });
 
 // =====================================================================================================
+// Five of the ten styles are sung in minor keys and five in major; the family is minor, and a major style says so itself.
+// hBorrow is 0 for the minor ones, where it could only add a major flat II. The kick on all four beats is a share of
+// themes (kFloor), never a middling kFour, which leaves random beats out. Checked style by style against written
+// sources: docs/genome/pop.md.
 fam('pop', 'Pop / synth', 305, {
   tempo: 118, human: 0.1,
-  kThree: 0.7, kFour: 0.4, kAnt: 0.3, sClap: 0.4, hDens: 0.9, hOpen: 0.25, hAcc: 0.4, dFill: 0.4, dTom: 0.6, dCrash: 0.5,
+  kThree: 0.7, kAnt: 0.3, sClap: 0.4, hDens: 0.9, hOpen: 0.25, hAcc: 0.4, dFill: 0.4, dTom: 0.6, dCrash: 0.5,
   b8: 0.9, bOct: 0.5, b16: 0.15, bAnt: 0.2, bKick: 0.3, bLen: 0.45, bReg: 0.3,
-  scale: 'minor', hLoop: 4, hChords: 4, mStep: 0.5, mThird: 0.5, mPlagal: 0.4, mFifth: 0.3, hDom: 0.3, h7: 0.2, hSus: 0.2,
+  scale: 'minor', hLoop: 4, hChords: 4, mStep: 0.5, mThird: 0.5, mPlagal: 0.4, mFifth: 0.3, hDom: 0.3, hBorrow: 0, h7: 0.2, hSus: 0.2,
   cDown: 0.7, c8: 0.4, cAnt: 0.4, cArp: 0.5, cLen: 0.4, cPad: 0.6, cVoice: 0.4,
   mPres: 0.9, mDens: 0.5, mStepw: 0.75, mPenta: 0.4, mMotif: 0.8, mRest: 0.35, mSync: 0.35, xRev: 0.4, xDelay: 0.25,
-  fArch: 'song', fThemes: 3, fContrast: 0.7, fBreak: 0.3, fMinutes: 2.4
+  fArch: 'song', fThemes: 3, fContrast: 0.7, fBreak: 0.3, fMinutes: 4
 });
-g('girlgroup', '60s girl-group pop', 'pop', { tempo: 126, human: 0.35, kThree: 0.8, kFour: 0, kAnt: 0.35, pTamb: 1, pShaker: 0.5, sClap: 0.6, xRev: 0.9, b8: 0.5, bAnt: 0.3, bOct: 0.1, c8: 0.9, cLen: 0.6, cArp: 0.1, cPad: 0.7, mStepw: 0.8, mDens: 0.45,
-  scale: 'major', mThird: 0.5, mFifth: 0.6, mPlagal: 0.5, hDom: 0.9, h7: 0.1, fThemes: 2, hDens: 0.66 });
-g('yachtrock', 'Yacht rock', 'pop', { tempo: 100, sw16: 0.54, human: 0.25, kAnt: 0.5, kThree: 0.4, kFour: 0, sGhost: 0.4, sRim: 0.2, sClap: 0, hDens: 1, b16: 0.3, b8: 0.4, bAnt: 0.6, bKick: 0.7, bChord: 0.3, bLen: 0.5, bOct: 0.2, cAnt: 0.6, c16: 0.2, cLen: 0.5, cArp: 0.1, h7: 1, h9: 0.8, hSus: 0.6, hSecDom: 0.3, mFifth: 0.7, mThird: 0.4, hBorrow: 0.3, hChords: 6, scale: 'major', mDens: 0.45, mOrn: 0.3, cPad: 0.4, pShaker: 0.5, pConga: 0.3, xRev: 0.35 });
-g('synthpop', 'Synth-pop', 'pop');
-g('citypop', 'City pop', 'pop', { tempo: 112, sw16: 0.53, human: 0.2, kAnt: 0.5, kFour: 0.3, sGhost: 0.3, sClap: 0.2, hDens: 1, hOpen: 0.3, b16: 0.4, b8: 0.4, bAnt: 0.6, bKick: 0.6, bLen: 0.4, c16: 0.4, cAnt: 0.7, cLen: 0.35, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.8, hSecDom: 0.5, hChords: 6, scale: 'major', mOrn: 0.3, cPad: 0.5, pShaker: 0.4 });
-g('eurodance', 'Eurodance', 'pop', { tempo: 136, kFour: 1, sBack: 0.5, sClap: 1, hOff: 1, hOpen: 0.9, hDens: 0.66, bOff8: 1, b8: 0, bDown: 0, bOct: 0.4, bLen: 0.35, cAnt: 0.7, cLen: 0.3, cArp: 0.2, mDens: 0.6, mRep: 0.4, mMotif: 0.95, mStepw: 0.7, mStep: 0.6,
-  xPump: 0.5, fArch: 'song|track', fContrast: 0.8 });
-g('kpop', 'K-pop', 'pop', { tempo: 122, kAnt: 0.5, kThree: 0.3, sClap: 0.7, sHalf: 0.2, hDens: 1, hRoll: 0.4, hOpen: 0.3, b8: 0.5, b16: 0.3, bAnt: 0.5, bKick: 0.7, bOct: 0.4, cAnt: 0.7, c16: 0.3, cArp: 0.3, h7: 0.6, h9: 0.4, hSecDom: 0.3, hBorrow: 0.4, hChords: 5, mDens: 0.6, mRep: 0.3, mSync: 0.6,
-  cPad: 0.5, xPump: 0.3, fContrast: 1, fBreak: 0.6, hLift: 0.5, fArch: 'song|track' });
-g('hyperpop', 'Hyperpop', 'pop', { tempo: 160, xDrive: 0.9, xLofi: 0.4, xBright: 0.9, kAnt: 0.7, kFour: 0.5, kOff8: 0.4, sClap: 0.8, sAnt: 0.4, hDens: 1, hRoll: 0.8, b8: 0.5, bLen: 0.8, bAnt: 0.5, cArp: 0.7, c16: 0.7, cLen: 0.25,
-  mDens: 0.7, mRep: 0.4, mOrn: 0.5, mReg: 0.85, mRange: 0.8, scale: 'major', mPlagal: 0.6, fContrast: 1, fBreak: 0.7, dVar: 0.7, fMinutes: 1.8 });
-g('vaporwave', 'Vaporwave', 'pop', { vBass: 1, tempo: 78, xLofi: 1, xRev: 0.8, xBright: 0.25, sw16: 0.52, human: 0.2, lag: 0.3, kThree: 0.6, kFour: 0, kAnt: 0.4, sClap: 0.3, b16: 0.2, b8: 0.4, bAnt: 0.5, bOct: 0.4, cAnt: 0.6, cLen: 0.6, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.7, hLoop: 2, scale: 'major', mDens: 0.35, mMotif: 1, mOrn: 0.2, cPad: 0.7, fArch: 'track|through', fThemes: 1, dVar: 0.05, dFill: 0.1 });
-g('chiptune', 'Chiptune', 'pop', { tempo: 150, human: 0, dyn: 0.2, kAnt: 0.4, kFour: 0.3, sClap: 0, hDens: 1, bOct: 0.7, b16: 0.3, cArp: 1, c16: 1, c8: 0.5, cLen: 0.15, cPad: 0, mDens: 0.75, mArp: 0.5, mOrn: 0.4, mSeq: 0.4, mStepw: 0.6, mRange: 0.7, mStep: 0.6, mPlagal: 0.4, xRev: 0.1, xDelay: 0.2, xLofi: 0.3 });
-g('synthwave', 'Synthwave', 'pop', { tempo: 104, human: 0.05, kFour: 0.6, kThree: 0.8, kAnt: 0.1, sClap: 0.2, hDens: 1, hOpen: 0.2, dTom: 0.9, dFill: 0.5, b8: 1, b16: 0, bOct: 0.3, bLen: 0.4, cArp: 0.9, c16: 0.8, cLen: 0.3, cPad: 0.9, vPad: 0.6, mLong: 0.5, mDens: 0.4, mStep: 0.7, xRev: 0.6, xDelay: 0.35, xPump: 0.4, fArch: 'song|track' });
+g('girlgroup', '60s girl-group pop', 'pop', { tempo: 128, human: 0.35, kThree: 0.8, kAnt: 0.3, pTamb: 0.7, pShaker: 0.55, sClap: 0.6, xRev: 0.9, xDelay: 0.1, b8: 0.25, bKick: 0.7, bAnt: 0.3, bOct: 0.1, c8: 0.9, cLen: 0.75, cArp: 0.1, cPad: 0.7, mStepw: 0.8, mDens: 0.45, mRange: 0.4, mPenta: 0.25,
+  scale: 'major', mThird: 0.5, mFifth: 0.8, mPlagal: 0.5, hTonic: 0.8, hDom: 0.9, hLoop: 8, hSecDom: 0.15, hBorrow: 0.05, hLift: 0.3, h7: 0.1, hDens: 0.4, hOpen: 0.1, dCrash: 0.15, dTom: 0.8,
+  fArch: 'song*3|aaba*2', fThemes: 2, fMinutes: 2.4, fFade: 0.7 });
+g('yachtrock', 'Yacht rock', 'pop', { tempo: 100, sw16: 0.54, human: 0.25, kAnt: 0.5, kThree: 0.4, sGhost: 0.4, sRim: 0.2, sClap: 0, hDens: 1, b16: 0.3, b8: 0.4, bAnt: 0.6, bKick: 0.7, bChord: 0.3, bLen: 0.5, bOct: 0.2, cAnt: 0.6, c16: 0.2, cLen: 0.5, cArp: 0.1, h7: 0.85, h9: 0.8, hSus: 0.6, hSecDom: 0.3, mFifth: 0.7, mThird: 0.4, hBorrow: 0.3, hPerBar: 2, hChords: 6, scale: 'major', mDens: 0.45, mOrn: 0.3, cPad: 0.4, pShaker: 0.5, pConga: 0.5, xRev: 0.35, fFade: 0.5 });
+g('synthpop', 'Synth-pop', 'pop', { hAeol: 0.4, tempo: 124, kFloor: 0.6, kThree: 0.9, bOct: 0.75, mFifth: 0.55, mPlagal: 0.25, mThird: 0.4, hDom: 0.1 });
+g('citypop', 'City pop', 'pop', { tempo: 108, sw16: 0.53, human: 0.2, kAnt: 0.38, kFloor: 0.3, sGhost: 0.3, sClap: 0.2, hDens: 1, hOpen: 0.3, b16: 0.4, b8: 0.4, bAnt: 0.6, bKick: 0.6, bLen: 0.4, c16: 0.55, cAnt: 0.7, cLen: 0.25, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.8, hTonic: 0.2, hSecDom: 0.5, hBorrow: 0.1, hChords: 6, scale: 'major', mOrn: 0.3, cPad: 0.5, pShaker: 0.4 });
+g('eurodance', 'Eurodance', 'pop', { fChain: 0, hAeol: 0.5, tempo: 132, kFour: 1, kAnt: 0.1, kOff8: 0, sClap: 1, hOff: 1, hOpen: 0.9, hDens: 0.66, pTamb: 0.3, pShaker: 0.35, pConga: 0.3, dTom: 0.3, bOff8: 1, b8: 0, bDown: 0, bKick: 0.1, bOct: 0.65, bFifth: 0.15, bLen: 0.35, cAnt: 0.7, c16: 0.3, cLen: 0.3, cArp: 0.45, mDens: 0.6, mRep: 0.4, mMotif: 0.95, mStepw: 0.7, mRange: 0.35,
+  mStep: 0.9, mPlagal: 0.25, hDom: 0.1, hChords: 3.5, hSame: 0.5, xPump: 0.2, fArch: 'song*3|track', fContrast: 0.8, fMinutes: 3.7 });
+g('kpop', 'K-pop', 'pop', { tempo: 122, kAnt: 0.5, kFloor: 0.6, kThree: 0.3, sClap: 0.7, sHalf: 0.2, hDens: 1, hRoll: 0.4, hOpen: 0.3, b8: 0.5, b16: 0.3, bAnt: 0.5, bKick: 0.7, bOct: 0.4, cAnt: 0.7, c16: 0.3, cArp: 0.3, h7: 0.6, h9: 0.4, hSecDom: 0.3, hChords: 5, mDens: 0.6, mRep: 0.3, mSync: 0.6, mLong: 0.15, mRest: 0.2,
+  cPad: 0.5, xPump: 0.45, xDrive: 0.25, fContrast: 1, fBreak: 0.6, hLift: 0.5, fMinutes: 3.3 });
+g('hyperpop', 'Hyperpop', 'pop', { tempo: 128, dyn: 0.2, xDrive: 0.9, xLofi: 0.4, xBright: 0.9, xRev: 0.25, xPump: 0.35, kAnt: 0.45, kFloor: 0.5, kThree: 0.2, kOff8: 0.2, sClap: 0.8, sAnt: 0.2, hDens: 1, hRoll: 0.8, pHand: 0.35, b8: 0.3, bKick: 0.5, bLen: 0.8, bAnt: 0.5, cArp: 0.7, c16: 0.7, cLen: 0.25,
+  mDens: 0.5, mRep: 0.4, mOrn: 0.5, mReg: 0.65, mRange: 0.3, scale: 'major', mStep: 0.65, mThird: 0.3, mFifth: 0.5, hTonic: 0.25, hDom: 0.6, hBorrow: 0.1, fContrast: 1, fBreak: 0.7, dVar: 0.7, fMinutes: 2.6 });
+g('vaporwave', 'Vaporwave', 'pop', { vBass: 1, tempo: 82, xLofi: 1, xRev: 0.8, xDelay: 0.45, xDrive: 0.25, xBright: 0.25, sw16: 0.52, human: 0.2, lag: 0.3, kThree: 0.6, kAnt: 0.4, sClap: 0.3, b16: 0.2, b8: 0.4, bAnt: 0.5, bOct: 0.4, cAnt: 0.6, cLen: 0.6, cArp: 0.1, h7: 1, h9: 0.9, mFifth: 0.7, hBorrow: 0.1, scale: 'major', mDens: 0.35, mMotif: 1, mOrn: 0.2, cPad: 0.7,
+  fArch: 'through*3|track', fThemes: 1, fBreak: 0.05, fContrast: 0.3, fLayer: 0.6, fMinutes: 3.2, dVar: 0.05, dFill: 0.1 });
+g('chiptune', 'Chiptune', 'pop', { tempo: 150, human: 0, dyn: 0.2, kAnt: 0.2, sClap: 0, hDens: 0.85, b8: 0.7, bOct: 0.3, b16: 0.3, bReg: 0.9, cArp: 1, c16: 0.5, c8: 0.5, cLen: 0.15, cPad: 0, mDens: 0.45, mArp: 0.2, mRep: 0.35, mOrn: 0.4, mSeq: 0.4, mStepw: 0.7, mRange: 0.7, mStep: 0.6, mPlagal: 0.4, xRev: 0.1, xDelay: 0.2, xLofi: 0.3, fMinutes: 2.4 });
+g('synthwave', 'Synthwave', 'pop', { fChain: 0.3, hAeol: 0.8, tempo: 110, human: 0.05, dyn: 0.25, kFloor: 0.7, kThree: 1, kAnt: 0.1, sClap: 0.5, hDens: 1, hOpen: 0.2, dTom: 0.9, dFill: 0.5, b8: 1, b16: 0, bOct: 0.3, bFifth: 0.1, bChord: 0.05, bWalk: 0, bChrom: 0, bLen: 0.4, cArp: 0.9, c16: 1, c8: 1, cLen: 0.3, cPad: 0.9, vPad: 0.6, mLong: 0.5, mDens: 0.4,
+  mStep: 0.8, mThird: 0.9, mFifth: 0.05, mPlagal: 0.2, hDom: 0, hLift: 0, hSame: 0.5, xRev: 0.6, xDelay: 0.35, xDrive: 0.25, xPump: 0.4, fArch: 'song|track', fThemes: 2, fContrast: 0.5, fLayer: 0.7, fFade: 0.5 });
 
 // =====================================================================================================
 fam('ambient', 'Ambient / classical', 185, {

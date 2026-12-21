@@ -54,6 +54,9 @@ function loopFor(G, sk, seed, theme, nSlots) {
   const dom = cands.find((x) => x.c.root === 7);
   if (dom && sk.minor && G.hDom > 0.45 + 0.3 * u(seed, ...k, 'V')) { dom.c.third = 4; dom.c.sev = 10; dom.c.fifth = 7; }
 
+  // the minor loops of pop since the eighties: i with the major chords below and above it, seldom iv or v
+  if (G.hAeol > 0 && sk.minor) for (const x of cands) if (x.c.root) x.w *= [8, 10, 3].includes(x.c.root) ? 1 + G.hAeol : 1 - 0.85 * G.hAeol;
+
   // three-chord music: the IV and V come forward and the other degrees step back
   if (G.hPrim > 0) for (const x of cands) if (x.c.root) x.w *= x.c.root === 5 || x.c.root === 7 ? 1 + 1.5 * G.hPrim : 1 - 0.9 * G.hPrim;
 
@@ -91,7 +94,7 @@ function loopFor(G, sk, seed, theme, nSlots) {
     // A contrasting second theme is left freer.
     const t = cands.findIndex((x) => x.c.root === 0), free = theme === 'A' ? 1 : 1 - 0.6 * contrast;
     const atLeast = (pT) => { const rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0); pT = clamp(pT, 0, 0.98); if (t >= 0 && rest > 0) w[t] = Math.max(w[t], (rest * pT) / (1 - pT)); };
-    if (i === 0 && theme === 'A') atLeast(nSlots === 1 ? 0.5 + 0.8 * G.hTonic : 0.3 + 0.7 * G.hTonic);
+    if (i === 0 && theme === 'A') atLeast(nSlots === 1 ? 0.5 + 0.8 * G.hTonic : G.hTonic < 0.3 ? 1.7 * G.hTonic : 0.3 + 0.7 * G.hTonic);
     if (close && last) atLeast(0.98);
     else if (close && i === nSlots - 2) { const v = cands.findIndex((x) => x.c.root === 7); if (v >= 0) w[v] *= 1 + 3 * G.hDom; }
     else if (last && !used.has(0)) atLeast((nSlots === 2 ? 0.2 + G.hTonic : G.hTonic - 0.1) * free);

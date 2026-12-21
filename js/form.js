@@ -40,10 +40,11 @@ export function buildForm(G, seed, m, bpm) {
     const n = layered ? 3 : 1;
     for (let i = 0; i < n; i++) add(i ? `Intro ${i + 1}` : 'Intro', 'intro', 'A', half, 0.25 + 0.12 * i, upTo(i + (layered ? 1 : 3), i === 0));
     add('Main', 'main', 'A', P, 0.7, { ...ALL, lead: 0.6 });
-    const brk = chance('brk', G.fBreak + 0.15);
+    const breaks = chance('brk', G.fBreak + 0.15);
     let k = 0;
     while (total() < target - half * 2) {
       k++;
+      const brk = breaks && (k === 1 || chance('chain' + k, G.fChain));
       if (brk && riddim) add(k > 1 ? `Drum and bass ${k}` : 'Drum and bass', 'break', k % 2 ? B : 'A', P, 0.5, strip(k));
       else if (brk) add(k > 1 ? `Break ${k}` : 'Break', 'break', k % 2 ? B : 'A', half, 0.25, { pad: 1, comp: 1, lead: 1, perc: 0.5, bass: k % 2 ? 0 : 1 });
       if (brk && !riddim && total() < target - half) add('Build', 'build', k % 2 ? B : 'A', half, 0.55, { ...ALL, drums: 0.5, lead: 0.5 });
@@ -96,14 +97,15 @@ export function buildForm(G, seed, m, bpm) {
   } else if (arch === 'aaba') {
     add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: kick, drums: 0.5 });
     // the tune, then choruses of solos over the whole form (bridge included), then the tune again
+    const n = clamp(Math.round((target - half) / (4 * P)), 1, 12);
     const round = (tag, e, solo) => {
       const x = solo ? { solo } : {}, role = solo ? 'solo' : 'verse';
       add(`A${tag}`, role, 'A', P, e, ALL, x);
       add(`A${tag}`, role, 'A', P, e + 0.05, ALL, x);
-      add(`B${tag}`, solo ? 'solo' : 'bridge', B, P, e + 0.2 * C, ALL, x);
-      add(`A${tag}`, role, 'A', P, e + 0.1, ALL, x);
+      // with only one round after the tune, the tune comes back halfway through it
+      add(`B${tag}`, solo && n > 2 ? 'solo' : 'bridge', B, P, e + 0.2 * C, ALL, n > 2 ? x : {});
+      add(`A${tag}`, n > 2 ? role : 'verse', 'A', P, e + 0.1, ALL, n > 2 ? x : {});
     };
-    const n = clamp(Math.round((target - half) / (4 * P)), 1, 12);
     round('', 0.55);
     for (let k = 1; k < n; k++) { const last = k === n - 1 && n > 2; round('′'.repeat(Math.min(k, 3)) + (k > 3 ? k : ''), last ? 0.62 + 0.2 * C : 0.6 + 0.2 * (k / n), last ? 0 : k); }
     add('Tag', 'outro', 'A', Math.min(4, half), 0.5, ALL, { end: true });

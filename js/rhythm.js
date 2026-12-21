@@ -81,6 +81,7 @@ export function drumCell(S, c, G, TL, kick) {
   if (present) {
     const useRim = G.sRim > u(seed, 'rim', T), clap = G.sClap > u(seed, 'clap', T), clapOnly = G.sClap > 0.85;
     const half = G.sHalf > u(seed, 'half', T);
+    const blast = G.sEuc > 0.5 && S.tl(c).name === 'blast';               // a blast beat has no backbeat of its own
     const four = G.sFour > 0.08 + 0.8 * u(seed, 'sfour', T);      // a snare on all four is a groove of its own, not a sprinkle
     const tomTime = G.hTom > 0.05 + 0.9 * u(seed, 'tomtime', T), ride = !tomTime && G.hRide > u(seed, 'ride', T);
     const hE = clamp(G.hDens * (0.72 + 0.4 * E) * (light ? 0.9 : 1));
@@ -100,7 +101,7 @@ export function drumCell(S, c, G, TL, kick) {
       if (!light && !build) {
         const isBack = half ? (m.mid >= 0 ? s === m.mid : s === m.lastStart) : m.back[s];
         let pS = 0, pV = 0;
-        if (isBack) pS = G.sBack;
+        if (isBack && !blast) pS = G.sBack;
         if (lvl <= 1 && four) pS = Math.max(pS, 0.95);
         const tl = TL[i] && !(s === 0 && kick.strong[i]) ? G.sEuc : 0;
         if (lvl >= 2) {

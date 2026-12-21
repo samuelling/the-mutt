@@ -167,6 +167,7 @@ export function chordName(c, key) {
   else if (c.fifth === 8) s += '+';
   if (t.nine) s += (c.sev === 11 && c.third === 4 ? 'maj9' : '9');
   else if (t.sev) s += (c.sev === 11 ? 'maj7' : '7');
+  else if (t.six) s += '6';
   return s;
 }
 const RN = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];

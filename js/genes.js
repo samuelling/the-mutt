@@ -124,6 +124,8 @@ const G = [
   ['hBorrow', 'harmony', 'n', 0.1, 0, 1, 'Borrowed chords (♭VII, ♭VI, ♭III)'],
   ['hSecDom', 'harmony', 'n', 0, 0, 1, 'Secondary dominants'],
   ['h7', 'harmony', 'n', 0.1, 0, 1, 'Seventh chords'],
+  ['h6', 'harmony', 'n', 0, 0, 1, 'Added sixths on major chords'],
+  ['hV7', 'harmony', 'n', 0, 0, 1, 'A seventh on the V'],
   ['h9', 'harmony', 'n', 0, 0, 1, 'Ninths and beyond'],
   ['hDom7', 'harmony', 'n', 0, 0, 1, 'Every major chord a dominant seventh'],
   ['hPower', 'harmony', 'n', 0, 0, 1, 'Power chords (no third)'],

@@ -14,6 +14,8 @@ function colour(c, G, seed, k) {
   if (!use.power) {
     if (G.hDom7 > r('dom') && c.third === 4) { c.sev = 10; use.sev = true; }
     if (G.h7 > r('sev') && (c.sevIn !== false || use.sev)) use.sev = true;          // only sevenths the scale holds (a forced dominant seventh already set use.sev)
+    if (c.root === 7 && c.third === 4 && G.hV7 > r('v7')) { c.sev = 10; use.sev = true; }      // V7 in a piece of plain triads
+    if (c.third === 4 && c.root !== 7 && !use.sev && !use.sus && G.h6 > r('six')) use.six = true;
     if (G.h9 > r('nine') && use.sev && c.ninthIn !== false) use.nine = true;
   }
   c.use = use;
@@ -25,6 +27,7 @@ export function tonesOf(c) {
   if (t.power) return [0, 7];
   const a = [0, t.sus ? c.sus : c.third || 7, c.fifth];
   if (t.sev) a.push(c.sev);
+  if (t.six) a.push(9);
   if (t.nine) a.push(c.ninth + 12);
   return [...new Set(a)];
 }

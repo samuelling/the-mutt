@@ -130,7 +130,7 @@ export function drumCell(S, c, G, TL, kick) {
       if (lvl === 2 && spang > 0) hp *= 1 + spang * ((m.backG[m.grp[s]] && off8 ? (m.ng === 3 && m.grp[s] === 2 ? 0.3 : 0.85) : 0.2) - 1);
       if (lvl === 3) hp *= ride ? 0.15 : 1 - 0.85 * spang;
       if (G.hOff > 0) { if (lvl <= 1) hp *= 1 - G.hOff; if (off8) hp = Math.max(hp, G.hOff); }
-      const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) && !ride;
+      const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) * (m.backG[m.grp[s]] ? 1 : 1 - spang) && !ride;
       if (open) hit('ohh', i, 0.66);
       else if (US('h', s) < hp) {
         // a hand on a hi-hat is never even: the beat is leaned on, the notes between are lighter (more so the finer

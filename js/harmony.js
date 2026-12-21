@@ -97,15 +97,15 @@ export function progression(G, sk, seed, sec, m) {
   const ev = [];
   const push = (step, len, c) => { if (len > 0) ev.push({ step, len, c }); };
 
-  if (isBlues(G, seed) && bars % 12 === 0) {
-    // twelve-bar blues: the form is the rule. Now and then the whole tune sits on one chord (Smokestack Lightning,
+  if (isBlues(G, seed)) {
+    // twelve-bar blues: the form is the rule, and an intro or a tag shorter than a chorus plays its last bars. Now and then the whole tune sits on one chord (Smokestack Lightning,
     // Mannish Boy), as often as hDrone says.
     ev.blues = true;
     if (G.hDrone > 0.1 + 0.75 * u(seed, 'onechord')) { push(0, bars * N, bluesChord(colour(chordOn(0, sk), G, seed, [theme, 'bl', 0]), G)); return ev; }
     const I = () => chordOn(0, sk), IV = () => chordOn(5, sk, { major: !sk.minor }), V = () => { const c = chordOn(7, sk, { major: true }); c.fifth = 7; return c; };
     const quick = u(seed, 'blues', theme, 'quick') < 0.45, jazz = G.mFifth > 0.75;
     for (let b = 0; b < bars; b++) {
-      const i = b % 12;
+      const i = (b + 11 * bars) % 12;
       let c = [I, quick ? IV : I, I, I, IV, IV, I, I, jazz ? () => chordOn(2, sk) : V, jazz ? V : IV, I, b === bars - 1 && sec.end ? I : V][i]();
       c = colour(c, G, seed, [theme, 'bl', c.root]);
       push(b * N, N, bluesChord(c, G));

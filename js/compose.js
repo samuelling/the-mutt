@@ -107,7 +107,7 @@ export function compose(patch) {
     const tr = Object.values(tracks);
     const kTr = tr.find((x) => x.role === 'drums' && x.id === 'drums|' + last.inst.drums), bTr = tr.find((x) => x.id === 'bass|' + last.inst.bass), cTr = tr.find((x) => x.id === 'comp|' + last.inst.comp) || tr.find((x) => x.id === 'pad|' + last.inst.pad);
     const k = (key + last.lift) % 12, sk = skeleton(last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
-    if (kTr && last.on.drums) { events.push({ t: endBeat, d: 1, n: KIT.kick, v: 0.9, tr: kTr.id }); events.push({ t: endBeat, d: 1, n: KIT.crash, v: 0.7, tr: kTr.id }); }
+    if (kTr && last.on.drums) { events.push({ t: endBeat, d: 1, n: KIT.kick, v: 0.9, tr: kTr.id }); if (last.G.dCrash >= 0.1) events.push({ t: endBeat, d: 1, n: KIT.crash, v: 0.7, tr: kTr.id }); }
     if (bTr && last.on.bass) events.push({ t: endBeat, d: 3, n: 28 + ((k - 28) % 12 + 12) % 12, v: 0.85, tr: bTr.id });
     if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
   }

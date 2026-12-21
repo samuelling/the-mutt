@@ -35,7 +35,12 @@ function loopFor(G, sk, seed, theme, nSlots) {
   if (G.hDrone > 0.2 + 0.6 * u(seed, ...k, 'drone')) return new Array(nSlots).fill(0).map((_, i) => colour(chordOn(0, sk), G, seed, [theme, 0]));
   // candidate roots: scale degrees, plus borrowed ones
   const cands = sk.scale.map((r) => ({ c: chordOn(r, sk), w: 1 }));
-  for (const x of cands) { if (x.c.dim) x.w = G.hPower > 0.5 ? 0 : 0.03; if (!x.c.third) x.w *= 0.7; }
+  // a riff in power chords can sit on any degree, the diminished ones and the tritone included: the hand shape is the same
+  if (G.hPower > 0.5) {
+    for (const x of cands) if (x.c.dim) { x.c = { ...x.c, dim: false, fifth: 7 }; x.w = 0.35; }
+    if (!sk.scale.includes(6) && (sk.color[6] || 0) > 0.2) cands.push({ c: { ...chordOn(6, sk, { major: true }), fifth: 7 }, w: 0.3 });
+  }
+  for (const x of cands) { if (x.c.dim) x.w = 0.03; if (!x.c.third) x.w *= 0.7; }
   const have = (r) => cands.some((x) => x.c.root === r);
   if (G.hBorrow > 0.02) {
     const b = sk.minor ? [[5, { major: true }], [1, { major: true }]] : [[10, { major: true }], [8, { major: true }], [3, { major: true }]];
@@ -45,6 +50,9 @@ function loopFor(G, sk, seed, theme, nSlots) {
   // a real dominant in minor keys when the genome wants cadences
   const dom = cands.find((x) => x.c.root === 7);
   if (dom && sk.minor && G.hDom > 0.45 + 0.3 * u(seed, ...k, 'V')) { dom.c.third = 4; dom.c.sev = 10; dom.c.fifth = 7; }
+
+  // three-chord music: the IV and V come forward and the other degrees step back
+  if (G.hPrim > 0) for (const x of cands) if (x.c.root) x.w *= x.c.root === 5 || x.c.root === 7 ? 1 + 1.5 * G.hPrim : 1 - 0.9 * G.hPrim;
 
   const move = (a, b) => {
     const d = (b - a + 12) % 12;

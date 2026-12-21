@@ -37,7 +37,7 @@ export function kickMap(S, G, TL) {
     if (G.kDbl > 0.05) pV = Math.max(pV, lvl <= 2 ? rec(G.kDbl, 0, 0.3) : rec(G.kDbl, 0.1 + 0.4 * u(seed, 'kd', T, s)));
     // funk's kicks sit on the sixteenths either side of a beat: the pickup just before it, more rarely the one just after
     if (G.k16 > 0 && m.fine && lvl === 3) pV = Math.max(pV, 0.9 * rec(G.k16, (dist === 1 ? 0.05 : 0.4) + 0.45 * u(seed, 'k16', T, i)));
-    if (lvl >= 2) pV *= 0.55 + 0.45 * E;
+    if (lvl >= 2 && G.kDbl <= 0.8) pV *= 0.55 + 0.45 * E;      // a double-kick stream does not thin out in the quiet parts
     if (lvl === 3) pV *= 1 - 0.9 * sw;
     strong[i] = u(seed, 'drs', T, 'k', s) < pS || u(seed, 'drt', T, 'k', i) < tl;
     hit[i] = strong[i] || u(seed, 'dr', T, 'k', i) < pV;
@@ -82,7 +82,7 @@ export function drumCell(S, c, G, TL, kick) {
     const useRim = G.sRim > u(seed, 'rim', T), clap = G.sClap > u(seed, 'clap', T), clapOnly = G.sClap > 0.85;
     const half = G.sHalf > u(seed, 'half', T);
     const four = G.sFour > 0.08 + 0.8 * u(seed, 'sfour', T);      // a snare on all four is a groove of its own, not a sprinkle
-    const ride = G.hRide > u(seed, 'ride', T);
+    const tomTime = G.hTom > 0.05 + 0.9 * u(seed, 'tomtime', T), ride = !tomTime && G.hRide > u(seed, 'ride', T);
     const hE = clamp(G.hDens * (0.72 + 0.4 * E) * (light ? 0.9 : 1));
     for (let i = 0; i < len; i++) {
       const s = i % N, lvl = m.lvl[s], inFill = i >= fillFrom;
@@ -130,14 +130,14 @@ export function drumCell(S, c, G, TL, kick) {
       if (lvl === 2 && spang > 0) hp *= 1 + spang * ((m.backG[m.grp[s]] && off8 ? (m.ng === 3 && m.grp[s] === 2 ? 0.3 : 0.85) : 0.2) - 1);
       if (lvl === 3) hp *= ride ? 0.15 : 1 - 0.85 * spang;
       if (G.hOff > 0) { if (lvl <= 1) hp *= 1 - G.hOff; if (off8) hp = Math.max(hp, G.hOff); }
-      const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) * (m.backG[m.grp[s]] ? 1 : 1 - spang) && !ride;
+      const open = off8 && U('o', i) < 0.92 * rec(G.hOpen, 0.05 + 0.6 * u(seed, 'oh', T, s)) * (m.backG[m.grp[s]] ? 1 : 1 - spang) && !ride && !tomTime;
       if (open) hit('ohh', i, 0.66);
       else if (US('h', s) < hp) {
         // a hand on a hi-hat is never even: the beat is leaned on, the notes between are lighter (more so the finer
         // they are), and no two strokes land alike
         const acc = (1 - G.hAcc * (lvl === 2 ? 0.36 : lvl === 3 ? 0.58 : 0)) * (0.93 + 0.14 * u(seed, 'hv', T, i));
-        hit(ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.66) * acc);
-        if (!ride && G.hRoll > 0.05 && u(seed, 'roll', T, c % 2, i) < G.hRoll * 0.28) { hit('chh', i, 0.5 * acc, 'drums', 1 / 3); hit('chh', i, 0.42 * acc, 'drums', 2 / 3); }
+        hit(tomTime ? (lvl <= 1 ? 'tomL' : 'tomM') : ride ? 'ride' : 'chh', i, (ride ? 0.62 : 0.66) * acc);
+        if (!ride && !tomTime && G.hRoll > 0.05 && u(seed, 'roll', T, c % 2, i) < G.hRoll * 0.28) { hit('chh', i, 0.5 * acc, 'drums', 1 / 3); hit('chh', i, 0.42 * acc, 'drums', 2 / 3); }
       }
       // the hi-hat foot closes on two and four; in three it is two, and only some drummers add the third beat
       if ((ride || G.hSpang > 0.75) && m.back[s] && (m.ng !== 3 || m.grp[s] === 1 || u(seed, 'phh3', T) < 0.3) && U('p', i) < Math.max(G.hRide, G.hSpang > 0.75 ? 0.7 : 0)) hit('phh', i, 0.5);

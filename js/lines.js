@@ -25,6 +25,8 @@ export function bassSection(S) {
   if (G0.bColo > 0.15 + 0.7 * u(seed, 'bcolo', T)) return coloBass(S, rootMidi, floor);
   const pedal = G0.bPedal > 0.15 + 0.7 * u(seed, 'ped', T);
   const E = sec.energy;
+  // a riff in unison: the bass strikes exactly where the guitar does
+  const riff = G0.bRiff > 0.05 + 0.9 * u(seed, 'briff', T) ? new Set(compOnsets(S).map((h) => h.a)) : null;
   let prev = rootMidi(chords[0].c.root);
   for (let a = 0; a < total; a++) {
     const j = a % L2, s = a % N, lvl = m.lvl[s], cell = Math.floor(a / L2), G = S.G(cell * 2);
@@ -46,8 +48,8 @@ export function bassSection(S) {
     }
     const k1 = s === 0 ? 1 - G.bRest1 * (change && a === 0 ? 0.5 : 1) : 1;
     const hitS = u(seed, 'bss', T, s) < pS * k1, hitV = u(seed, 'bs', T, j) < pV * k1;
-    if (!hitS && !hitV) continue;
-    if (hitS) ant = false;
+    if (riff ? !riff.has(a) : !hitS && !hitV) continue;
+    if (hitS || riff) ant = false;
 
     const ci = CI.at(a), ch = chords[ci].c, nx = chords[Math.min(chords.length - 1, ci + 1)].c;
     // a tumbao note on the last beat already belongs to the next bar's chord
@@ -165,14 +167,10 @@ function voicing(ch, key, center, G, rootless) {
   return notes;
 }
 
-export function compSection(S) {
-  const { seed, m, sec, key, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
+// where the chord part strikes: its own section, and the rhythm of a bass that doubles the riff
+function compOnsets(S) {
+  const { seed, m, sec, chords } = S, N = m.steps, L2 = 2 * N, T = sec.theme, total = sec.bars * N;
   const CI = chordIndex(chords), E = sec.energy, hits = [];
-  const G0 = S.G(0);
-  if (G0.cHet > 0.12 + 0.76 * u(seed, 'het', T)) return hetSection(S, G0);
-  const arp = G0.cArp > 0.12 + 0.76 * u(seed, 'arp', T);
-  const pat = pick(seed, ['arpPat', T], ['up', 'updown', 'down', 'alberti', 'skip'], [1, 0.9, 0.5, 0.6, 0.6]);
-  const center = 48 + Math.round(G0.cReg * 22);
   let k = 0, lastCi = -1;
   for (let a = 0; a < total; a++) {
     const j = a % L2, s = a % N, lvl = m.lvl[s], cell = Math.floor(a / L2), G = S.G(cell * 2);
@@ -196,6 +194,17 @@ export function compSection(S) {
     if (ci !== lastCi) { k = 0; lastCi = ci; }
     hits.push({ a, ci, G, k: k++, lvl, change, off8 });
   }
+  return hits;
+}
+
+export function compSection(S) {
+  const { seed, m, sec, key, chords } = S, N = m.steps, T = sec.theme, total = sec.bars * N;
+  const G0 = S.G(0);
+  if (G0.cHet > 0.12 + 0.76 * u(seed, 'het', T)) return hetSection(S, G0);
+  const arp = G0.cArp > 0.12 + 0.76 * u(seed, 'arp', T);
+  const pat = pick(seed, ['arpPat', T], ['up', 'updown', 'down', 'alberti', 'skip'], [1, 0.9, 0.5, 0.6, 0.6]);
+  const center = 48 + Math.round(G0.cReg * 22);
+  const hits = compOnsets(S);
   const out = [];
   const acoustic = S.inst.comp && S.inst.comp.startsWith('acoustic');
   hits.forEach((h, i) => {

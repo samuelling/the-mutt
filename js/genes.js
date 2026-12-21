@@ -57,6 +57,7 @@ const G = [
   ['hOff', 'drums', 'n', 0, 0, 1, 'Hats only on the offbeat'],
   ['hOpen', 'drums', 'n', 0.1, 0, 1, 'Open hats'],
   ['hRide', 'drums', 'n', 0, 0, 1, 'Ride cymbal instead of hats'],
+  ['hTom', 'drums', 'n', 0, 0, 1, 'Toms keep the time instead of hats'],
   ['hSpang', 'drums', 'n', 0.5, 0, 1, 'Cymbal pattern: even eighths, swing ride, swing on the hats too'],
   ['hAcc', 'drums', 'n', 0.5, 0, 1, 'Hat accent depth'],
   ['hRoll', 'drums', 'n', 0, 0, 1, 'Hat rolls and ratchets'],
@@ -82,6 +83,7 @@ const G = [
   ['dVar', 'drums', 'n', 0.25, 0, 1, 'Bar-to-bar variation'],
 
   // ---- bass
+  ['bRiff', 'bass', 'n', 0, 0, 1, 'Doubles the chord part\'s rhythm (a riff in unison)'],
   ['bDown', 'bass', 'n', 1, 0, 1, 'Bass on chord changes'],
   ['bFour', 'bass', 'n', 0, 0, 1, 'Bass on every beat'],
   ['b8', 'bass', 'n', 0.3, 0, 1, 'Straight eighths'],
@@ -113,6 +115,7 @@ const G = [
   ['mStep', 'harmony', 'n', 0.3, 0, 1, 'Roots move by step'],
   ['mThird', 'harmony', 'n', 0.2, 0, 1, 'Roots move by thirds'],
   ['hTonic', 'harmony', 'n', 0.6, 0, 1, 'Pull back to the tonic'],
+  ['hPrim', 'harmony', 'n', 0, 0, 1, 'Prefers the three main chords: I, IV and V'],
   ['hDom', 'harmony', 'n', 0.6, 0, 1, 'Dominant before the loop turns over'],
   ['hBorrow', 'harmony', 'n', 0.1, 0, 1, 'Borrowed chords (♭VII, ♭VI, ♭III)'],
   ['hSecDom', 'harmony', 'n', 0, 0, 1, 'Secondary dominants'],

@@ -295,6 +295,9 @@ g('desertblues', 'Desert blues', 'african', { xDrive: 0.3, tempo: 96, meter: '12
   kThree: 0.8, kAnt: 0.1, kOff8: 0, sBack: 0.8, sRim: 0.5, sAnt: 0.1, sGhost: 0.1, sClap: 0.8, hDens: 0.3, pHand: 0.7, pShaker: 0.5, pEuc: 0, pConga: 0, dPres: 0.4, xRev: 0.3, fArch: 'song|jam', fMinutes: 3.8 });
 
 // =====================================================================================================
+// The quarter note is the walking bass's beat, with the hi-hat foot and any backbeat on 2 and 4. Latin jazz is counted like
+// salsa and mambo, by the dancer's step, so a clave takes two bars. A kick that is felt more than heard is kSoft, not kFour.
+// Checked style by style against written sources: docs/genome/jazz.md.
 fam('jazz', 'Jazz', 240, {
   tempo: 150, sw8: 0.66, human: 0.45, lag: 0.2, dyn: 0.7,
   kDown: 0.25, kThree: 0.1, kFour: 0.15, kAnt: 0.25, kOff8: 0, sBack: 0.1, sAnt: 0.4, sGhost: 0.4, hRide: 1, hOpen: 0, hAcc: 0.6, dFill: 0.4, dCrash: 0.3, dVar: 0.7,
@@ -302,25 +305,30 @@ fam('jazz', 'Jazz', 240, {
   scale: 'bebop', hPerBar: 1, hLoop: 8, hChords: 6, mFifth: 1, mPlagal: 0.2, mStep: 0.3, mThird: 0.3, hDom: 1, hSecDom: 0.6, h7: 1, h9: 0.7, hTonic: 0.5, hBorrow: 0.3,
   cDown: 0.3, cAnt: 0.8, c8: 0, cLen: 0.3, cVoice: 0.8, cPad: 0, cReg: 0.55,
   mPres: 1, mDens: 0.7, mSync: 0.6, mStepw: 0.6, mRange: 0.7, mPenta: 0.1, mBlue: 0.4, mOrn: 0.3, mArp: 0.4, mSeq: 0.3, mMotif: 0.3, mLong: 0.15, xRev: 0.3, vDrums: 0.55,
-  fArch: 'jam', fThemes: 2, fBreak: 0.1, fContrast: 0.3, fMinutes: 2.6
+  fArch: 'jam|aaba', fThemes: 2, fBreak: 0.1, fContrast: 0.3, fMinutes: 4
 });
-g('neworleans', 'New Orleans / trad jazz', 'jazz', { tempo: 180, sw8: 0.62, kDown: 1, kThree: 1, kFour: 0.3, sBack: 0.7, sGhost: 0.6, hRide: 0.3, hDens: 0.5, bFour: 0.2, bKick: 1, bWalk: 0.3, bFifth: 0.9, bChrom: 0.2, cFour: 1, cLen: 0.2, cAnt: 0.1, cDown: 1, cVoice: 0.3, mDens: 0.75, mArp: 0.6, scale: 'major', hSecDom: 0.5, h9: 0.1, h7: 0.6, hChords: 5, hBlues: 0.3 });
-g('swing', 'Swing (big band)', 'jazz', { tempo: 160, kFour: 0.6, kDown: 0.6, hRide: 0.6, hOpen: 0.5, sBack: 0.3, mMotif: 0.9, mRep: 0.3, mDens: 0.5, mRest: 0.5, cFour: 0.8, cLen: 0.2, cAnt: 0.3, cPad: 0.3, hBlues: 0.3, h9: 0.4, fArch: 'jam|aaba' });
-g('bebop', 'Bebop', 'jazz', { tempo: 210, mDens: 0.9, mArp: 0.5, mBlue: 0.5, kAnt: 0.4, hSecDom: 0.8, hPerBar: 2 });
-g('modal', 'Modal / cool jazz', 'jazz', { tempo: 132, scale: 'dorian', hPerBar: 0.125, hChords: 2, hDrone: 0.5, mFifth: 0.1, mStep: 0.8, hDom: 0, hSecDom: 0, h9: 0.9, cVoice: 1, hSus: 0.6,
-  mDens: 0.4, mLong: 0.5, mRest: 0.6, mPenta: 0.4, bWalk: 0.8, bPedal: 0.3, xRev: 0.4 });
-g('hardbop', 'Hard bop', 'jazz', { tempo: 170, hBlues: 0.4, mBlue: 0.7, mPenta: 0.4, sBack: 0.4, mMotif: 0.5, mPlagal: 0.5 });
-g('jazzwaltz', 'Jazz waltz', 'jazz', { tempo: 150, meter: '3/4' });
-g('latinjazz', 'Latin jazz', 'jazz', { tempo: 100, sw8: 0.5, hRide: 0.6, pEuc: 1, timeline: 'son23h', pConga: 1, pShaker: 0.4, kEuc: 0.3, kDown: 0.1, sRim: 0.8, sEuc: 0.3, sBack: 0, sAnt: 0.2,
-  bEuc: 0.9, bAnt: 0.8, bRest1: 0.5, bFour: 0, bWalk: 0.2, cEuc: 0.8, cAnt: 0.8, c8: 0.4, hPerBar: 2, mSync: 0.8, h9: 0.8, vPerc: 0.8 });
-g('fusion', 'Jazz fusion', 'jazz', { xDrive: 0.25, tempo: 112, sw8: 0.5, sw16: 0.52, lag: 0, kDown: 1, kAnt: 0.7, kOff8: 0.3, kFour: 0, sBack: 0.9, sGhost: 0.7, sAnt: 0.3, hDens: 1, hOpen: 0.3, hRide: 0.3, bFour: 0, b16: 0.6, bAnt: 0.6, bKick: 0.7, bOct: 0.5, bWalk: 0.2, bLen: 0.4, cAnt: 0.8, c16: 0.3,
-  scale: 'dorian', hPerBar: 0.5, hChords: 4, mThird: 0.6, mStep: 0.5, mFifth: 0.3, hSus: 0.5, h9: 0.9, hSecDom: 0.2, mDens: 0.7, mSeq: 0.4, mRange: 0.9,
-  meter: '4/4*3|7/8', dFill: 0.8, fArch: 'jam|song', vDrums: 0.75 });
-g('manouche', 'Gypsy jazz', 'jazz', { tempo: 190, sw8: 0.62, dPres: 0, cFour: 1, cBack: 0.5, cLen: 0.15, cStrum: 0.5, cAnt: 0.1, cDown: 1, cVoice: 0.4,
-  bFour: 0.3, bKick: 1, kDown: 1, kThree: 1, bFifth: 0.9, bWalk: 0.4, scale: 'harmonic', h7: 0.8, h9: 0.2, hSecDom: 0.6, hChords: 5, mDens: 0.9, mArp: 0.7, mOrn: 0.6 });
-g('smoothjazz', 'Smooth jazz', 'jazz', { tempo: 96, sw8: 0.5, sw16: 0.55, lag: 0.1, human: 0.2, kDown: 1, kAnt: 0.4, kFour: 0, sBack: 1, sRim: 0.5, sGhost: 0.2, sAnt: 0.05, hDens: 0.9, hOpen: 0.15, hRide: 0, bFour: 0, bAnt: 0.5, b16: 0.15, bKick: 0.6, bWalk: 0.1, bChrom: 0.1, cLen: 0.7, cAnt: 0.5, cPad: 0.6,
-  h9: 0.9, mFifth: 0.6, hSecDom: 0.2, hChords: 4, hLoop: 4, scale: 'major', mDens: 0.45, mOrn: 0.5, mLong: 0.4, mMotif: 0.7, mPenta: 0.5,
-  xRev: 0.5, fArch: 'song', dVar: 0.2, vDrums: 0.7 });
+g('neworleans', 'New Orleans / trad jazz', 'jazz', { tempo: 180, sw8: 0.6, lag: 0.05, kDown: 1, kThree: 1, kFour: 0.3, kAnt: 0.15, sBack: 0.85, sGhost: 0.6, hRide: 0.1, hDens: 0.25, bFour: 0.2, bKick: 1, bWalk: 0.3, bFifth: 0.9, bChrom: 0.2, bLen: 0.6, cFour: 1, cLen: 0.4, cAnt: 0.1, cDown: 1, cVoice: 0.65,
+  scale: 'major', hPerBar: 0.5, hLoop: 16, hChords: 5, mPlagal: 0.35, mStep: 0.12, mThird: 0.12, hTonic: 0.8, hBorrow: 0.05, hSecDom: 0.7, h7: 0.1, h9: 0.1, hDom7: 0.4, hBlues: 0.2, mDens: 0.4, mRange: 0.4, mArp: 0.6,
+  xRev: 0.15, xDelay: 0, fArch: 'jam*2|song', fPhrase: 16, fThemes: 3, fLayer: 0.1, fContrast: 0.45, fFade: 0, fMinutes: 3 });
+g('swing', 'Swing (big band)', 'jazz', { tempo: 170, kFour: 0, kSoft: 0.95, sBack: 0.45, sAnt: 0.15, hRide: 0.4, hSpang: 1, hOpen: 0.1, hBlues: 0.3, h9: 0.4, hBorrow: 0.1, cFour: 1, cLen: 0.2, cAnt: 0.3, cPad: 0.3, cReg: 0.4, mMotif: 0.9, mRep: 0.3, mDens: 0.5, mRest: 0.5,
+  xRev: 0.2, xDelay: 0, fArch: 'aaba*3|jam', fContrast: 0.6, fFade: 0.05, fMinutes: 3.2 });
+g('bebop', 'Bebop', 'jazz', { tempo: 210, sw8: 0.62, sAnt: 0.35, hSecDom: 0.8, hBlues: 0.25, cAnt: 0.5, mDens: 0.9, mArp: 0.5, mBlue: 0.5, fArch: 'aaba*2|jam', fBreak: 0.3, fFade: 0, fMinutes: 3 });
+g('modal', 'Modal / cool jazz', 'jazz', { tempo: 140, kAnt: 0.2, sAnt: 0.3, sGhost: 0.35, dFill: 0.3, scale: 'dorian', hPerBar: 0.125, hChords: 2, hDrone: 0.2, hContrast: 0.9, mFifth: 0.1, mStep: 0.8, hTonic: 0.7, hDom: 0, hSecDom: 0, hBorrow: 0, h9: 0.9, cVoice: 1, hSus: 0.6,
+  mDens: 0.5, mLong: 0.5, mRest: 0.6, mPenta: 0.4, mMotif: 0.5, bWalk: 0.8, bPedal: 0.3, xRev: 0.4, fArch: 'aaba*2|jam' });
+g('hardbop', 'Hard bop', 'jazz', { tempo: 160, kSoft: 0.8, sBack: 0.5, dFill: 0.6, bRoot: 0.3, hBlues: 0.3, hDom7: 0.2, mPlagal: 0.3, mThird: 0.15, mBlue: 0.7, mPenta: 0.4, mDens: 0.55, mMotif: 0.5, mStepw: 0.75, mRep: 0.05, mRest: 0.5, mReg: 0.35,
+  xDrive: 0.2, fArch: 'jam*2|aaba', fBreak: 0.5 });
+g('jazzwaltz', 'Jazz waltz', 'jazz', { tempo: 150, meter: '3/4', kDown: 0.6, bFour: 0.7, bAnt: 0.45, cDown: 0.4, cBack: 0.3, mDens: 0.45 });
+g('latinjazz', 'Latin jazz', 'jazz', { tempo: 192, sw8: 0.5, hRide: 0.6, hSpang: 0, pEuc: 1, timeline: 'son23', pConga: 1, pShaker: 0.4, pBell: 0.35, pHand: 0.35, kEuc: 0.3, kDown: 0.1, kAnt: 0.3, sRim: 0.8, sEuc: 0.3, sBack: 0, sAnt: 0.2, sGhost: 0.2,
+  bEuc: 0.9, bAnt: 0.3, bRest1: 0.8, bFour: 0, bWalk: 0.2, bFifth: 0.7, cEuc: 0.8, cAnt: 0.65, c8: 0.25, cArp: 0.45, scale: [1, 0.2, 1, 1, 1, 1, 0.25, 1, 0.25, 1, 1, 1], mDens: 0.45, mSync: 0.35, h9: 0.8, vPerc: 0.8, xRev: 0.2,
+  fArch: 'jam*2|aaba', fPhrase: 16, fMinutes: 3.8 });
+g('fusion', 'Jazz fusion', 'jazz', { xDrive: 0.25, tempo: 112, sw8: 0.5, sw16: 0.52, lag: 0, kDown: 1, kAnt: 0.35, kOff8: 0.15, k16: 0.2, kFour: 0, sBack: 0.9, sGhost: 0.7, sAnt: 0.3, hDens: 1, hOpen: 0.3, hRide: 0.3, hSpang: 0, pConga: 0.25, pShaker: 0.2, bFour: 0, b16: 0.6, bAnt: 0.6, bKick: 0.7, bOct: 0.5, bWalk: 0.2, bLen: 0.4, bPedal: 0.35, cAnt: 0.8, c16: 0.3, cPad: 0.18,
+  scale: 'dorian', hPerBar: 0.5, hChords: 3, hDrone: 0.4, mThird: 0.6, mStep: 0.5, mFifth: 0.2, hDom: 0.25, hSus: 0.5, h9: 0.9, hSecDom: 0.05, mDens: 0.5, mPenta: 0.4, mMotif: 0.5, mSeq: 0.4, mRange: 0.9,
+  meter: '4/4*8|7/8|5/4|3/4', dFill: 0.8, fArch: 'jam*4|song|through', fLayer: 0.45, fMinutes: 3.6, vDrums: 0.75 });
+g('manouche', 'Gypsy jazz', 'jazz', { tempo: 190, sw8: 0.62, dPres: 0, cFour: 1, cBack: 0.5, cLen: 0.3, cStrum: 0.5, cAnt: 0.1, cDown: 1, cVoice: 0.4,
+  bFour: 0.3, bKick: 1, kDown: 1, kThree: 1, kAnt: 0.05, bFifth: 0.9, bWalk: 0.4, bLen: 0.5, scale: 'harmonic', hPerBar: 0.5, h7: 0.3, h9: 0.2, hDom7: 0.6, hSecDom: 0.6, hChords: 4, mDens: 0.55, mArp: 0.7, mOrn: 0.6, xDelay: 0, fFade: 0.05, fMinutes: 2.9 });
+g('smoothjazz', 'Smooth jazz', 'jazz', { tempo: 96, sw8: 0.5, sw16: 0.55, lag: 0.1, human: 0.2, kDown: 1, kAnt: 0.4, kFour: 0, sBack: 1, sRim: 0.5, sGhost: 0.2, sAnt: 0.05, hDens: 0.9, hOpen: 0.15, hRide: 0, pShaker: 0.4, pConga: 0.4, bFour: 0, bAnt: 0.5, b16: 0.15, bKick: 0.6, bWalk: 0.1, bChrom: 0.1, cLen: 0.7, cAnt: 0.5, cPad: 0.6,
+  h7: 0.85, h9: 0.7, hSus: 0.15, mFifth: 0.6, hSecDom: 0.2, hBorrow: 0.1, hChords: 3.5, hLoop: 4, scale: 'major', mDens: 0.45, mOrn: 0.6, mLong: 0.4, mMotif: 0.7, mPenta: 0.5, mSeq: 0.4, mRest: 0.5, mStepw: 0.7,
+  xRev: 0.5, xDelay: 0.2, fArch: 'song', dVar: 0.2, vDrums: 0.7 });
 
 // =====================================================================================================
 fam('blues', 'Blues / soul / funk', 0, {

@@ -80,7 +80,7 @@ BAL = {
     'afrobeats': 'D+1 P+1 B+2', 'kora': 'L+2 C+1', 'mbira': 'L+2 C+1 P+1',
     'swing': 'D-2 B+1 C-2 L+2', 'hardbop': 'D-1 B+1 C-1 L+3', 'fusion': 'D+1 B+1 L+2', 'smoothjazz': 'D-1 B+1 L+3', 'manouche': 'D-2 B+1 C+1 L+2',
     'delta': 'D-4 C+2 L+1', 'motown': 'P+3 B+2 L+1', 'stax': 'B+2 L+1', 'jbfunk': 'D+1 B+2 C+1 L+1', 'pfunk': 'D+1 B+3 L+1', 'gospel': 'C+1 L+2 B+1', 'secondline': 'D+1 B+1 L+2', 'gogo': 'D+1 P+3 B+1 L+1',
-    'punk': 'D+1 C+3', 'shoegaze': 'D-1 C+4 L-2 A+1', 'postpunk': 'D+1 B+3 L+1', 'newwave': 'D+1 A+1 L+1', 'surf': 'D+1 L+3', 'prog': 'D+1 C+1 L+1 A+1', 'grunge': 'D+1 C+3 L+1',
+    'psychedelic': 'D+1 B+1 C+2 L+1', 'punk': 'D+1 C+3', 'shoegaze': 'D-1 C+4 L-2 A+1', 'postpunk': 'D+1 B+3 L+1', 'newwave': 'D+1 A+1 L+1', 'surf': 'D+1 L+3', 'prog': 'D+1 C+1 L+1 A+1', 'grunge': 'D+1 C+3 L+1',
     'mathrock': 'D+2 C+2', 'motorik': 'D+2 B+1 L+1',
     'doom': 'B+1 C+4', 'blackmetal': 'B-2 C+3', 'death': 'D+3 B-1 C+3',
     'bluegrass': 'B+1 C+1 L+2', 'oldtime': 'B+1 C+1 L+2', 'popcountry': 'D+1 C+1 L+2', 'celtic': 'D-1 L+3 C+1', 'polka': 'B+1 L+2 C+1', 'pipeband': 'D+2 L+3 A+2',

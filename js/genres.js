@@ -362,38 +362,48 @@ g('secondline', 'New Orleans second line', 'blues', { tempo: 196, sw8: 0.57, sw1
 g('gogo', 'Go-go', 'blues', { tempo: 100, sw8: 0.5, sw16: 0.64, kEuc: 0.95, timeline: 'gogo', kAnt: 0.1, kOff8: 0.1, kThree: 0, sGhost: 0.4, hDens: 0.9, hOpen: 0.3, hRide: 0, pConga: 1, pHand: 0.8, pBell: 0.4, pEuc: 0.4, pTamb: 0.3, dTom: 0.7, b16: 0.4, bAnt: 0.6, bKick: 0.7, bFour: 0, b8: 0.3, bWalk: 0.1, scale: 'dorian', hDrone: 0.7, h9: 0.7, hDom7: 0.5, hBlues: 0, hLoop: 4, hPerBar: 0.5, hChords: 2, c16: 0.6, cAnt: 0.7, c8: 0.2, cLen: 0.2, mMotif: 1, fPhrase: 8, fMinutes: 4, fBreak: 0.9, vPerc: 0.9, xDrive: 0.15 });
 
 // =====================================================================================================
+// Counted with the snare on beats 2 and 4 throughout. The cymbals play even eighths (hSpang 0); rockabilly, which
+// swings, keeps the default. Surf's snare and motorik's kick follow the timelines named after them, and the kick genes
+// that would play against the pattern are off. Checked style by style against written sources: docs/genome/rock.md.
 fam('rock', 'Rock', 355, {
   tempo: 124, human: 0.3,
-  kThree: 0.9, kAnt: 0.25, kOff8: 0.15, hOpen: 0.15, dFill: 0.7, dTom: 0.7, dCrash: 0.8,
+  kThree: 0.9, kAnt: 0.25, kOff8: 0.15, hOpen: 0.15, hSpang: 0, dFill: 0.7, dTom: 0.7, dCrash: 0.8,
   b8: 0.85, bAnt: 0.2, bFifth: 0.2, bOct: 0.1, bChord: 0.1, bWalk: 0.15, bLen: 0.7, bReg: 0.3,
   scale: 'major', hBorrow: 0.5, hLoop: 4, hChords: 4, mPlagal: 0.8, mFifth: 0.4, mStep: 0.4, hPower: 0.6, hDom: 0.5,
   cDown: 1, c8: 0.7, cAnt: 0.3, cLen: 0.7, cStrum: 0.3, cVoice: 0.2, cPad: 0.1, cReg: 0.4,
   mPres: 0.8, mPenta: 0.7, mBlue: 0.4, mMotif: 0.7, mOrn: 0.2, xDrive: 0.45,
-  fArch: 'song', fThemes: 3, fBreak: 0.2, fContrast: 0.6, fMinutes: 2.4
+  fArch: 'song', fThemes: 3, fBreak: 0.2, fContrast: 0.6, fMinutes: 4
 });
-g('rockabilly', 'Rockabilly', 'rock', { tempo: 180, sw8: 0.6, kThree: 1, sGhost: 0.8, sFour: 0.3, hDens: 0.3, bFour: 1, bWalk: 0.6, bFifth: 0.8, b8: 0.2, c8: 0.6, cBack: 0.5, hPower: 0, h7: 0.4, hDom7: 0.6, hBlues: 0.7, scale: 'bluesmaj', mBlue: 0.7, mDens: 0.65, mOrn: 0.3,
-  xDelay: 0.5, xDrive: 0.2, fPhrase: 12 });
-g('surf', 'Surf rock', 'rock', { tempo: 160, kThree: 0.6, kAnt: 0.4, sAnt: 0.3, hRide: 0.5, c16: 0.5, c8: 0.8, hPower: 0.1, mDens: 0.8, mRep: 0.6, mOrn: 0.3,
-  scale: 'harmonic', mStep: 0.8, xRev: 0.8, xDrive: 0.15, mPenta: 0.2, mBlue: 0.1, hBorrow: 0.2 });
-g('britinvasion', 'British invasion', 'rock', { tempo: 132, hPower: 0.1, h7: 0.2, hChords: 5, mFifth: 0.6, mPlagal: 0.7, hBorrow: 0.3, mThird: 0.3, c8: 0.8, cStrum: 0.5, cBack: 0.3, mPenta: 0.4, mBlue: 0.2, mDens: 0.5, mStepw: 0.8, pTamb: 0.7, sClap: 0.2, xDrive: 0.2, b8: 0.7, bChord: 0.4, bWalk: 0.4 });
-g('psychedelic', 'Psychedelic rock', 'rock', { tempo: 104, scale: 'mixo', hDrone: 0.5, hChords: 3, mStep: 0.7, hBorrow: 0.6, cLen: 0.9, cPad: 0.6, mOrn: 0.5, mLong: 0.5, mSeq: 0.3, xDelay: 0.7, xRev: 0.7, xDrive: 0.4, hRide: 0.4, dFill: 0.8,
-  fArch: 'song|jam', pTamb: 0.4 });
-g('hardrock', 'Hard rock', 'rock', { tempo: 128, xDrive: 0.8, hPower: 0.9, c8: 0.8, c16: 0.2, cAnt: 0.5, cLen: 0.5, b8: 0.8, bAnt: 0.4, bKick: 0.7, scale: 'blues', hChords: 3, mStep: 0.5, mPlagal: 0.6, mThird: 0.5, mBlue: 0.8, mPenta: 0.9, mDens: 0.6, mOrn: 0.5, mRange: 0.8, kAnt: 0.4, dFill: 0.8, hOpen: 0.4 });
-g('prog', 'Progressive rock', 'rock', { tempo: 126, meter: '7/8|4/4|5/4', hChords: 6, hPerBar: 1, mThird: 0.6, mStep: 0.5, hBorrow: 0.6, hSus: 0.4, h7: 0.4, h9: 0.3, hPower: 0.3, cArp: 0.5, mDens: 0.7, mSeq: 0.6, mArp: 0.5, mRange: 0.9, mStepw: 0.5, cPad: 0.6, b8: 0.7, b16: 0.3, bChord: 0.5, dFill: 1, dVar: 0.6, sGhost: 0.4, hRide: 0.4, fContrast: 0.9, fMinutes: 3, scale: 'dorian', mPenta: 0.3 });
-g('punk', 'Punk', 'rock', { tempo: 180, kThree: 0.8, kOff8: 0.5, kAnt: 0.3, hOpen: 0.5, hRide: 0.3, c8: 1, cLen: 0.6, hPower: 1, cAnt: 0.1, cStrum: 0.1, b8: 1, bLen: 0.6, bFifth: 0,
-  hChords: 3, hPerBar: 1, mPlagal: 0.9, mFifth: 0.5, mStep: 0.3, hBorrow: 0.3, mDens: 0.4, mRep: 0.5, mPenta: 0.5, mStepw: 0.8, mPres: 0.5,
-  xDrive: 0.9, dFill: 0.5, dTom: 0.5, human: 0.5, fMinutes: 1.6, fThemes: 2, xRev: 0.15 });
-g('postpunk', 'Post-punk', 'rock', { tempo: 140, b8: 0.9, bReg: 0.7, bChord: 0.6, bWalk: 0.5, bOct: 0.3, vBass: 0.95, kThree: 0.6, kFour: 0.3, kAnt: 0.3, hDens: 1, hOpen: 0.4, dTom: 0.9, c16: 0.5, cAnt: 0.6, cLen: 0.3, cArp: 0.5, hPower: 0, cReg: 0.7, scale: 'minor', hChords: 2.5, mStep: 0.7, hBorrow: 0.2, mDens: 0.4, mRep: 0.5, mBlue: 0, cPad: 0.3, xRev: 0.45, xDelay: 0.35, xDrive: 0.25 });
-g('newwave', 'New wave', 'rock', { tempo: 136, kFour: 0.4, sClap: 0.3, hDens: 0.9, b8: 0.95, bOct: 0.4, c8: 0.6, cAnt: 0.4, cArp: 0.3, hPower: 0.1, mDens: 0.5, mStepw: 0.7, mPenta: 0.4, mBlue: 0, cPad: 0.5, scale: 'minor', mThird: 0.4, mStep: 0.5, xDrive: 0.15, xRev: 0.35, human: 0.15 });
-g('shoegaze', 'Shoegaze', 'rock', { tempo: 96, xRev: 1, xDrive: 0.8, xDelay: 0.5, c8: 0.9, c16: 0.4, cLen: 1, cStrum: 0.6, hPower: 0.2, hSus: 0.6, h9: 0.5, cVoice: 0.7, cPad: 0.9, vPad: 0.7, mLong: 0.8, mDens: 0.25, mPres: 0.6, vLead: 0.5, scale: 'lydian',
-  hChords: 3, hPerBar: 0.5, mStep: 0.6, mPlagal: 0.6, hBorrow: 0.2, b8: 0.9, kThree: 0.7, hRide: 0.5, hOpen: 0.5, vDrums: 0.65, xBright: 0.35, fContrast: 0.7, mBlue: 0, mPenta: 0.4 });
-g('grunge', 'Grunge', 'rock', { tempo: 116, xDrive: 0.85, cLen: 0.8, hPower: 0.8, scale: 'minor', mStep: 0.6, mThird: 0.6, fContrast: 1, mBlue: 0.5, mDens: 0.4, mLong: 0.4, b8: 0.8, kAnt: 0.4, sGhost: 0.2, hOpen: 0.5, hRide: 0.3 });
-g('indie', 'Indie rock', 'rock', { tempo: 124, c16: 0.3, cArp: 0.4, cAnt: 0.4, cLen: 0.5, hPower: 0.1, hSus: 0.3, h7: 0.3, h9: 0.2, mThird: 0.5, mPlagal: 0.6, hBorrow: 0.2, mStepw: 0.8, mPenta: 0.5, mBlue: 0.1, kThree: 0.7, kAnt: 0.35, hDens: 0.8, pTamb: 0.4, pShaker: 0.3, sClap: 0.2, xDrive: 0.2, xRev: 0.35, b8: 0.7, bChord: 0.3 });
-g('mathrock', 'Math rock', 'rock', { tempo: 140, meter: '7/8|5/4|4/4', cArp: 1, c16: 0.8, cAnt: 0.7, cLen: 0.3, cReg: 0.8, mArp: 0.7, mDens: 0.8, mSeq: 0.5, mStepw: 0.4, mReg: 0.8,
-  kAnt: 0.7, sAnt: 0.5, sGhost: 0.5, dVar: 0.9, dFill: 0.9, hDens: 0.8, b16: 0.4, b8: 0.4, bAnt: 0.6, bChord: 0.5, bKick: 0.8, scale: 'lydian', h9: 0.6, hSus: 0.5, hPower: 0,
-  hChords: 5, mThird: 0.6, xDrive: 0.15, xRev: 0.3, mBlue: 0, mPenta: 0.3, hBorrow: 0.2, human: 0.15 });
-g('motorik', 'Krautrock (motorik)', 'rock', { tempo: 148, kFour: 0.9, kOff8: 0.15, kAnt: 0.05, hAcc: 0.2, dFill: 0.1, dVar: 0.05, dCrash: 0.1, b8: 1, bPedal: 0.7, bLen: 0.6,
-  hDrone: 0.85, hChords: 1.5, scale: 'mixo', c8: 0.8, cLen: 0.6, cArp: 0.3, hPower: 0.2, cPad: 0.7, mLong: 0.7, mDens: 0.25, mPres: 0.6, xDelay: 0.6, xRev: 0.5, xDrive: 0.25, fArch: 'through|track', fLayer: 0.9, fMinutes: 3.2, fThemes: 1, human: 0.1 });
+g('rockabilly', 'Rockabilly', 'rock', { tempo: 180, sw8: 0.6, kThree: 1, kAnt: 0.17, sGhost: 0.9, sFour: 0.4, hDens: 0.3, hSpang: 0.5, dTom: 0.35, dCrash: 0.4, bFour: 1, bWalk: 0.6, bFifth: 0.8, b8: 0.2, c8: 0.6, cBack: 0.5,
+  hPower: 0, h7: 0.4, h9: 0.2, hDom7: 0.6, hBlues: 0.7, hChords: 3, hPrim: 0.8, mStep: 0.1, mThird: 0.05, hBorrow: 0.1, mBlue: 0.7, mDens: 0.65, mOrn: 0.3,
+  xDelay: 0.5, xDrive: 0.2, fPhrase: 12, fThemes: 2, fMinutes: 2.4 });
+g('surf', 'Surf rock', 'rock', { tempo: 160, hBlues: 0.2, kFour: 0.9, kAnt: 0.1, kOff8: 0.1, sEuc: 0.95, timeline: 'surf', sAnt: 0.1, hRide: 0.5, c16: 0.5, c8: 0.8, cArp: 0.25, cPad: 0.17, hPower: 0.1, mDens: 0.65, mRep: 1, mOrn: 0.3,
+  scale: 'minor', hDom: 0.8, mStep: 1, mPlagal: 0.5, xRev: 0.8, xDrive: 0.15, mPenta: 0.2, mBlue: 0.1, hBorrow: 0.2, fMinutes: 2.4 });
+g('britinvasion', 'British invasion', 'rock', { tempo: 132, hBlues: 0.08, lag: 0.1, hOpen: 0.35, hRide: 0.25, hTom: 0.15, hPower: 0.1, h7: 0.2, hDom7: 0.15, hSecDom: 0.2, hLoop: 8, hChords: 5, mFifth: 0.6, mPlagal: 0.7, hBorrow: 0.3, mThird: 0.3, c8: 0.65, cArp: 0.3, cStrum: 0.5, cBack: 0.3,
+  mPenta: 0.4, mBlue: 0.2, mDens: 0.5, mStepw: 0.8, pTamb: 0.7, sClap: 0.2, xDrive: 0.2, bFour: 0.4, b8: 0.55, bChord: 0.4, bWalk: 0.4, fArch: 'song|aaba', fLayer: 0.15, fFade: 0.45, fMinutes: 2.4 });
+g('psychedelic', 'Psychedelic rock', 'rock', { tempo: 118, meter: '4/4*12|3/4', scale: [1, 0, 1, 0.4, 1, 1, 0, 1, 0, 1, 1, 0], hDrone: 0.4, hChords: 3, mStep: 0.7, hBorrow: 0.6, hDom: 0.25, hPower: 0.2, h7: 0.25, hContrast: 0.7, cLen: 0.9, cArp: 0.25, cPad: 0.6,
+  mPenta: 0.5, mRep: 0.3, mOrn: 0.5, mLong: 0.5, mSeq: 0.3, b8: 0.6, bPedal: 0.3, bWalk: 0.4, bChord: 0.3, bFifth: 0.3, sGhost: 0.35, sAnt: 0.25, dVar: 0.45, xDelay: 0.7, xRev: 0.7, xDrive: 0.4, hRide: 0.4, hTom: 0.15, dFill: 0.8,
+  fArch: 'song*2|jam', fMinutes: 3.5, fFade: 0.45, pTamb: 0.4, pShaker: 0.25, pConga: 0.2 });
+g('hardrock', 'Hard rock', 'rock', { tempo: 128, hBlues: 0.1, xDrive: 0.8, hPower: 0.9, c8: 0.4, c16: 0.2, cAnt: 0.5, cLen: 0.5, b8: 0.8, bAnt: 0.4, bKick: 0.7, bRiff: 0.4, bPedal: 0.25, scale: 'blues', hChords: 3, mStep: 0.6, mPlagal: 0.6, mThird: 0.2, hBorrow: 0, hDom: 0.1, mBlue: 0.8, mPenta: 0.9, mDens: 0.6, mRest: 0.55, mOrn: 0.5, mRange: 0.8,
+  kOff8: 0.3, sGhost: 0.4, dFill: 0.8, hOpen: 0.4, hRide: 0.25, pBell: 0.15, fThemes: 2.5, fBreak: 0.35, fLayer: 0.5, fFade: 0.35 });
+g('prog', 'Progressive rock', 'rock', { tempo: 126, meter: '4/4*4|7/8*2|5/4*2|6/8|9/8', hChords: 6, hPerBar: 1, hLoop: 8, hContrast: 0.7, mThird: 0.6, mStep: 0.5, hBorrow: 0.6, hSus: 0.4, h7: 0.5, h9: 0.5, hPower: 0.3, cArp: 0.5, mDens: 0.7, mSeq: 0.6, mArp: 0.5, mRange: 0.9, mStepw: 0.5, cPad: 0.6,
+  b8: 0.7, b16: 0.3, bChord: 0.5, bRoot: 0.75, bWalk: 0.3, bPedal: 0.35, bReg: 0.5, kOff8: 0.22, sBack: 0.85, sAnt: 0.32, dFill: 1, dTom: 0.85, dVar: 0.6, sGhost: 0.4, hRide: 0.4, hTom: 0.3, fContrast: 0.9, scale: 'dorian', mPenta: 0.3, fArch: 'song|through', fLayer: 0.5, fFade: 0.35, xDelay: 0.2 });
+g('punk', 'Punk', 'rock', { tempo: 180, kThree: 0.8, kOff8: 0.35, kAnt: 0.2, hOpen: 0.35, hRide: 0.3, hTom: 0.2, c8: 1, cLen: 0.8, hPower: 0.7, cAnt: 0.1, cStrum: 0.1, b8: 1, bLen: 0.6, bFifth: 0, bOct: 0.03, bChord: 0.03, bWalk: 0.05,
+  hChords: 3, hPerBar: 1, hPrim: 0.6, hDom: 0.8, mPlagal: 0.9, mFifth: 0.8, mThird: 0.1, mStep: 0.3, hBorrow: 0.3, mDens: 0.4, mRep: 0.5, mPenta: 0.5, mStepw: 0.8, mRange: 0.1, mReg: 0.3, mPres: 0.5,
+  xDrive: 0.9, dFill: 0.5, dTom: 0.5, human: 0.5, fMinutes: 2.4, fThemes: 2, xRev: 0.15 });
+g('postpunk', 'Post-punk', 'rock', { tempo: 140, human: 0.2, b8: 0.9, bReg: 0.95, bRoot: 0.7, bChord: 0.6, bWalk: 0.5, bOct: 0.3, vBass: 0.95, kThree: 0.6, kFour: 0.3, kAnt: 0.3, hDens: 0.75, hOpen: 0.4, hTom: 0.45, dFill: 0.5, dTom: 0.9, dCrash: 0.4, dVar: 0.12, c8: 0.5, c16: 0.5, cAnt: 0.6, cLen: 0.3, cArp: 0.5, hPower: 0, cReg: 0.7,
+  scale: 'minor', hChords: 2.5, mStep: 0.7, mThird: 0.35, hDom: 0.25, hBorrow: 0.2, mDens: 0.4, mRep: 0.6, mRange: 0.2, mReg: 0.35, mPenta: 0.3, mOrn: 0.05, mBlue: 0, cPad: 0.3, xRev: 0.45, xDelay: 0.35, xDrive: 0.25, fThemes: 2, fBreak: 0.35, fRiddim: 0.6, fLayer: 0.55, fMinutes: 3.6 });
+g('newwave', 'New wave', 'rock', { tempo: 136, kFour: 0.4, sClap: 0.3, hTom: 0.2, b8: 0.95, bOct: 0.4, c8: 0.75, cAnt: 0.4, cLen: 0.4, cArp: 0.3, hPower: 0.1, hSus: 0.15, h7: 0.2, mDens: 0.5, mStepw: 0.7, mRep: 0.3, mReg: 0.6, mPenta: 0.4, mBlue: 0, cPad: 0.5, mThird: 0.4, mStep: 0.5, xDrive: 0.15, xRev: 0.35, xDelay: 0.2, human: 0.15, fMinutes: 3.5, fFade: 0.5 });
+g('shoegaze', 'Shoegaze', 'rock', { tempo: 96, xRev: 1, xDrive: 0.8, xDelay: 0.5, c8: 0.9, c16: 0.4, cLen: 1, cStrum: 0.6, hPower: 0.2, hSus: 0.6, h9: 0.5, cVoice: 0.7, cPad: 0.9, vPad: 0.7, mLong: 0.8, mDens: 0.25, mReg: 0.6, mPres: 0.6, vLead: 0.5,
+  hChords: 3.6, mStep: 0.6, mPlagal: 0.6, hBorrow: 0.2, b8: 0.9, kThree: 0.7, sAnt: 0.25, hRide: 0.5, hOpen: 0.5, pTamb: 0.25, vDrums: 0.65, xBright: 0.35, fContrast: 0.7, fThemes: 2, mBlue: 0, mPenta: 0.4 });
+g('grunge', 'Grunge', 'rock', { tempo: 116, meter: '4/4*8|7/8', xDrive: 0.85, xRev: 0.35, c16: 0.25, cLen: 0.8, cReg: 0.3, hPower: 0.8, hSus: 0.4, hDrone: 0.25, scale: 'minor', hDom: 0, hBorrow: 0.3, mFifth: 0.1, mPlagal: 0.5, mStep: 0.8, mThird: 0.8, fContrast: 1, mBlue: 0.5, mDens: 0.4, mLong: 0.4, mReg: 0.4,
+  b8: 0.8, bReg: 0.2, bRiff: 0.35, kAnt: 0.4, sGhost: 0.2, hOpen: 0.5, hRide: 0.3, dFill: 0.55, dCrash: 0.95 });
+g('indie', 'Indie rock', 'rock', { tempo: 134, c16: 0.3, cArp: 0.5, cAnt: 0.4, cLen: 0.5, hPower: 0.1, hSus: 0.3, h7: 0.3, h9: 0.2, mThird: 0.5, mPlagal: 0.6, hBorrow: 0.3, mStepw: 0.8, mPenta: 0.5, mBlue: 0.1, kThree: 0.7, kAnt: 0.35, sGhost: 0.35, hDens: 0.8, hRide: 0.4, pTamb: 0.25, sClap: 0.2, xDrive: 0.35, xRev: 0.35, xDelay: 0.2, xLofi: 0.15, b8: 0.7, bChord: 0.3, fLayer: 0.45, fMinutes: 3.7 });
+g('mathrock', 'Math rock', 'rock', { tempo: 140, meter: '7/8|5/4|4/4', dyn: 0.65, cArp: 1, c16: 0.5, cAnt: 0.7, cLen: 0.55, cVoice: 0.65, cReg: 0.8, mArp: 0.7, mDens: 0.8, mSeq: 0.5, mStepw: 0.4, mReg: 0.8,
+  kAnt: 0.7, sAnt: 0.5, sGhost: 0.5, dVar: 0.9, dFill: 0.9, hDens: 0.8, b16: 0.4, b8: 0.4, bAnt: 0.6, bChord: 0.5, bWalk: 0.35, bKick: 0.8, scale: 'lydian', h7: 0.7, h9: 0.6, hSus: 0.5, hPower: 0,
+  hChords: 5, mThird: 0.6, xDrive: 0.15, xRev: 0.3, xDelay: 0.2, mBlue: 0, mPenta: 0.3, hBorrow: 0.2, human: 0.15, fArch: 'song|through', fContrast: 0.8, fLayer: 0.45 });
+g('motorik', 'Krautrock (motorik)', 'rock', { tempo: 148, kEuc: 1, timeline: 'motorik', kThree: 0, kOff8: 0, kAnt: 0.05, hAcc: 0.2, dFill: 0.1, dVar: 0.05, dCrash: 0.6, b8: 1, bOct: 0.3, bPedal: 0.7, bLen: 0.6,
+  hDrone: 0.85, hChords: 1.5, scale: 'mixo', c8: 0.8, cLen: 0.6, cArp: 0.3, hPower: 0.2, cPad: 0.7, mLong: 0.7, mDens: 0.25, mPres: 0.6, xDelay: 0.6, xRev: 0.5, xDrive: 0.25, fArch: 'through|jam', fBreak: 0, fLayer: 0.9, fThemes: 1, human: 0.1 });
 
 // =====================================================================================================
 fam('metal', 'Metal', 265, {

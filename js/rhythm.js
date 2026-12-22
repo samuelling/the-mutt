@@ -3,7 +3,7 @@
 // Syncopations are *recruited*: each off-position has a threshold, and raising a gene crosses thresholds
 // one at a time, in the same order every time for a given theme.
 import { u, n, clamp, pickMap } from './rng.js';
-import { timelineMask, KIT, PERC, CYCLES } from './theory.js';
+import { timelineMask, KIT, PERC, CYCLES, TIMELINES } from './theory.js';
 
 export const rec = (g, tier, slope = 0.2) => clamp((g - tier) / slope);
 
@@ -56,7 +56,10 @@ export function kickMap(S, G, TL) {
 }
 
 export function timelineFor(S, G) {
-  const name = pickMap(S.seed, ['tl', S.sec.theme], G.timeline) || 'tresillo';
+  // a figure is drawn among those that come round with the bar (a twelve-step pattern has no place in a bar of sixteen)
+  const fit = {};
+  for (const [k, w] of Object.entries(G.timeline)) { const len = TIMELINES[k] && TIMELINES[k].n; if (!len || (2 * S.m.steps) % len === 0) fit[k] = w; }
+  const name = pickMap(S.seed, ['tl', S.sec.theme], Object.keys(fit).length ? fit : G.timeline) || 'tresillo';
   return { name, mask: timelineMask(name, G, S.m, 2 * S.m.steps) };
 }
 

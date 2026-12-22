@@ -502,36 +502,42 @@ g('synthwave', 'Synthwave', 'pop', { fChain: 0.3, hAeol: 0.8, tempo: 110, human:
   mStep: 0.8, mThird: 0.9, mFifth: 0.05, mPlagal: 0.2, hDom: 0, hLift: 0, hSame: 0.5, xRev: 0.6, xDelay: 0.35, xDrive: 0.25, xPump: 0.4, fArch: 'song|track', fThemes: 2, fContrast: 0.5, fLayer: 0.7, fFade: 0.5 });
 
 // =====================================================================================================
+// Ten kinds of music that share little but a quiet or absent drum kit, so the family holds only what most of them can
+// inherit: slow harmony (a chord every two bars, four to a loop), long songs, plain major. What defines a style is on its
+// own line. Rags and marches are counted with two bars of 2/4 (or cut time) in one of ours, so their 16-bar strain is 8
+// bars here; a waltz is counted in quarter notes, and minimalism's fast pulse is the sixteenths.
+// Checked style by style against written sources: docs/genome/ambient.md.
 fam('ambient', 'Ambient / classical', 185, {
   tempo: 70, human: 0.5, dyn: 0.6,
   dPres: 0,
   bPres: 0.3, b8: 0, bLen: 1, bPedal: 0.6, bAnt: 0, bKick: 0, bReg: 0.2,
-  scale: 'lydian', hPerBar: 0.125, hLoop: 8, hChords: 3, mStep: 0.6, mThird: 0.6, mFifth: 0.1, mPlagal: 0.4, hDom: 0, h7: 0.8, h9: 0.8, hSus: 0.6, hTonic: 0.5,
+  scale: 'major', hPerBar: 0.5, hLoop: 8, hChords: 3, mStep: 0.6, mThird: 0.6, mFifth: 0.1, mPlagal: 0.4, hDom: 0, hBorrow: 0, h7: 0.5, h9: 0.5, hSus: 0.6, hTonic: 0.5,
   cDown: 0.8, c8: 0, cAnt: 0, cLen: 1, cPad: 1, cArp: 0.2, cVoice: 0.9, cStrum: 0.6, cPres: 0.7,
   mPres: 0.6, mDens: 0.18, mLong: 0.9, mRest: 0.7, mStepw: 0.6, mPenta: 0.6, mMotif: 0.5, mSync: 0.2, xRev: 0.9, xDelay: 0.6, xBright: 0.4, vPad: 0.8, vLead: 0.5,
-  fArch: 'through', fThemes: 2, fLayer: 0.8, fContrast: 0.3, fBreak: 0.2, fFade: 1, fMinutes: 3
+  fArch: 'through', fThemes: 2, fLayer: 0.8, fContrast: 0.3, fBreak: 0.2, fFade: 1, fMinutes: 4
 });
-g('ambient', 'Ambient', 'ambient');
-g('drone', 'Drone', 'ambient', { tempo: 60, hDrone: 1, hChords: 1, cPres: 0.2, mPres: 0.25, mDens: 0.05, mLong: 1, bPres: 0.8, bPedal: 1,
-  scale: 'minpent', xRev: 1, fThemes: 1, fLayer: 1 });
-g('berlin', 'Berlin school', 'ambient', { tempo: 112, human: 0.05, bPres: 1, b8: 1, b16: 0.6, bOct: 0.6, bChord: 0.5, bLen: 0.3, bPedal: 0.3, cArp: 1, c16: 0.9, c8: 1, cLen: 0.25, cPres: 1, cPad: 0.9, mLong: 0.6, mDens: 0.25, mPres: 0.6, mOrn: 0.2, scale: 'dorian', hChords: 2, mStep: 0.7,
-  dPres: 0.15, hDens: 0.9, kFour: 0.3, sBack: 0, xDelay: 0.8, xRev: 0.7, fArch: 'through|track', fLayer: 1, fMinutes: 3.5 });
-g('minimalism', 'Minimalism', 'ambient', { tempo: 132, human: 0.1, meter: '4/4*2|6/8', cArp: 1, c8: 1, c16: 0.6, cLen: 0.3, cPres: 1, cAnt: 0.5, cEuc: 0.5, timeline: 'euclid', eucK: 5, eucN: 8, cPad: 0.5, mPres: 0.9, mDens: 0.9, mRep: 0.5, mMotif: 1, mRest: 0, mSeq: 0.2, mArp: 0.6, mStepw: 0.5, mSync: 0.6, mLong: 0, vLead: 0.6,
-  bPres: 0.5, scale: 'major', mThird: 0.7, mStep: 0.5, h7: 0.7, h9: 0.6, xRev: 0.4, xDelay: 0.2, fLayer: 1, fFade: 0.5 });
-g('baroque', 'Baroque counterpoint', 'ambient', { tempo: 96, human: 0.2, dyn: 0.4, cArp: 0.8, c16: 0.7, c8: 1, cLen: 0.3, cPad: 0, cPres: 1, cVoice: 0.3, bFour: 0.3, b8: 0.9, bWalk: 0.9, bChord: 0.6, bLen: 0.6, bPres: 1, bPedal: 0, mPres: 1, mDens: 0.9, mSeq: 0.9, mArp: 0.5, mStepw: 0.75, mOrn: 0.7, mRest: 0.1, mMotif: 0.8, mRange: 0.7, mLong: 0.05, mPenta: 0, vLead: 0.7,
-  scale: 'harmonic', hPerBar: 2, hLoop: 4, hChords: 6, mFifth: 1, mThird: 0.3, hDom: 1, hSecDom: 0.5, h7: 0.4, h9: 0, hSus: 0.3, xRev: 0.45, xDelay: 0, fArch: 'song', fFade: 0, fLayer: 0.2 });
-g('waltz', 'Classical waltz', 'ambient', { tempo: 168, meter: '3/4', human: 0.35, dyn: 0.8, bPres: 1, bLen: 0.4, bFifth: 0.6, bPedal: 0, cBack: 1, cDown: 0, cLen: 0.2, cPres: 1, cPad: 0.4, cArp: 0, cVoice: 0.4, mPres: 1, mDens: 0.6, mStepw: 0.7, mArp: 0.5, mOrn: 0.4, mLong: 0.4, mSeq: 0.5, mRange: 0.8, mPenta: 0.1, mRest: 0.3, vLead: 0.7,
-  scale: 'major', hPerBar: 0.5, hChords: 5, mFifth: 0.9, mThird: 0.2, hDom: 1, hSecDom: 0.4, h7: 0.4, h9: 0.1, hSus: 0.1, xRev: 0.5, xDelay: 0, fArch: 'song', fThemes: 3, fContrast: 0.7, fFade: 0, fLayer: 0.2 });
-g('ragtime', 'Ragtime', 'ambient', { tempo: 100, human: 0.2, bPres: 1, bFour: 1, bReg: 0.3, bFifth: 0.8, bOct: 0.5, bLen: 0.3, bWalk: 0.3, bPedal: 0, cOff8: 1, cDown: 0, cLen: 0.2, cPres: 1, cPad: 0, cArp: 0, cVoice: 0.2, mPres: 1, mDens: 0.9, mSync: 1, mArp: 0.6, mStepw: 0.5, mOrn: 0.2, mRest: 0.15, mSeq: 0.4, mChord: 0.8, mRange: 0.7, mLong: 0, mPenta: 0.2, vLead: 0.75,
-  scale: 'major', hPerBar: 1, hChords: 6, mFifth: 1, mThird: 0.2, hDom: 1, hSecDom: 0.8, h7: 0.5, h9: 0, hSus: 0, hBorrow: 0.1, fArch: 'song', fThemes: 3, xRev: 0.2, xDelay: 0, fFade: 0, fLayer: 0, fContrast: 0.4 });
-g('march', 'March', 'ambient', { tempo: 116, human: 0.15, dPres: 1, sGhost: 0.9, sAnt: 0.5, sFour: 0.6, sBack: 0.3, kThree: 1, kFour: 0.8, hDens: 0, dCrash: 0.8, bPres: 1, bFour: 1, bFifth: 1, bLen: 0.35, bPedal: 0,
-  cOff8: 0.9, cDown: 0, cLen: 0.2, cPres: 1, cPad: 0.2, cArp: 0, mPres: 1, mDens: 0.7, mStepw: 0.6, mArp: 0.6, mOrn: 0.3, mRep: 0.3, mSeq: 0.4, mChord: 0.8, mLong: 0.1, mRest: 0.3, vLead: 0.75,
-  scale: 'major', hPerBar: 1, hChords: 4, mFifth: 1, mThird: 0.1, hDom: 1, hSecDom: 0.4, h7: 0.3, h9: 0, hSus: 0, fArch: 'song', fThemes: 3, hLift: 0.6, xRev: 0.35, xDelay: 0, fFade: 0, fLayer: 0.2, fContrast: 0.6, vDrums: 0.7 });
-g('filmscore', 'Film-score ostinato', 'ambient', { tempo: 120, dyn: 1, human: 0.2, dPres: 0.5, kThree: 0.3, kAnt: 0.3, sBack: 0, hDens: 0, dTom: 1, dFill: 0.8, pHand: 0.4, c16: 0.9, c8: 1, cLen: 0.2, cArp: 0.5, cAnt: 0.3, cPres: 1, cPad: 0.9, bDown: 1, b8: 0.6, bPedal: 0.7, bLen: 0.8, bPres: 1, mLong: 0.8, mDens: 0.2, mRange: 0.6, mMotif: 0.9, mPres: 0.7, vLead: 0.65, scale: 'minor', hPerBar: 0.25, hLoop: 4, hChords: 4, mThird: 0.9, mStep: 0.6, hBorrow: 0.5, hDom: 0.1, h7: 0.2, h9: 0.2, hSus: 0.3, xRev: 0.7, xDelay: 0.1,
-  fArch: 'through|track', fLayer: 1, fContrast: 1, fBreak: 0.5, fFade: 0.2 });
-g('newage', 'New age', 'ambient', { tempo: 76, dPres: 0.1, pShaker: 0.3, cArp: 1, c8: 0.9, cLen: 0.8, cPres: 1, cPad: 0.8,
-  mDens: 0.3, mLong: 0.6, mPenta: 0.9, mStepw: 0.8, mOrn: 0.3, mPres: 0.8, bPres: 0.5, scale: 'major', hPerBar: 0.5, hLoop: 4, hChords: 4, mPlagal: 0.7, mThird: 0.5, mStep: 0.4, h9: 0.5, hDom: 0.2, xRev: 0.8,
-  fArch: 'song|through' });
+g('ambient', 'Ambient', 'ambient', { rubato: 0.5, bPres: 0.45, modes: 'major*6|minor*3|mixo*2|phrygian', hDrone: 0.55, mPlagal: 0.8, mStep: 0.35, h7: 0.55, h9: 0.6,
+  mStepw: 0.75, mChord: 0.75, mRange: 0.2, mReg: 0.65, mMotif: 0.85, fThemes: 1, fContrast: 0.1 });
+g('drone', 'Drone', 'ambient', { tempo: 60, rubato: 0.7, hDrone: 1, hPerBar: 0.125, hChords: 1, hPower: 0.35, h7: 0.4, cPres: 0.2, mPres: 0.25, mDens: 0.05, mLong: 1, mRange: 0.25, bPres: 0.8, bPedal: 1,
+  scale: 'shang', xRev: 1, fThemes: 1, fLayer: 1 });
+g('berlin', 'Berlin school', 'ambient', { tempo: 112, human: 0.05, bPres: 1, bSeq: 1, b8: 1, b16: 0.6, bOct: 0.6, bChord: 0.5, bLen: 0.3, bPedal: 0.1, cArp: 1, c16: 0.9, c8: 1, cLen: 0.25, cPres: 1, cPad: 0.9, mLong: 0.6, mDens: 0.25, mPres: 0.6, mOrn: 0.2, scale: 'dorian', hPerBar: 0.125, hChords: 2, mStep: 0.7, h7: 0.4, h9: 0.3, hSus: 0.2,
+  dPres: 0.1, hDens: 0.9, kFour: 0.3, sBack: 0, xDelay: 0.8, xRev: 0.7, fLayer: 1 });
+g('minimalism', 'Minimalism', 'ambient', { tempo: 104, human: 0.1, dyn: 0.3, meter: '4/4*2|6/8*2|3/4', pShaker: 0.2, cArp: 1, c8: 1, c16: 1, cLen: 0.3, cPres: 1, cCanon: 0.4, cEuc: 0.5, timeline: 'reich*3|euclid*2|bell68', eucK: 5, eucN: 8, cPad: 0.5, mPres: 0.9, mDens: 0.6, mEuc: 0.7, mRep: 0.2, mMotif: 1, mRest: 0, mSeq: 0, mArp: 0.6, mStepw: 0.5, mSync: 0.6, mLong: 0, mRange: 0.1, vLead: 0.6,
+  bPres: 0.5, hPerBar: 0.25, hLoop: 16, hDrone: 0.35, mThird: 0.7, mStep: 0.5, h7: 0.7, h9: 0.6, xRev: 0.4, xDelay: 0.2, fPhrase: 16, fLayer: 1, fFade: 0.25 });
+g('baroque', 'Baroque counterpoint', 'ambient', { tempo: 96, meter: '4/4*3|3/4*2|12/8', human: 0.2, dyn: 0.4, cArp: 0.25, cFour: 0.7, c8: 0.2, cDown: 1, cLen: 0.6, cPad: 0, cPres: 1, cCanon: 0.25, cVoice: 0.3, bFour: 0.3, b8: 0.9, bWalk: 0.9, bChord: 0.6, bLen: 0.6, bPres: 1, bPedal: 0, bReg: 0.9, mPres: 1, mDens: 0.65, mSeq: 0.9, mArp: 0.5, mStepw: 0.75, mOrn: 0.7, mRest: 0.1, mMotif: 0.8, mRange: 0.7, mLong: 0.05, mPenta: 0, vLead: 0.7,
+  modes: 'major*3|minor*2', hPerBar: 2, hLoop: 16, hChords: 6, mFifth: 1, mThird: 0.3, hHome: 0.2, hHalf: 0.8, hClose: 1, hDom: 1, hSecDom: 0.5, h7: 0.4, h9: 0, hSus: 0.3, xRev: 0.45, xDelay: 0, fArch: 'tune*3|through', fPhrase: 16, fBare: 1, fPeak: 1, fFade: 0, fLayer: 0.2, fMinutes: 3 });
+g('waltz', 'Classical waltz', 'ambient', { tempo: 180, meter: '3/4', human: 0.35, dyn: 0.8, rubato: 0.2, kAnt: 0, kOff8: 0, bPres: 1, bKick: 1, bLen: 0.2, bFifth: 0.6, bWalk: 0, bPedal: 0, cBack: 1, cDown: 0, cEarly: 0.8, cLen: 0.2, cPres: 1, cPad: 0.4, cArp: 0, cStrum: 0.1, cVoice: 0.4, mPres: 1, mDens: 0.4, mSync: 0.05, mStepw: 0.7, mArp: 0.5, mOrn: 0.4, mLong: 0.5, mSeq: 0.5, mRange: 0.8, mPenta: 0.1, mRest: 0.15, mMotif: 0.7, vLead: 0.7,
+  hLoop: 16, hChords: 4, mFifth: 0.9, mPlagal: 0.8, mStep: 0.3, mThird: 0.2, hTonic: 0.8, hPrim: 0.4, hClose: 1, hDom: 1, hSecDom: 0.4, h7: 0.1, h6: 0.25, hV7: 0.9, h9: 0.2, hSus: 0, xRev: 0.5, xDelay: 0, fArch: 'tune', fPhrase: 16, fThemes: 3, fKick: 0.7, fContrast: 0.7, fFade: 0, fLayer: 0 });
+g('ragtime', 'Ragtime', 'ambient', { tempo: 94, human: 0.2, bPres: 1, bFour: 1, bReg: 0.9, bFifth: 0.8, bOct: 0.5, bLen: 0.3, bWalk: 0.3, bPedal: 0, cOff8: 1, cDown: 0, cLen: 0.2, cPres: 1, cPad: 0, cArp: 0, cStrum: 0.1, cVoice: 0.2, mPres: 1, mDens: 0.53, mSync: 0.9, mArp: 0.2, mStepw: 0.6, mRep: 0.07, mOrn: 0.05, mRest: 0.15, mSeq: 0.4, mChord: 0.8, mRange: 0.7, mReg: 0.75, mLong: 0, mPenta: 0.2, vLead: 0.75,
+  hPerBar: 2, hChords: 6, mFifth: 1, mPlagal: 1, mThird: 0.2, hTonic: 0.8, hHome: 0.8, hClose: 1, hDom: 1, hSecDom: 0.5, h7: 0.05, hV7: 0.8, h9: 0, hSus: 0, fArch: 'rag', fBreak: 0, fThemes: 3, xRev: 0.2, xDelay: 0, fKick: 1, fFade: 0, fLayer: 0, fContrast: 0.4, fMinutes: 3 });
+g('march', 'March', 'ambient', { tempo: 120, meter: '4/4*3|12/8', human: 0.15, dPres: 1, sGhost: 0.7, sAnt: 0.1, sFour: 0.6, sBack: 0.3, sEuc: 1, timeline: 'offbeat', kThree: 1, kFour: 1, kAnt: 0, hDens: 0.35, dTom: 0, dCrash: 0.8, bPres: 1, bFour: 1, bAlt: 0.8, bFifth: 1, bLen: 0.35, bPedal: 0,
+  cEuc: 1, cDown: 0, cLen: 0.2, cPres: 1, cPad: 0.2, cArp: 0, cStrum: 0, mPres: 1, mDens: 0.7, mStepw: 0.6, mArp: 0.6, mOrn: 0.3, mRep: 0.3, mSeq: 0.4, mChord: 0.8, mLong: 0.3, mRest: 0.3, mPenta: 0.1, vLead: 0.75,
+  hPerBar: 1, hChords: 4, mFifth: 1, mThird: 0.1, hPrim: 0.4, hClose: 1, hDom: 1, hSecDom: 0.4, h7: 0, hV7: 0.8, h9: 0, hSus: 0, fArch: 'rag', fBreak: 1, fThemes: 3, hLift: 0, xRev: 0.35, xDelay: 0, fKick: 1, fFade: 0, fLayer: 0, fContrast: 0.8, fMinutes: 3, vDrums: 0.7 });
+g('filmscore', 'Film-score ostinato', 'ambient', { tempo: 128, meter: '4/4*4|3/4', dyn: 1, human: 0.2, dPres: 0.5, kThree: 0.3, kAnt: 0.4, sBack: 0, hDens: 0.85, hTom: 1, hAcc: 0.8, dTom: 1, dFill: 0.8, pShaker: 0.3, pHand: 0.65, c16: 0.9, c8: 1, cLen: 0.2, cArp: 0.5, cAnt: 0.3, cPres: 1, cPad: 0.9, cVoice: 0.4, cStrum: 0.05, bDown: 1, b8: 0.6, bPedal: 0.4, bLen: 0.8, bPres: 1, mLong: 0.8, mDens: 0.2, mRange: 0.6, mMotif: 0.9, mPres: 0.5, vLead: 0.65, scale: 'minor', hChords: 4, hDrone: 0.35, mThird: 0.9, mStep: 0.6, hAeol: 0.7, hBorrow: 0.5, hDom: 0.1, h7: 0.2, h9: 0.2, hAdd: 0.25, hPower: 0.15, hSus: 0.3, xRev: 0.7, xDelay: 0.1, xDrive: 0.2,
+  fArch: 'through|track', fLayer: 1, fContrast: 1, fPeak: 0.9, fBreak: 0.5, fFade: 0.05, fMinutes: 3 });
+g('newage', 'New age', 'ambient', { tempo: 76, meter: '4/4*4|3/4', rubato: 0.35, dPres: 0.1, pHand: 0.2, cArp: 1, c8: 0.9, cLen: 0.8, cPres: 1, cPad: 0.8,
+  mDens: 0.3, mLong: 0.6, mPenta: 0.65, mStepw: 0.8, mOrn: 0.3, mPres: 0.8, bPres: 0.5, modes: 'major*4|minor*2|majpent|mixo', hDrone: 0.32, hChords: 4, mPlagal: 0.7, mThird: 0.5, mStep: 0.4, hBorrow: 0.2, hAdd: 0.3, hDom: 0.2, xRev: 0.8,
+  fArch: 'song|through', fFade: 0.6 });
 
 // =====================================================================================================
 fam('modal', 'Modal / odd-meter', 60, {

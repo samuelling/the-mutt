@@ -14,17 +14,18 @@ import { GROUP_IDS, genomeAt } from './blend.js';
 import { METERS } from './theory.js';
 import { compose } from './compose.js';
 import { isBlues } from './harmony.js';
-import { PLACES } from './atlas.js';
+import { breed, cross, isMutt, placeOf } from './mutts.js';
 
 export const PACES = { quick: ['Quick', 45], steady: ['Steady', 90], slow: ['Slow', 180] };      // seconds from one stop to the next
 const SPREAD = 1.3, SLIDE = 0.3, HOLD = 0.45;      // in stops: how long a style takes to arrive in all columns, how long one column slides, the least it is held
 const START = 0.92;                                 // the station opens on one style, with the second about to arrive
+const STRAYS = 0.6, PAST = 14;                     // mutt radio: how many of the stops are strays, and how many stops back the other parent may have come through
 const MEMORY = 70;                                  // stops before a style may come round again
 const RHYTHM = ['drums', 'feel', 'bass'], NOTES = ['harmony', 'comp', 'melody'];
 
 const rad = Math.PI / 180;
 export function km(a, b) {
-  const [, la, lo] = PLACES[a], [, lb, lp] = PLACES[b];
+  const [, la, lo] = placeOf(a), [, lb, lp] = placeOf(b);
   const x = Math.sin(((lb - la) * rad) / 2) ** 2 + Math.cos(la * rad) * Math.cos(lb * rad) * Math.sin(((lp - lo) * rad) / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(x)));
 }
@@ -39,10 +40,13 @@ function hush(song) {
 }
 
 export class Station {
-  // from, key: where on the route to begin and in which key, for a station that changes its pace on the way
-  constructor(seed, pace = 'steady', from = START, key = null) {
-    this.from = from; this.key = key;
-    this.seed = seed >>> 0; this.pace = PACES[pace] ? pace : 'steady'; this.stops = []; this.entries = []; this.plans = []; this.i = 0; }
+  // breeds: 'mutt', where styles that meet on the way have offspring, or 'pure'. from, key: where on the route to begin and in
+  // which key, for a station that changes its pace on the way. first: the style it opens on.
+  constructor(seed, pace = 'steady', { breeds = 'mutt', from = START, key = null, first = null } = {}) {
+    this.breeds = breeds === 'pure' ? 'pure' : 'mutt'; this.from = from; this.key = key; this.sent = [];
+    this.seed = seed >>> 0; this.pace = PACES[pace] ? pace : 'steady'; this.stops = []; this.entries = []; this.plans = []; this.i = 0;
+    if (first) this.put(0, first);
+  }
   get code() { return hex8(this.seed); }
 
   // ---- the route. From each place on to one a flight of a couple of thousand kilometres away, all in all in one direction,
@@ -51,19 +55,29 @@ export class Station {
     while (this.stops.length <= k) {
       const j = this.stops.length, s = this.seed;
       if (!j) { this.stops.push(pick(s, ['home'], GENRES.map((g) => g.id))); continue; }
-      const here = this.stops[j - 1], G = GENRE[here].genome, seen = new Set(this.stops.slice(-MEMORY)), way = u(s, 'heading') < 0.5 ? 1 : -1, far = u(s, 'haul', j) < 0.08 ? 7000 : 1700;
+      const here = this.stops[j - 1], G = GENRE[here].genome, seen = new Set(this.stops.slice(-MEMORY).map((id) => GENRE[id].host || id)), way = u(s, 'heading') < 0.5 ? 1 : -1, far = u(s, 'haul', j) < 0.08 ? 7000 : 1700;
       const fams = this.stops.slice(-2).map((id) => GENRE[id].family), mt = pickMap(s, ['meter'], G.meter);
       let best = null, top = -Infinity;
       for (const g of GENRES) {
         if (seen.has(g.id)) continue;
-        const d = Math.max(60, km(here, g.id)), dl = wrap(PLACES[g.id][2] - PLACES[here][2]) * way;
+        const d = Math.max(60, km(here, g.id)), dl = wrap(placeOf(g.id)[2] - placeOf(here)[2]) * way;
         const score = -1.5 * Math.log(d / far) ** 2 + 2.4 * Math.tanh(dl / 12) - 5 * octave(Math.log2(g.genome.tempo / G.tempo)) - (pickMap(s, ['meter'], g.genome.meter) === mt ? 0 : 0.8)
           - (fams.includes(g.family) ? 0.8 : 0) + 0.7 * n(s, 'whim', j, g.id);
         if (score > top) { top = score; best = g.id; }
       }
-      this.stops.push(best);
+      this.stops.push(this.stray(j, best) || best);
     }
     return this.stops[k];
+  }
+  // On mutt radio the style at home where the music arrives has often had young with one that came through a while ago. Which
+  // one: any of the last stops but the one before, mutts among them, so lines cross and cross again; sooner one whose
+  // pulse is near, and one that the listener put on the air is the most popular.
+  stray(j, local) {
+    const s = this.seed; if (this.breeds !== 'mutt' || j < 2 || u(s, 'stray', j) >= STRAYS) return null;
+    const past = [...new Set(this.stops.slice(Math.max(0, j - PAST), j - 1))].filter((id) => id !== local);
+    if (!past.length) return null;
+    const t = GENRE[local].genome.tempo, dam = pick(s, ['traveller', j], past, past.map((id) => Math.exp(-5 * octave(Math.log2(GENRE[id].genome.tempo / t))) * (isMutt(id) && !GENRE[id].host ? 4 : 1)));
+    return cross(s, j, dam, local);
   }
   // when style k takes each column. Rhythm columns go close together and so do the ones that hold the notes, so for a while
   // one style's band plays another's tune.
@@ -132,9 +146,10 @@ export class Station {
     else if (p.turn) { role = 'drop'; energy = 0.85; }
     else if (u(s, 'solo', i) < 0.22) { role = 'solo'; solo = 1 + (i % 4); }
     const sec = { name: GENRE[this.stop(main)].name, role, bars: p.bars, bar: 0, index: i, energy, layers, crash: p.turn || p.move, fill: layers.drums > 0 && !q.turn && (q.move || u(s, 'fillin', i) < 0.4), ...(solo ? { solo } : {}) };
-    // a lone flute may leave half its phrase empty, which in a song is a breath and on the radio is a fault: then another tune
+    // a lone flute may leave half its phrase empty, which in a song is a breath and on the radio is a fault: then another tune,
+    // and if that does not help the whole band
     let song = null;
-    for (let t = 0; t < 4 && (!song || hush(song) > 4); t++) song = compose(p.patch, { meter: p.meter, bpm: p.bpm, key: p.key, speed: p.speed, form: { sections: [{ ...sec, theme: 'ABCDEFGHIJKLMNOP'[(tune + 2 * t) % 16] }], bars: p.bars, phrase: p.bars, arch: 'radio' } });
+    for (let t = 0; t < 4 && (!song || hush(song) > 4); t++) song = compose(p.patch, { meter: p.meter, bpm: p.bpm, key: p.key, speed: p.speed, form: { sections: [{ ...sec, ...(t > 1 ? { role: 'main', layers: { drums: 1, perc: 1, bass: 1, comp: 1, pad: 1, lead: 1 } } : {}), theme: 'ABCDEFGHIJKLMNOP'[(tune + 2 * t) % 16] }], bars: p.bars, phrase: p.bars, arch: 'radio' } });
     song.leg = p;
     return song;
   }
@@ -144,7 +159,13 @@ export class Station {
   // send the music somewhere: the style becomes the first stop that nothing written so far depends on. Returns that stop.
   steer(id) {
     const to = this.plans.length ? this.plans[this.plans.length - 1].phi1 : this.from, k = Math.max(1, Math.floor(to + 0.02) + 1);
-    this.stop(k); this.stops.length = k; this.stops.push(id);
+    this.put(k, id);
     return k;
+  }
+  // a style sent for by hand at stop k. The route from there on is drawn again, and `sent` remembers it for the link.
+  put(k, id) {
+    if (!breed(id) || !(k >= 0 && k < 5000)) return;
+    if (k) this.stop(k - 1); this.stops.length = k; this.stops.push(id);
+    this.sent = this.sent.filter((x) => x[0] < k); this.sent.push([k, id]);
   }
 }

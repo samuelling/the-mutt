@@ -1,12 +1,13 @@
 // The radio's map: the planet as a pin board. Land is a grid of empty holes, every style is a small pin where it is at home,
 // and the styles in the matrix now are large ones, as large as their share of it. The line is the way the music came.
+import { placeOf } from './mutts.js';
 import { PLACES, isLand, ROWS, COLS, STEP, WEST, NORTH } from './atlas.js';
 
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 export class Planet {
   constructor(canvas) { this.el = canvas; this.g = canvas.getContext('2d'); this.w = 0; this.last = null; new ResizeObserver(() => { this.w = 0; if (this.last) this.draw(this.last); }).observe(canvas); }
-  xy(id) { const [, lat, lon] = PLACES[id]; return [((lon - WEST) / STEP) * this.c, ((NORTH - lat) / STEP) * this.c + this.top]; }
+  xy(id) { const [, lat, lon] = placeOf(id); return [((lon - WEST) / STEP) * this.c, ((NORTH - lat) / STEP) * this.c + this.top]; }
   base() {
     const w = this.el.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1); if (!w) return false;
     this.w = w; this.c = w / COLS; this.top = this.c * 1.5; this.h = this.c * (ROWS + 1.5);
@@ -17,7 +18,7 @@ export class Planet {
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (isLand(r, q)) { g.beginPath(); g.arc((q + 0.5) * this.c, (r + 0.5) * this.c + this.top, this.c * 0.34, 0, 7); g.fill(); }
     return true;
   }
-  // state: { homes: [{id, color}], trail: [{id, color}], rows: [{id, color, share}], next: {id, color} | null }
+  // state: { homes: [{id, color}], trail: [{id, color}], rows: [{id, share, parts: [{color, share}]}], next: {id, color} | null }
   draw(state) {
     this.last = state;
     if (!this.w && !this.base()) return;
@@ -41,7 +42,9 @@ export class Planet {
     if (state.next) { const [x, y] = this.xy(state.next.id); g.strokeStyle = state.next.color; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.max(4, c * 0.8), 0, 7); g.stroke(); }
     for (const s of state.rows.slice().sort((a, b) => b.share - a.share)) {
       const [x, y] = this.xy(s.id), r = Math.max(3, c * 0.5) + Math.sqrt(s.share) * Math.max(7, c * 1.5);
-      dot(x, y, r + 1.5, css('--board')); dot(x, y, r, s.color);
+      dot(x, y, r + 1.5, css('--board')); dot(x, y, r, s.parts[0].color);
+      // a mutt is cut like a pie into its parents
+      let a = -Math.PI / 2; if (s.parts.length > 1) for (const p of s.parts) { const b = a + p.share * 2 * Math.PI; g.fillStyle = p.color; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a, b); g.fill(); a = b; }
     }
   }
   // the style at home nearest a point on the page

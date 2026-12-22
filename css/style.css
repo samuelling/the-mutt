@@ -172,6 +172,9 @@ select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radiu
 .gene .cat { grid-column: 2 / 4; color: var(--ink-2); }
 
 /* radio */
+#breeds button { font: 500 1.2rem/1.2 var(--head); padding: 0.4em 1em; }
+#airHint { margin-top: 0.7rem; min-height: 3em; }
+#airBoard .rowHead small { display: block; font: 0.7rem/1.25 var(--body); color: #9db0a9; overflow: hidden; text-overflow: ellipsis; }
 .planet { display: block; width: 100%; aspect-ratio: 120 / 45.5; background: var(--board); border-radius: 14px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .onair { margin: 0.9rem 0 0.8rem; min-height: 5.2rem; }
 .onair .title { text-wrap: balance; }
@@ -265,6 +268,8 @@ dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
   .now { min-height: 4.6rem; align-content: start; }
   .exports { display: grid; grid-template-columns: 1fr 1fr; }
   .onair { min-height: 7.4rem; }
+  #breeds { flex-wrap: nowrap; }
+  #breeds button { font-size: 1.05rem; padding: 0.4em 0.8em; }
   #airBoard { min-height: 19.4rem; }
   #link, #copyFlags { grid-column: 1 / -1; }
 

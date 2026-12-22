@@ -40,7 +40,9 @@ The Radio view never ends. A seed draws a route around the planet through the 18
 - **Steering.** Choosing a style, or tapping the map, makes it the first stop that has not been written yet. "Make a song from this blend" copies the matrix as it stands into the guided view.
 - **Running for hours.** Two legs are kept in hand so their instruments load early. Instruments nobody needs are let go with their recordings, and their audio processors are told to stop: disconnected ones otherwise go on computing (60 of them made a render about twenty times slower).
 
-A link carries the station's seed and pace, not where it was sent by hand.
+A link carries the station's seed, pace, kind of radio, and every style or mutt it was sent to by hand.
+
+**Two kinds of radio.** On *mutt radio* (the default) about 55% of the stops from the third on are strays (`js/mutts.js`): the style at home there crossed with one that came through up to fourteen stops earlier, which may be a stray itself. Columns are inherited whole, the rhythm from one parent and the notes from the other, with some crossing over, so breeding again and again does not average everything into one grey. On *purebred radio* every stop is one of the 185. "Put this mutt on the radio" turns the patched matrix, with its overrides but not its motion, into a style of its own that opens a new station and is the likeliest there to have young.
 
 ### Instruments by style
 
@@ -74,6 +76,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `js/sixteen.js`, `js/voices.js` | which 16-bit voice stands for each instrument a style asks for; the voices' names (generated) |
 | `tools/spc_palette.json`, `tools/spc_render.cjs`, `tools/build_spc.py`, `tools/spc/brr.c`, `tools/spc_balance.py` | the 16-bit bank: the palette (source, note, rate, tone and balance of every sample), the recorder, the builder, the codec, the kit balancer |
 | `js/midi.js` | MIDI export |
+| `js/mutts.js` | crosses that stand beside the purebreds: their ids, inheritance, homes and names |
 | `js/radio.js`, `js/atlas.js`, `js/planet.js` | Mutt radio: the route and the endless composer; where each style is at home; the map |
 | `js/ui.js`, `css/style.css`, `index.html` | the interface: guided flow, radio, workshop, audition |
 | `instruments/` | MEGAjam's instrument library, Acoustic, and the instruments written here: Pluck, Bronze, Silk & Bamboo, Skins, Horns (additive brass), Boxes (analog drum machines), VA Poly (analog and virtual-analog polysynth), Voice (formant singer), Sampler (recorded basses, piano, saxes, harmonica, guitars and kits, CC0) and Electric guitar (those guitars through a modelled amp) (see CREDITS.md) |

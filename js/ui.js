@@ -11,7 +11,7 @@ import { VOICES } from './voices.js';
 import { midiFile } from './midi.js';
 import { hex8, clamp, u } from './rng.js';
 import { Station, PACES } from './radio.js';
-import { PLACES } from './atlas.js';
+import { breed, fromPatch, flatten, lineage, placeOf } from './mutts.js';
 import { Planet } from './planet.js';
 
 const APP = 'The Mutt';
@@ -50,7 +50,7 @@ function buildMods() {
 
 // ---------------------------------------------------------------- state <-> URL
 function save() {
-  if (view === 'radio') { try { history.replaceState(null, '', '#radio=' + station.code + (station.pace === 'steady' ? '' : '&pace=' + station.pace)); } catch (e) { /* as below */ } return; }
+  if (view === 'radio') { try { history.replaceState(null, '', '#radio=' + station.code + (station.breeds === 'pure' ? '&breeds=pure' : '') + (station.pace === 'steady' ? '' : '&pace=' + station.pace) + (station.sent.length ? '&to=' + encodeURIComponent(station.sent.map(([k, id]) => k + '*' + id).join('|')) : '')); } catch (e) { /* as below */ } return; }
   const x = [motion.type, motion.from, motion.to, motion.period, GROUP_IDS.map((g) => (motion.layers.includes(g) ? 1 : 0)).join('')].join('.');
   const ov = Object.entries(patch.overrides).filter(([, v]) => typeof v === 'number').map(([k, v]) => k + ':' + (+v.toFixed(3))).join(',');
   try { history.replaceState(null, '', '#' + encodePatch({ ...patch, mods: [] }) + '&x=' + x + (ov ? '&v=' + ov : '')); } catch (e) { /* a sandboxed frame may refuse; the song still plays */ }
@@ -197,7 +197,7 @@ let curBar = 0, curSec = -1;
 function renderDeck() {
   $('#seed').value = hex8(patch.seed);
   renderDock();
-  for (const id of ['play', 'midi', 'wav', 'link', 'reroll']) $('#' + id).disabled = !song;
+  for (const id of ['play', 'midi', 'wav', 'link', 'reroll', 'toRadio']) $('#' + id).disabled = !song;
   if (!song) { $('#title').textContent = 'Pick a style to start'; $('#sub').textContent = ''; $('#now').replaceChildren(); return; }
   $('#title').textContent = song.title;
   const mm = Math.floor(song.seconds / 60), ss = String(Math.round(song.seconds % 60)).padStart(2, '0');
@@ -310,7 +310,20 @@ async function audition(id) {
 // ---------------------------------------------------------------- radio (js/radio.js): an endless mix, with the map and the matrix as they are now
 let station = new Station((Math.random() * 2 ** 32) >>> 0), onAir = false, planet = null, airKey = '', airAt = 0, airMap = -1;
 const airColor = (k) => { const g = GENRE[station.stop(k)]; let d = 0; for (let j = Math.max(0, k - 3); j < k; j++) if (GENRE[station.stop(j)].family === g.family) d++; return `hsl(${(g.hue + d * 28) % 360} ${68 - (d % 3) * 6}% ${62 + (d % 2) * 10}%)`; };
-const place = (k) => PLACES[station.stop(k)][0], airLeg = () => (onAir && player.chain && player.song && player.song.leg ? player.song : null);
+// the colours of a style's columns: one all over, or a mutt's parents', so that its coat shows
+const coats = new Map();
+function coat(k) {
+  const id = station.stop(k), g = GENRE[id]; if (!g.mutt) { const c = airColor(k); return { col: () => c, parts: [{ color: c, share: 1 }] }; }
+  if (!coats.has(id)) {
+    const c = {}; g.parts.forEach((p, i) => { const x = GENRE[p.id], d = g.parts.slice(0, i).filter((q) => GENRE[q.id].family === x.family).length; c[p.id] = `hsl(${(x.hue + d * 28) % 360} ${68 - (d % 3) * 6}% ${62 + (d % 2) * 10}%)`; });
+    coats.set(id, { col: (col) => c[g.by[col]], parts: g.parts.map((p) => ({ color: c[p.id], share: p.share })) });
+  }
+  return coats.get(id);
+}
+const pie = (k) => { const p = coat(k).parts; let a = 0; return p.length < 2 ? p[0].color : `conic-gradient(${p.map((x) => { const s = `${x.color} ${(a * 100).toFixed(1)}% ${((a + x.share) * 100).toFixed(1)}%`; a += x.share; return s; }).join(', ')})`; };
+const known = (id) => (GENRE[id].mutt ? `${GENRE[id].name} (${lineage(id)})` : GENRE[id].name);
+const kennel = { get() { try { return JSON.parse(localStorage.getItem('mutt.kennel') || '[]').filter((id) => breed(id) && GENRE[id].mutt); } catch (e) { return []; } }, add(id) { try { localStorage.setItem('mutt.kennel', JSON.stringify([id, ...kennel.get().filter((x) => x !== id)].slice(0, 12))); } catch (e) { /* private mode: it lives only on this station */ } } };
+const place = (k) => placeOf(station.stop(k))[0], airLeg = () => (onAir && player.chain && player.song && player.song.leg ? player.song : null);
 const airPhi = () => { const s = airLeg(); return s ? station.phiAt(s, barAt(s, player.beat)) : airAt || station.plan(0).phi0; };
 function renderRadio() {
   if (!planet) {
@@ -319,7 +332,11 @@ function renderRadio() {
     $('#airTo').onchange = (e) => { if (e.target.value) sendTo(e.target.value); };
   }
   $('#pace').replaceChildren(...Object.entries(PACES).map(([id, [name, sec]]) => h('button', { class: station.pace === id ? 'on' : '', 'aria-pressed': station.pace === id, title: `A new style about every ${sec} seconds`, onclick: () => setPace(id) }, name)));
-  $('#airTo').replaceChildren(h('option', { value: '' }, 'wherever it likes'), ...FAMILIES.map((f) => h('optgroup', { label: f.name }, GENRES.filter((g) => g.family === f.id).map((g) => h('option', { value: g.id }, g.name)))));
+  const pure = station.breeds === 'pure', own = pure ? [] : kennel.get();
+  for (const b of $$('#breeds button')) { const on = b.dataset.b === station.breeds; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('#airHint').textContent = pure ? 'An endless mix that wanders the planet. Each style takes over the matrix one layer at a time, then hands it on to the next place.'
+    : 'An endless mix that wanders the planet and breeds on the way. About half the stops are strays: the local style crossed with one that came through earlier. Pins wear their parents’ colours.';
+  $('#airTo').replaceChildren(h('option', { value: '' }, 'wherever it likes'), own.length ? h('optgroup', { label: 'Your mutts' }, own.map((id) => h('option', { value: id }, GENRE[id].name))) : '', ...FAMILIES.map((f) => h('optgroup', { label: f.name }, GENRES.filter((g) => g.family === f.id).map((g) => h('option', { value: g.id }, g.name)))));
   airKey = ''; airMap = -1; renderAir();
 }
 // everything that moves: called on every tick, but the map only a few times a second and the rows only when they change
@@ -329,21 +346,21 @@ function renderAir() {
     airKey = key;
     const b = $('#airBoard'); b.style.setProperty('--cols', GROUP_IDS.length);
     b.replaceChildren(h('div'), ...GROUPS.map(([, name]) => h('div', { class: 'colHead' }, h('span', {}, name))),
-      ...rows.flatMap((r) => [h('div', { class: 'rowHead', style: `--c:${airColor(r.k)}` }, h('span', { class: 'dot' }), h('span', {}, GENRE[r.genre].name)), ...GROUP_IDS.map((g) => h('div', { class: 'cell' }, h('span', { class: 'pin', style: `--c:${airColor(r.k)}`, 'data-k': r.k, 'data-g': g })))]));
+      ...rows.flatMap((r) => [h('div', { class: 'rowHead', style: `--c:${airColor(r.k)}` }, h('span', { class: 'dot', style: `background:${pie(r.k)}` }), h('span', { title: known(r.genre) }, GENRE[r.genre].name, GENRE[r.genre].mutt ? h('small', {}, lineage(r.genre)) : '')), ...GROUP_IDS.map((g) => h('div', { class: 'cell' }, h('span', { class: 'pin', style: `--c:${coat(r.k).col(g)}`, 'data-k': r.k, 'data-g': g })))]));
     const been = []; for (let k = rows[0].k - 1; k >= 0 && been.length < 12; k--) been.push(k);
-    $('#airBeen').replaceChildren(...(been.length ? ['Came through ', ...been.flatMap((k, i) => [i ? ', ' : '', h('span', { style: `--c:${airColor(k)}` }, h('span', { class: 'dot' }), ` ${place(k)}`)])] : []));
+    $('#airBeen').replaceChildren(...(been.length ? ['Came through ', ...been.flatMap((k, i) => [i ? ', ' : '', h('span', { style: `--c:${airColor(k)}` }, h('span', { class: 'dot', style: `background:${pie(k)}` }), ` ${place(k)}`)])] : []));
   }
   for (const r of rows) for (const g of GROUP_IDS) { const el = $(`#airBoard .pin[data-k="${r.k}"][data-g="${g}"]`); if (el) { el.style.setProperty('--a', r.w[g].toFixed(3)); el.classList.toggle('live', onAir && r.w[g] > 0.02 && r.w[g] < 0.98); } }
   const top = rows.reduce((a, r) => (r.share >= a.share ? r : a)), young = rows[rows.length - 1], nx = young.k + 1;
   const title = young.k > top.k ? `${place(top.k)}, on the way to ${place(young.k)}` : rows.length > 1 && top.share < 0.7 ? `${place(top.k)}, just in from ${place(top.k - 1)}` : place(top.k);
   if ($('#airTitle').textContent !== title) $('#airTitle').textContent = title;
-  const s = airLeg(), sub = rows.filter((r) => r.share >= 0.005).sort((a, b) => b.share - a.share).map((r) => `${GENRE[r.genre].name} ${Math.round(r.share * 100)}%`).join(', ') + '. ' + (s ? `${Math.round(s.bpm * barSpeed(s))} BPM, ${s.meterLabel}, ${s.keyName}. ` : '') + `Next stop: ${place(nx)}, ${GENRE[station.stop(nx)].name}.`;
+  const s = airLeg(), sub = rows.filter((r) => r.share >= 0.005).sort((a, b) => b.share - a.share).map((r) => `${known(r.genre)} ${Math.round(r.share * 100)}%`).join(', ') + '. ' + (s ? `${Math.round(s.bpm * barSpeed(s))} BPM, ${s.meterLabel}, ${s.keyName}. ` : '') + `Next stop: ${place(nx) === GENRE[station.stop(nx)].name ? '' : place(nx) + ', '}${GENRE[station.stop(nx)].name}.`;
   if ($('#airSub').textContent !== sub) $('#airSub').textContent = sub;
   const tick = Math.round(phi * 400);
   if (tick !== airMap) {
     airMap = tick;
     const trail = []; for (let k = Math.max(0, young.k - 12); k <= young.k; k++) trail.push({ id: station.stop(k), color: airColor(k) });
-    planet.draw({ homes: HOMES, trail, next: { id: station.stop(nx), color: airColor(nx) }, rows: rows.map((r) => ({ id: r.genre, share: r.share, color: airColor(r.k) })) });
+    planet.draw({ homes: HOMES, trail, next: { id: station.stop(nx), color: airColor(nx) }, rows: rows.map((r) => ({ id: r.genre, share: r.share, parts: coat(r.k).parts })) });
   }
   onCard(title, sub);
 }
@@ -355,7 +372,7 @@ function radioDock() {
   $('#dockNew').hidden = false; $('#dockNew').disabled = false; $('#dockNew').textContent = 'New route';
   const rows = station.matrix(airPhi()), nx = rows[rows.length - 1].k + 1;
   $('#dockTitle').textContent = rows.length > 1 ? `${place(nx - 2)} to ${place(nx - 1)}` : place(nx - 1);
-  $('#dockSub').textContent = note || (onAir ? `Next stop: ${place(nx)}` : 'Mutt radio, an endless mix');
+  $('#dockSub').textContent = note || (onAir ? `Next stop: ${place(nx)}` : `${station.breeds === 'pure' ? 'Purebred' : 'Mutt'} radio, an endless mix`);
   $('#dockLine').style.setProperty('--x', onAir ? (airPhi() % 1).toFixed(4) : 0);
 }
 let airDraw = 0;
@@ -369,13 +386,29 @@ async function radioStart() {
 }
 function radioStop() { airAt = airPhi(); onAir = false; player.stop(true); stayAwake(false); status(''); if (view === 'radio') { airKey = ''; renderAir(); radioDock(); } }
 async function retune(s, at) { const go = onAir; if (go) radioStop(); station = s; airAt = at; save(); renderRadio(); radioDock(); if (go) await radioStart(); }
-const newStation = () => retune(new Station((Math.random() * 2 ** 32) >>> 0, station.pace), 0);
+const newStation = () => retune(new Station((Math.random() * 2 ** 32) >>> 0, station.pace, { breeds: station.breeds }), 0);
+// the same music goes on under other rules: what is in the matrix stays, and the route after it is drawn again
+function setBreeds(breeds) {
+  if (breeds === station.breeds) return;
+  const at = airPhi(), leg = airLeg(), k = Math.floor(at) + 1, fresh = !onAir && !airAt, s = new Station(station.seed, station.pace, fresh ? { breeds } : { breeds, from: at, key: leg ? leg.key : (station.plans[0] || {}).key });
+  if (!fresh) { s.stops = station.stops.slice(0, k); s.entries = station.entries; s.sent = station.sent.filter((x) => x[0] < k); }
+  retune(s, fresh ? 0 : at).catch(fail);
+}
+// the matrix as patched, on the air: a new station opens on it, and it may have young along the way
+function putOnAir() {
+  if (!song) return;
+  const id = fromPatch(patch, song.title); if (!id) return status('That blend could not be put on the radio.', true);
+  if (GENRE[id].mutt) kennel.add(id);
+  if (player.playing) stop();
+  station = new Station((Math.random() * 2 ** 32) >>> 0, station.pace, { first: id }); airAt = 0;
+  setView('radio'); scrollTo(0, 0); radioStart();
+}
 // a new pace keeps the route and the place on it: the legs from here on are laid out again
-function setPace(id) { if (id === station.pace) return; const at = airPhi(), leg = airLeg(), s = new Station(station.seed, id, at, leg ? leg.key : (station.plans[0] || {}).key); s.stops = station.stops; s.entries = station.entries; retune(s, at).catch(fail); }
+function setPace(id) { if (id === station.pace) return; const at = airPhi(), leg = airLeg(), s = new Station(station.seed, id, { breeds: station.breeds, from: at, key: leg ? leg.key : (station.plans[0] || {}).key }); s.sent = station.sent; s.stops = station.stops; s.entries = station.entries; retune(s, at).catch(fail); }
 function sendTo(id) {
   const k = station.stops.indexOf(id, Math.max(0, Math.floor(airPhi()) - 1));
   if (k >= 0 && k <= airPhi()) status(`${GENRE[id].name} is in the mix already.`);
-  else { const at = station.steer(id); status(`${PLACES[id][0]} is ${at - Math.floor(airPhi()) > 1 ? 'the stop after next' : 'the next stop'}: ${GENRE[id].name}.`); }
+  else { const at = station.steer(id); const when = at - Math.floor(airPhi()) > 1 ? 'the stop after next' : 'the next stop', p = placeOf(id)[0], g = GENRE[id].name; status(p === g ? `${g} is ${when}.` : `${p} is ${when}: ${g}.`); save(); }
   setTimeout(() => status(''), 6000);
   $('#airTo').value = ''; airKey = ''; airMap = -1; renderAir(); radioDock();
 }
@@ -388,12 +421,11 @@ function stayAwake(on) {
   if (navigator.mediaSession) { navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; for (const a of ['play', 'pause', 'stop']) { try { navigator.mediaSession.setActionHandler(a, () => (a === 'play' ? !onAir && radioStart() : onAir && radioStop())); } catch (e) { /* an action it does not know */ } } }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && onAir) { stayAwake(true); airKey = ''; } });
-let card = ''; function onCard(title, sub) { if (!onAir || !navigator.mediaSession || card === title || typeof MediaMetadata === 'undefined') return; card = title; navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Mutt radio', album: sub.split('.')[0] }); }
+let card = ''; function onCard(title, sub) { if (!onAir || !navigator.mediaSession || card === title || typeof MediaMetadata === 'undefined') return; card = title; navigator.mediaSession.metadata = new MediaMetadata({ title, artist: station.breeds === 'pure' ? 'Purebred radio' : 'Mutt radio', album: sub.split('.')[0] }); }
 // what is in the matrix now, as a patch of its own
 function keepBlend() {
   const rows = station.matrix(airPhi());
-  patch = newPatch(station.seed); for (const r of rows) { addRow(patch, r.genre, 0); for (const g of GROUP_IDS) patch.rows[patch.rows.length - 1].w[g] = Math.round(r.w[g] * 9) / 9; }
-  patch.rows = patch.rows.filter((r) => GROUP_IDS.some((g) => r.w[g] > 0));
+  patch = newPatch(station.seed); patch.rows = flatten(rows, MAX_ROWS);      // a mutt comes apart into the purebreds it is made of
   motion.type = 'still'; family = GENRE[patch.rows[0].genre].family; $('#mode').value = patch.mode; $('#sharp').value = patch.sharp;
   setView('guided'); all(); status('This is the blend that was on the radio. Press Play for a whole song of it.');
 }
@@ -454,7 +486,8 @@ $('#wav').onclick = async () => {
 };
 for (const b of $$('[data-sound] button')) b.onclick = () => switchSound(b.dataset.s);
 $('#link').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the whole song.'); } };
-$('#airKeep').onclick = keepBlend;
+$('#airKeep').onclick = keepBlend; $('#toRadio').onclick = putOnAir;
+for (const b of $$('#breeds button')) b.onclick = () => setBreeds(b.dataset.b);
 $('#airLink').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the station.'); } };
 $('#copyFlags').onclick = async () => { const t = [...flags].join(', ') || '(nothing flagged)'; try { await navigator.clipboard.writeText(t); status('Copied.'); } catch (e) { prompt('Flagged styles', t); } };
 window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
@@ -465,7 +498,7 @@ else family = GENRE[patch.rows[0].genre].family;
 $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1);
 {
   const q = new URLSearchParams(location.hash.slice(1)), r = parseInt(q.get('radio'), 16);
-  if (isFinite(r)) { station = new Station(r, q.get('pace') || 'steady'); view = 'radio'; }
+  if (isFinite(r)) { station = new Station(r, q.get('pace') || 'steady', { breeds: q.get('breeds') }); for (const x of (q.get('to') || '').split('|').slice(0, 60)) { const i = x.indexOf('*'); if (i > 0) station.put(parseInt(x, 10), x.slice(i + 1)); } view = 'radio'; }
   renderSound(); all(); setView(isFinite(r) ? 'radio' : 'guided');
 }
 window.__mutt = { get song() { return song; }, get patch() { return patch; }, get station() { return station; }, player };

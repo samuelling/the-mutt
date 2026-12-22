@@ -57,6 +57,18 @@ const { chromium } = require('playwright');
     const ok = a.chain && c.leg >= 1 && sent && kept && d.playing && e.playing && !after.playing && after.rows.length && after.song && !after.hash.startsWith('#radio');
     console.log('radio', ok ? 'ok' : 'WRONG', JSON.stringify({ a, c, sent, said, kept, d, e, link, after })); if (!ok) errs.push('radio'); await p.close();
   }
+  // mutts on the radio: the hand-patched one opens a station and is in its link; the switch to purebreds keeps the music going and ends the strays
+  {
+    const p = await open(393, 852), live = () => p.waitForFunction(() => __mutt.player.playing && __mutt.player.chain, null, { timeout: 90000 });
+    const name = await p.evaluate(() => __mutt.song.title); await p.click('#toRadio'); await live();
+    const a = await p.evaluate(() => ({ title: document.querySelector('#airTitle').textContent, first: __mutt.station.stop(0), hash: location.hash, mode: document.querySelector('#breeds .on').dataset.b, stops: Array.from({ length: 25 }, (_, k) => __mutt.station.stop(k)), own: [...document.querySelectorAll('#airTo optgroup')][0].label, wide: document.documentElement.scrollWidth > innerWidth }));
+    await p.screenshot({ path: '/tmp/ui-mutt-phone.png', fullPage: true });
+    const q = await open(1280, 900, a.hash), again = await q.evaluate(() => Array.from({ length: 25 }, (_, k) => __mutt.station.stop(k))); await q.close();
+    await p.click('#breeds [data-b="pure"]'); await live(); const c = await p.evaluate(() => ({ here: __mutt.station.stop(0), strays: Array.from({ length: 25 }, (_, k) => __mutt.station.stop(k + 1)).filter((x) => x.includes('~')).length, hash: location.hash }));
+    await p.click('#airKeep'); await p.waitForTimeout(300); const rows = await p.evaluate(() => __mutt.patch.rows.map((r) => r.genre));
+    const ok = a.title.startsWith(name) && a.first.includes('~') && a.mode === 'mutt' && a.own === 'Your mutts' && !a.wide && a.stops.some((x, i) => i && x.includes('~')) && again.join() === a.stops.join() && c.here === a.first && !c.strays && c.hash.includes('breeds=pure') && rows.join() === 'bossa,dnb';
+    console.log('mutts', ok ? 'ok' : 'WRONG', JSON.stringify({ name, title: a.title, first: a.first, hash: a.hash.slice(0, 90), same: again.join() === a.stops.join(), c, rows })); if (!ok) errs.push('mutts'); await p.close();
+  }
   // on a phone: the whole matrix shows without sideways scrolling, a tap steps a pin, the slider tunes it, and a swipe that starts on a pin scrolls;
   // no view is wider than the screen, nothing in the header overlaps, and the player bar plays
   for (const [w, hgt] of [[320, 500], [375, 560], [393, 660], [430, 745], [844, 340], [744, 1000]]) {

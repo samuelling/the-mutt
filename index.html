@@ -99,6 +99,7 @@
       <button id="midi">Download MIDI</button>
       <button id="wav">Download WAV</button>
       <button id="link">Copy link to this song</button>
+      <button id="toRadio">Put this mutt on the radio</button>
     </div>
   </section>
 
@@ -111,8 +112,8 @@
 
   <!-- ============================== radio ============================== -->
   <section class="step" id="radio" data-views="radio" hidden>
-    <h2>Mutt radio</h2>
-    <p class="hint">An endless mix that wanders the planet. Each style takes over the matrix one layer at a time, then hands it on to the next place.</p>
+    <h2><span class="seg" id="breeds" role="group" aria-label="Radio"><button data-b="mutt">Mutt radio</button><button data-b="pure">Purebred radio</button></span></h2>
+    <p class="hint" id="airHint"></p>
     <canvas class="planet" id="planet" role="img" aria-label="Map of the route"></canvas>
     <div class="onair">
       <div class="title" id="airTitle"></div>
@@ -154,7 +155,7 @@
   <p>The matrix decides whose settings each layer reads. Pins in a column share a fixed total, so adding a third style takes weight from the other two. Numbers are averaged; choices such as instruments or meter are drawn by weight.</p>
   <p>Every decision asks for a random number by name, so the same decision always gets the same number. A drum hit sounds when its number is under the odds the genome gives it. Slide a pin and hits switch on and off one at a time; nothing reshuffles.</p>
   <p>By default every style plays through one 16-bit band: a small sampler after a 1990s game console's sound chip, so the styles share one sound and differ in what they play. The Sound switch under Listen changes to the Studio band: recordings of real players wherever free ones exist (strings, brass, winds, singers, pianos, guitars, drums and more), synthesizers where the style uses synthesizers, and Acoustic and BanJo. The recordings come from Versilian Studios, Karoryfer, FreePats, VocalSet, Jeff Learman, Greg Sullivan, the OLPC library, FluidR3 and others; the <a href="https://github.com/samuelling/the-mutt/blob/main/CREDITS.md">credits</a> list them all. Details are in the repo.</p>
-  <p>Radio never ends. It travels from one style's home town to the next, and each style takes over the matrix a column at a time. All its music asks for the same random numbers, so one blend turns into the next without a cut.</p>
+  <p>Radio never ends. It travels from one style's home town to the next, and each style takes over the matrix a column at a time. All its music asks for the same random numbers, so one blend turns into the next without a cut. On mutt radio the styles that meet have young: a stray takes each column whole from one parent or the other, and can become a parent itself.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 

@@ -99,28 +99,48 @@ function surprise() {
 }
 
 // ---------------------------------------------------------------- step 2: the board
+let picked = null;      // the pin last touched, which the slider under the board fine-tunes on a touch screen
 function renderBoard() {
-  const b = $('#board'); b.style.setProperty('--cols', GROUP_IDS.length);
+  const b = $('#board'); b.style.setProperty('--cols', GROUP_IDS.length); b.classList.toggle('many', patch.rows.length > 6);
   const kids = [h('div')];
-  for (const [, name, what] of GROUPS) kids.push(h('div', { class: 'colHead' }, name, h('small', {}, what)));
+  for (const [, name, what] of GROUPS) kids.push(h('div', { class: 'colHead', onclick: () => { picked = null; renderTune(`${name}: ${what}.`); } }, h('span', {}, name), h('small', {}, what)));
   patch.rows.forEach((r, i) => {
     kids.push(h('div', { class: 'rowHead', style: `--c:${rowColor(i)}` }, h('span', { class: 'dot' }), h('span', {}, GENRE[r.genre].name)));
     for (const g of GROUP_IDS) kids.push(h('div', { class: 'cell' }, pin(i, g)));
   });
   if (!patch.rows.length) kids.push(h('div', { class: 'rowHead empty', style: 'grid-column:1/-1;padding:1.2rem 0;color:#9db0a9' }, 'Rows appear here as you pick styles.'));
-  else { kids.push(h('div', { class: 'shareLabel' }, 'Who drives it')); for (const g of GROUP_IDS) kids.push(h('div', { class: 'share', 'data-g': g })); }
+  else { kids.push(h('div', { class: 'shareLabel' }, 'Who drives it')); for (const g of GROUP_IDS) kids.push(h('div', { class: 'share', 'data-g': g })); kids.push(h('div', { class: 'tune', id: 'tune' })); }
   b.replaceChildren(...kids);
-  renderShares();
+  if (picked && picked.genre !== (patch.rows[picked.i] || {}).genre) picked = null;
+  renderTune(); renderShares();
+}
+function setPin(i, g, v) {
+  const w = patch.rows[i].w; w[g] = Math.round(clamp(v) * 9) / 9;   // ninths: the resolution of a shared link, so a link replays exactly this song
+  const el = $(`.pin[data-r="${i}"][data-g="${g}"]`); el.style.setProperty('--a', w[g]); el.setAttribute('aria-valuenow', w[g].toFixed(2));
+  renderShares(); changed();
+}
+const nextStep = (v) => (v < 0.17 ? 3 / 9 : v < 0.5 ? 6 / 9 : v < 0.84 ? 1 : 0);
+function pick(i, g) { picked = { i, g, genre: patch.rows[i].genre }; renderTune(); }
+// touch only (css): what the last tapped pin is and a slider for it, since a finger covers the pin and a drag has to scroll the page
+function renderTune(note) {
+  const t = $('#tune'); if (!t) return;
+  for (const el of $$('.pin')) el.classList.toggle('picked', !!picked && +el.dataset.r === picked.i && el.dataset.g === picked.g);
+  if (note || !picked) return t.replaceChildren(h('span', { class: 'say' }, note || 'Tap to push a pin in, again for more.'));
+  const { i, g } = picked, name = GENRE[patch.rows[i].genre].name, layer = GROUPS.find((x) => x[0] === g)[1], pct = (v) => Math.round(v * 100) + '%';
+  const out = h('output', {}, pct(patch.rows[i].w[g]));
+  t.replaceChildren(h('span', { class: 'say', style: `--c:${rowColor(i)}` }, h('span', { class: 'dot' }), h('span', {}, `${name} in ${layer}`), out),
+    h('input', { type: 'range', min: 0, max: 9, step: 1, value: Math.round(patch.rows[i].w[g] * 9), style: `--c:${rowColor(i)}`, 'aria-label': `${name} into ${layer}`, oninput: (e) => { setPin(i, g, +e.target.value / 9); out.textContent = pct(patch.rows[i].w[g]); } }));
 }
 function pin(i, g) {
   const el = h('button', { class: 'pin', style: `--c:${rowColor(i)};--a:${patch.rows[i].w[g]}`, 'data-r': i, 'data-g': g, role: 'slider', 'aria-valuemin': 0, 'aria-valuemax': 1, 'aria-valuenow': patch.rows[i].w[g].toFixed(2), 'aria-label': `${GENRE[patch.rows[i].genre].name} into ${g}` });
-  const set = (v) => { patch.rows[i].w[g] = Math.round(clamp(v) * 9) / 9;   // ninths: the resolution of a shared link, so a link replays exactly this song
-    el.style.setProperty('--a', patch.rows[i].w[g]); el.setAttribute('aria-valuenow', patch.rows[i].w[g].toFixed(2)); renderShares(); changed(); };
+  const set = (v) => { setPin(i, g, v); if (picked) pick(i, g); };
+  // a mouse drags a pin up and down; on a touch screen that movement scrolls the page, so a finger taps through the steps and the slider does the rest
   let y0 = 0, v0 = 0, moved = false;
-  el.addEventListener('pointerdown', (e) => { y0 = e.clientY; v0 = patch.rows[i].w[g]; moved = false; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointermove', (e) => { if (!el.hasPointerCapture(e.pointerId)) return; const d = y0 - e.clientY; if (Math.abs(d) > 5) moved = true; if (moved) set(v0 + d / 90); });
-  el.addEventListener('pointerup', (e) => { el.releasePointerCapture(e.pointerId); if (!moved) { const v = patch.rows[i].w[g]; set(v < 0.17 ? 3 / 9 : v < 0.5 ? 6 / 9 : v < 0.84 ? 1 : 0); } });
-  el.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(patch.rows[i].w[g] + 1 / 9); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(patch.rows[i].w[g] - 1 / 9); e.preventDefault(); } if (e.key === 'Enter' || e.key === ' ') { const v = patch.rows[i].w[g]; set(v < 0.17 ? 3 / 9 : v < 0.5 ? 6 / 9 : v < 0.84 ? 1 : 0); e.preventDefault(); } });
+  const mouse = (e) => e.pointerType === 'mouse';
+  el.addEventListener('pointerdown', (e) => { if (!mouse(e)) return; y0 = e.clientY; v0 = patch.rows[i].w[g]; moved = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!mouse(e) || !el.hasPointerCapture(e.pointerId)) return; const d = y0 - e.clientY; if (Math.abs(d) > 5) moved = true; if (moved) set(v0 + d / 90); });
+  el.addEventListener('click', (e) => { if (moved) { moved = false; return; } if (e.pointerType && !mouse(e)) picked = { i, g, genre: patch.rows[i].genre }; set(nextStep(patch.rows[i].w[g])); });
+  el.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { set(patch.rows[i].w[g] + d / 9); e.preventDefault(); } });
   return el;
 }
 // pins and share bars as they stand at a bar (or at rest)

@@ -40,6 +40,23 @@ const { chromium } = require('playwright');
   const p2 = await open(390, 844, hash); const t2 = await p2.evaluate(() => __mutt.song.title + __mutt.song.events.length);
   console.log('link round-trip', t1 === t2 ? 'same song' : 'DIFFERENT ' + t1 + ' vs ' + t2);
   await p2.screenshot({ path: '/tmp/ui-phone.png', fullPage: true });
+  // on a phone: the whole matrix shows without sideways scrolling, a tap steps a pin, the slider tunes it, and a swipe that starts on a pin scrolls
+  for (const [w, hgt] of [[320, 500], [375, 560], [393, 660], [430, 745], [844, 340], [744, 1000]]) {
+    const cx = await browser.newContext({ viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true }), p = await cx.newPage(); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+    await p.goto('http://localhost:8787/index.html'); await p.waitForSelector('.pin');
+    const fits = await p.evaluate(() => { const b = document.querySelector('#board').getBoundingClientRect(), r = [...document.querySelectorAll('.pin')].map((e) => e.getBoundingClientRect()); return document.documentElement.scrollWidth <= innerWidth && b.right <= innerWidth && r.every((q) => q.left >= b.left && q.right <= b.right); });
+    const val = () => p.evaluate(() => __mutt.patch.rows[1].w.form);
+    const v0 = await val(); await p.tap('.pin[data-r="1"][data-g="form"]'); const v1 = await val();
+    await p.evaluate(() => { const i = document.querySelector('#tune input'); i.value = 5; i.dispatchEvent(new Event('input')); }); const v2 = await val();
+    await p.evaluate(() => scrollTo(0, 0)); await p.locator('.pin[data-r="0"][data-g="feel"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
+    const q = await p.locator('.pin[data-r="0"][data-g="feel"]').boundingBox(), y = q.y + q.height / 2, x = q.x + q.width / 2, y0 = await p.evaluate(() => scrollY), cdp = await cx.newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 10 }] }); await p.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300);
+    const moved = (await p.evaluate(() => scrollY)) - y0, ok = fits && v0 === 0 && Math.abs(v1 - 1 / 3) < 0.01 && Math.abs(v2 - 5 / 9) < 0.01 && moved > 50;
+    console.log(`touch ${w}x${hgt}: ${ok ? 'ok' : 'WRONG'} (fits ${fits}, tap ${v1.toFixed(2)}, slider ${v2.toFixed(2)}, swipe scrolled ${Math.round(moved)})`); if (!ok) errs.push('touch layout ' + w);
+    await cx.close();
+  }
   console.log(errs.length ? 'CONSOLE:\n  ' + [...new Set(errs)].slice(0, 15).join('\n  ') : 'no console errors');
   await browser.close();
 })();

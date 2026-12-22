@@ -91,6 +91,8 @@ BAL = {
     'raga': 'P+1 L+3 A+1', 'balkan7': 'D+1 P+2 B+1 L+2', 'gamelan': 'C+1 L+1', 'bhangra': 'D+1 P+3 L+2', 'filmi': 'P+1 L+3',
     'gagaku': 'L+3 C+3 A-2', 'tibetan': 'P+3 L+3', 'kumidaiko': 'D+4 P+2', 'samulnori': 'P+4', 'qawwali': 'P+2 L+3 C-1',
 }
+# parts that play all through but measure faint, because their strokes are short beside ringing gongs: trimmed like any other
+WHOLE = {'kulintang perc'}
 CODE = {'D': 'drums', 'P': 'perc', 'B': 'bass', 'C': 'comp', 'L': 'lead', 'A': 'pad'}
 
 
@@ -180,7 +182,7 @@ def main() -> None:
         # part of its kind sits; raising it that far would only make its stray hits loud. A part that would need more
         # than 12 dB up (before centring) is left untrimmed and out of the centring.
         if len(d) >= 3:
-            for r in [r for r, v in d.items() if v - statistics.median(d.values()) > 12]:
+            for r in [r for r, v in d.items() if v - statistics.median(d.values()) > 12 and f'{i} {r}' not in WHOLE]:
                 faint.append(f'{i} {r}'); del d[r]
         centre = statistics.mean(d.values()) if d else 0
         d = {r: v - centre for r, v in d.items()}

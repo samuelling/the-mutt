@@ -654,25 +654,34 @@ g('shehnai', 'Shehnai (wedding raga)', 'southasia', { tempo: 130, accel: 0.4, ru
 g('bansuri', 'Bansuri (dawn raga)', 'southasia', { tempo: 70, accel: 0.6, rubato: 0.6, meter: '4/4*4|7/8r|10/8', hand: 'tintal|rupak|jhaptal', scale: 'ahirbhairav', modes: 'ahirbhairav*4|doubleharm*3|lalit*2|phrygian|pelog|majpent', pHand: 0.6, mDens: 0.4, mLong: 0.85, mRep: 0.08, mRange: 0.6 });
 g('jhaptaal', 'Jhaptaal (sarangi, ten beats)', 'southasia', { tempo: 44, accel: 0.25, rubato: 0.6, meter: '10/8', hand: 'jhaptal', timeline: 'groups', kDown: 1, kThree: 0, kAnt: 0, scale: 'dorian', modes: 'dorian*3|shang*2|purvi|ahirbhairav|hindolam|major', mDens: 0.75 });
 
+// Southeast Asian traditional music has no chords and no kit: several players keep their own versions of one tune over a
+// marked cycle. In the gamelans hanging gongs mark it (pColo, bColo, with a drum cycle that brings its own gong length);
+// in Thailand small cymbals and a drum, in Mindanao a rim-struck gong, in Vietnam a wooden clapper. Tempo is the quarter
+// note at one core note a beat. Time has its stress at the end of the unit in Java and Thailand, which is step 0 here. The two
+// gamelans differ on purpose: slendro is the soft style (rebab and gender, strains AABB), pelog the loud one (bonang,
+// quicker, one long build), though both tunings are played both ways. Checked against written sources: docs/genome/seasia.md.
 fam('seasia', 'Southeast Asian traditional', 75, {
   tempo: 96, human: 0.25, rubato: 0.05,
   dPres: 0, pHand: 0.6, pColo: 0.8, cycle: 4, vPerc: 0.85,
   bPres: 1, bColo: 1, vBass: 0.9,
-  scale: 'slendro', tuning: 'slendro', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0,
+  scale: 'slendro', tuning: 'slendro', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0, hLift: 0,
   cPres: 1, cHet: 1, cHetDens: 0.2, cPad: 0,
-  mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.2, mMotif: 0.9, mRest: 0.2, mSync: 0.1, mChord: 0.2, xRev: 0.45, fArch: 'through|song', fThemes: 2, fLayer: 0.7, fContrast: 0.6, fMinutes: 2.8
+  mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.2, mMotif: 0.9, mRest: 0.2, mSync: 0.1, mChord: 0.2, xRev: 0.45, fArch: 'through|song', fThemes: 2, fLayer: 0.1, fContrast: 0.6, fMinutes: 4, fFade: 0
 });
-g('slendro', 'Javanese gamelan (slendro)', 'seasia', { tempo: 84, vPerc: 0.45 });     // the drum and gongs sat 10 dB over where percussion sits in other bands (tools/mixvet.py)
-g('pelog', 'Javanese gamelan (pelog)', 'seasia', { tempo: 76, scale: 'pelog7', tuning: 'pelog', vPerc: 0.45 });
-g('kebyar', 'Balinese gong kebyar', 'seasia', { tempo: 138, scale: 'pelog', tuning: 'pelog', vPerc: 0.45, cHetDens: 1, pHand: 0.9, pColo: 1, cycle: 2, dyn: 1,
-  fContrast: 1, fBreak: 0.5, mDens: 0.6 });
-g('piphat', 'Thai piphat', 'seasia', { tempo: 120, scale: 'thai', tuning: 'thai', pColo: 0, pBell: 1, pEuc: 0.8, timeline: 'groups', pHand: 0.8, bColo: 0, bFour: 0.6, b8: 0.4,
-  bLen: 0.5, bPedal: 0, bFifth: 0.6, cHetDens: 0.9, mDens: 0.65, mOrn: 0.7, cycle: 2 });
-g('vietnam', 'Vietnamese đàn tranh and đàn bầu', 'seasia', { tempo: 72, rubato: 0.4, scale: 'oan', tuning: 'equal', pColo: 0, bPres: 0, bColo: 0, cHetDens: 0.75, mDens: 0.45, mOrn: 0.9, mBlue: 0.5, mLong: 0.5, fArch: 'through|song' });
-g('kulintang', 'Kulintang (Philippines)', 'seasia', { tempo: 112, scale: 'majpent', pColo: 0, pHand: 0.8, pEuc: 0.8, timeline: 'groups', bColo: 0, bOff8: 0.8,
-  bDown: 0.6, bLen: 0.5, bFifth: 0.5, cPres: 0, mDens: 0.75, mRep: 0.4, mSync: 0.4 });
-g('khaen', 'Lao khaen (lam)', 'seasia', { tempo: 126, scale: 'minpent', tuning: 'equal', pColo: 0, pBell: 0.8, pHand: 0.5, bPres: 0, bColo: 0, cHet: 0, c8: 1, cDown: 1,
-  cLen: 0.55, cAnt: 0.4, cCluster: 1, hDrone: 0.8, mDens: 0.6, mRep: 0.4, fArch: 'song|jam' });
+g('slendro', 'Javanese gamelan (slendro)', 'seasia', { tempo: 84, hand: 'ladrang*3|lancaran', cycle: 8, dCrash: 0, vPerc: 0.45, hClose: 0.7, cHetDens: 0.35, mDens: 0.7, mRest: 0.05, mRange: 0.7, mClimb: 1,
+  fArch: 'tune', fMinutes: 3.2, fSolo: 0.9, fRit: 0.8 });     // vPerc: the drum and gongs sat 10 dB over where percussion sits in other bands (tools/mixvet.py)
+g('pelog', 'Javanese gamelan (pelog)', 'seasia', { tempo: 95, hand: 'ladrang*3|lancaran', cycle: 8, dCrash: 0, scale: 'pelog7', modes: 'own*3|miyakobushi*3|ryukyu*2|pelognem*2|pelogbarang', tuning: 'pelog', vPerc: 0.45, cHetDens: 0.3, mEven: 0.7, mClimb: 1,
+  fArch: 'through', fSolo: 0.9, fPeak: 0.4, fRit: 0.8, fLayer: 0 });
+g('kebyar', 'Balinese gong kebyar', 'seasia', { tempo: 160, scale: 'pelog', tuning: 'pelog', vPerc: 0.45, cHetDens: 1, pHand: 0.9, pEuc: 0.5, timeline: 'euclid', eucK: 8, pColo: 1, cycle: 4, dyn: 1,
+  mDens: 0.5, mEven: 0.9, mOrn: 0.35, fArch: 'through', fThemes: 3, fTutti: 0.7, fSolo: 0.5, fGear: 0.9, fPeak: 0.6, fRit: 0.4, fContrast: 1, fBreak: 0.5 });
+g('piphat', 'Thai piphat', 'seasia', { tempo: 90, accel: 0.5, scale: 'thai', modes: 'own*5|shang*2|minpent*2', tuning: 'thai', hand: 'propkai3|propkai2|propkai1', pColo: 0, pBell: 1, pEuc: 0.8, timeline: 'euclid', eucK: 1, pHand: 0.8, bColo: 0, bHet: 1, bFour: 0.6, b8: 0.4,
+  bLen: 0.5, bPedal: 0, bFifth: 0.6, cHetDens: 1, cReg: 0.7, mDens: 0.65, mOrn: 0.7, cycle: 2, fArch: 'through', fPeak: 0.6 });
+g('vietnam', 'Vietnamese đàn tranh and đàn bầu', 'seasia', { tempo: 72, rubato: 0.4, accel: 0.15, hand: 'songlang8*2|songlang4', scale: 'oan', modes: 'own*3|zhi*3|shang*2', tuning: 'equal', pColo: 0, bPres: 0, bColo: 0, cPres: 0.5, cHetDens: 0.75, mDens: 0.45, mOrn: 0.9, mBlue: 0.5, mLong: 0.5, mHold: 0.4,
+  fArch: 'through|song', fSolo: 1, fMinutes: 3.6 });
+g('kulintang', 'Kulintang (Philippines)', 'seasia', { tempo: 112, accel: 0.2, hand: 'duyug*2|binalig*3|sinulogbagu', scale: 'kumoi', modes: 'own*3|hirajoshi*3|majpent*2|pelog', tuning: 'equal', pColo: 0, pHand: 0.8, pEuc: 0.8, timeline: 'groups*2|bulgar', bColo: 0, bOff8: 0.8,
+  bDown: 0.6, bLen: 0.5, bFifth: 0.5, cPres: 0.4, cReg: 0.2, mDens: 0.65, mEven: 0.25, mLong: 0.1, mRest: 0.1, mRep: 0.4, mSync: 0.4, mRange: 0, mReg: 0.3, mClimb: 0.6, fArch: 'through', fLayer: 0.7, fPeak: 0.8, fMinutes: 1.8 });
+g('khaen', 'Lao khaen (lam)', 'seasia', { tempo: 112, dyn: 0.3, scale: 'minpent', modes: 'own|zhi', tuning: 'equal', hPower: 1, pColo: 0, pBell: 0.8, pHand: 0.5, bPres: 0, bColo: 0, cHet: 0.5, cHetDens: 0.5, c8: 1, cDown: 1,
+  cLen: 0.95, cAnt: 0.1, cCluster: 0.3, cPad: 0.9, cPadReg: 0.8, mDens: 0.6, mRep: 0.4, mOrn: 0.35, mRange: 0.2, fArch: 'song|jam', fSolo: 0.5, fLayer: 0.3, fBreak: 0, fContrast: 0.25, fMinutes: 3.6 });
 
 fam('centralasia', 'Central and West Asian', 147, {
   tempo: 100, human: 0.35, dyn: 0.7,

@@ -103,8 +103,11 @@ function coloBass(S, rootMidi, floor) {
   const { m, sec, chords } = S, N = m.steps, total = sec.bars * N, CI = chordIndex(chords), G0 = S.G(0);
   const Lc = gongLen(S, G0);
   const out = [], marks = new Map();
-  for (let k = 1; k < 4; k++) marks.set(Math.round(((2 * k + 1) * Lc) / 8), 'kempul');
-  for (let k = 1; k < 4; k++) marks.set(Math.round((k * Lc) / 4), 'kenong');
+  if (S.percSet === 'bali') { marks.set(Lc / 4, 'kempul'); marks.set((3 * Lc) / 4, 'kempul'); marks.set(Lc / 2, 'kenong'); }      // the Balinese division
+  else {
+    for (let k = 1; k < 4; k++) marks.set(Math.round(((2 * k + 1) * Lc) / 8), 'kempul');
+    for (let k = 1; k < 4; k++) marks.set(Math.round((k * Lc) / 4), 'kenong');
+  }
   marks.set(0, 'gong');
   for (let a = 0; a < total; a++) {
     const kind = marks.get(a % Lc); if (!kind) continue;

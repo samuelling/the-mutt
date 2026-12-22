@@ -3,7 +3,7 @@
 import { GROUPS, BY_GROUP, GENE } from './genes.js';
 import { GENRES, GENRE, FAMILIES } from './genres.js';
 import { newPatch, addRow, GROUP_IDS, pinsAt, normalize, genomeAt, encodePatch, decodePatch } from './blend.js';
-import { compose } from './compose.js';
+import { compose, barAt } from './compose.js';
 import { Player, renderSong, wavBlob } from './audio.js';
 import { SOUND, setSound } from './sound.js';
 import { sixteen } from './sixteen.js';
@@ -170,7 +170,7 @@ function renderDeck() {
   if (!song) { $('#title').textContent = 'Pick a style to start'; $('#sub').textContent = ''; $('#now').replaceChildren(); return; }
   $('#title').textContent = song.title;
   const mm = Math.floor(song.seconds / 60), ss = String(Math.round(song.seconds % 60)).padStart(2, '0');
-  $('#sub').textContent = `${song.act}. ${song.breed}. ${song.bpm} BPM, ${song.meterLabel}, ${song.keyName}, ${mm}:${ss}`;
+  $('#sub').textContent = `${song.act}. ${song.breed}. ${song.tempoMap ? song.tempoMap.from + ' to ' + song.tempoMap.to : song.bpm} BPM, ${song.meterLabel}, ${song.keyName}, ${mm}:${ss}`;
   renderNow(Math.max(0, curSec));
 }
 function renderTimeline() {
@@ -197,7 +197,7 @@ function renderNow(si) {
 }
 player.onTick = (beat, si) => {
   if (!song) return;
-  curBar = beat / song.beatsPerBar;
+  curBar = barAt(song, beat);
   const head = $('#head'), tl = $('#timeline');
   if (head && player.playing) { head.hidden = false; head.style.setProperty('--x', (clamp(curBar / song.bars) * tl.clientWidth).toFixed(1) + 'px'); } else if (head) head.hidden = true;
   if (si !== curSec || player.playing) { curSec = si; $$('.sec').forEach((e, i) => e.classList.toggle('cur', player.playing && i === si)); renderNow(si); }

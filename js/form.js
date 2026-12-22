@@ -14,7 +14,7 @@ export function buildForm(G, seed, m, bpm) {
   if (blues) { P = 12; if (arch === 'aaba' || arch === 'tune') arch = 'jam'; }       // a blues has no bridge: it goes round
   if (m.beats >= 5 && P > 8) P = 8;
   const barSec = (m.beats * 60) / bpm;
-  if (P * barSec > 40) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
+  if (P * barSec > (G.fArch.tune ? 60 : 40)) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
   if (P * barSec < 9 && P < 16 && arch !== 'aaba' && arch !== 'tune') P *= 2;        // very fast: longer ones (a 32-bar chorus stays 32 bars)
   const half = Math.max(2, Math.round(P / 2 / 2) * 2);
   const target = clamp(Math.round((G.fMinutes * 60) / barSec / half) * half, 3 * P, 400);
@@ -40,6 +40,12 @@ export function buildForm(G, seed, m, bpm) {
 
   // bar offsets, fills into louder or equal sections, crash on arrivals
   const finish = () => {
+    // percussion passages before, between and after the parts that carry the tune
+    if (chance('plink', G.pLink)) {
+      const link = (e) => ({ name: 'Drums', role: 'break', theme: 'A', bars: Math.min(4, half), energy: e, layers: L({ drums: 1, perc: 1 }) });
+      const T2 = []; S.forEach((s, i) => { if (i % 2 === 0) T2.push(link(0.7 + 0.2 * (i / S.length))); T2.push(s); });
+      S.length = 0; T2.forEach((s) => S.push(s));
+    }
     let bar = 0;
     S.forEach((s, i) => {
       s.bar = bar; bar += s.bars; s.index = i;
@@ -96,7 +102,7 @@ export function buildForm(G, seed, m, bpm) {
       // parts enter pad first and drums last, which suits a piece that has no kit; a style built on its drums (dub,
       // motorik) has them from the second part on, or a quiet song could pass without a drum in it
       if (G.dPres >= 0.5 && i > 0) lay.drums = 1;
-      lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; if (!peak) lay.lead = 0; }
+      lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; if (!peak && !(G.dPres < 0.2 && G.mPres > 0.9)) lay.lead = 0; }
       add(`Part ${i + 1}`, i === 0 ? 'intro' : i === n - 1 ? 'outro' : 'main', th, P, e, lay, i === n - 1 ? { end: true } : {});
     }
   } else if (arch === 'tune') {
@@ -133,15 +139,16 @@ export function buildForm(G, seed, m, bpm) {
   } else if (arch === 'refrain') {
     // refrain and verses, as in the Hindi film song: prelude, refrain (mukhda), then each verse (antara) comes out of an
     // interlude of its own music and leads back to the refrain
-    add('Prelude', 'intro', 'C', half, 0.4, { ...ALL, lead: kick });
+    add('Prelude', 'intro', 'C', half, 0.4, { ...ALL, lead: kick, ...(layered ? { drums: 0, perc: 0 } : {}) });
+    const inter = chance('inter', G.fInter);
     add('Refrain', 'chorus', 'A', P, 0.7, ALL);
-    const n = clamp(Math.round((target - total() - half) / (half + 2 * P)), 1, 6);
+    const n = clamp(Math.round((target - total() - half) / ((inter ? half : 0) + 2 * P)), 1, 6);
     for (let k = 1; k <= n; k++) {
-      add(`Interlude ${k}`, 'solo', 'C', half, 0.6, ALL, { solo: k });
+      if (inter) add(`Interlude ${k}`, 'solo', 'C', half, 0.6, ALL, { solo: k });
       add(`Verse ${k}`, 'verse', B, P, 0.56 + 0.05 * k, ALL);
-      add(`Refrain ${k + 1}`, 'chorus', 'A', P, 0.74 + 0.2 * C * (k / n), ALL, k === n ? {} : {});
+      add(`Refrain ${k + 1}`, 'chorus', 'A', P, peak ? 0.62 + 0.38 * (k / n) : 0.74 + 0.2 * C * (k / n), ALL, peak && k === n ? { end: true } : {});
     }
-    add('Outro', 'outro', 'A', Math.min(4, half), 0.55, ALL, { end: true });
+    if (!peak) add('Outro', 'outro', 'A', Math.min(4, half), 0.55, ALL, { end: true });
   } else if (arch === 'aaba') {
     add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: kick, drums: 0.5 });
     // the tune, then choruses of solos over the whole form (bridge included), then the tune again

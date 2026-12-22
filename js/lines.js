@@ -132,7 +132,9 @@ function hetSection(S, G0) {
       const s = a % N;
       if (m.pos[s] !== 0 || !cur || cur.a + cur.len < a - m.len[s]) continue;
       if (dens < 0.22 && m.grp[s] % 2 === 1) continue;                      // the sparsest core: every other beat
-      out.push({ a, len: Math.max(1, m.len[s] * (dens < 0.22 ? 2 : 1) * 0.95), note: cur.note + shift, vel: s === 0 ? 0.8 : 0.7 });
+      const L = Math.max(1, m.len[s] * (dens < 0.22 ? 2 : 1) * 0.95), p = out[out.length - 1];
+      if (p && p.src === cur && p.a + p.len > a - 1.5) { p.len = a + L - p.a; continue; }        // the tune is holding its note, so its shadow does too
+      out.push({ a, len: L, note: cur.note + shift, vel: s === 0 ? 0.8 : 0.7, src: cur });
     }
   } else {
     const busy = (dens - 0.5) * 2;
@@ -210,9 +212,18 @@ function canonSection(S, G) {
   return leadSection(S).filter((o) => !o.grace && (phase || o.a + by < total)).map((o) => ({ a: (o.a + by) % total, len: o.len, note: o.note - (phase ? 0 : 12), vel: o.vel * 0.9, dt: 0 }));
 }
 
+// the tanpura: fifth (or fourth), tonic, tonic, low tonic, each string left ringing over the next, at its own unhurried pace
+function tanpura(S) {
+  const { m, sec, key, chords, bpm } = S, total = sec.bars * m.steps, gap = Math.max(1, Math.round(0.95 / ((60 / bpm) * m.sb))), sa = 48 + mod12(key - 48 + 5) - 5, out = [];
+  const seq = [sa - 12 + ((chords[0] && chords[0].c.bare) || 7), sa, sa, sa - 12];
+  for (let a = 0, k = 0; a < total; a += gap, k++) out.push({ a, len: Math.min(total - a, gap * 5), note: seq[k % 4], vel: k % 4 === 3 ? 0.7 : 0.6, dt: 0 });
+  return out;
+}
+
 export function compSection(S) {
   const { seed, m, sec, key, chords } = S, N = m.steps, T = sec.theme, total = sec.bars * N;
   const G0 = S.G(0);
+  if (S.inst.comp === 'pluck:tanpura') return tanpura(S);
   if (G0.cHet > 0.12 + 0.76 * u(seed, 'het', T)) return hetSection(S, G0);
   if (G0.cCanon > 0.05 + 0.9 * u(seed, 'canon', T)) return canonSection(S, G0);
   const odd = new Set(m.groups).size > 1;                          // unequal beats: the accents are the meter, so they stand out
@@ -249,11 +260,12 @@ export function compSection(S) {
 
 export function padSection(S) {
   const { m, sec, key, chords } = S, N = m.steps, total = sec.bars * N, out = [];
-  const G = S.G(0);
+  const G = S.G(0), up = Math.round(G.cPadReg > 0.5 ? (G.cPadReg - 0.5) * 20 : (G.cPadReg - 0.5) * 48);      // a sho sits a fourth or fifth higher, a monks' chant two octaves lower
+  if (S.inst.pad === 'pluck:tanpura') return tanpura(S);
   chords.forEach((c, i) => {
     const prev = chords[i - 1];
     if (prev && prev.c.root === c.c.root && prev.c.third === c.c.third && c.step % (4 * N) !== 0) { out.filter((o) => o.grp === i - 1).forEach((o) => { o.len += c.len; o.grp = i; }); return; }
-    const v = G.cCluster > 0.5 ? clusterVoicing(c.c, key, 68, S.sk) : voicing(c.c, key, 60, { ...G, cVoice: 0.8 }, false);
+    const v = G.cCluster > 0.5 ? clusterVoicing(c.c, key, 68 + up, S.sk) : voicing(c.c, key, 60 + up, { ...G, cVoice: 0.8 }, false);
     v.forEach((note) => out.push({ a: c.step, len: Math.min(c.len, total - c.step), note, vel: 0.5 + 0.25 * sec.energy, dt: 0, grp: i }));
   });
   return out;
@@ -306,7 +318,7 @@ export function leadSection(S) {
     const onsets = [];
     for (let j = 0; j < Math.min(cellLen, restFrom); j++) {
       const s = j % N, lvl = m.lvl[s];
-      const tier = lerp(TIER[lvl], 1 - TIER[lvl], G.mSync * 0.55) + (u(seed, 'mt', T, label, solo, j) - 0.5) * 0.45 + (lvl === 3 ? 1.2 * swung(G) : 0);
+      const tier = lerp(TIER[lvl], 1 - TIER[lvl], G.mSync * 0.55) + (u(seed, 'mt', T, label, solo, j) - 0.5) * 0.45 * (1 - 0.6 * G.mEven) + (lvl === 3 ? 0.7 * G.mEven : 0) + (lvl === 3 ? 1.2 * swung(G) : 0);
       if (tuneTl) { if (S.tl(Math.floor((c * cellBars) / 2)).mask[j % (2 * N)] ? u(seed, 'mo', T, label, solo, j) < 0.98 : false) onsets.push(j); continue; }
       if (u(seed, 'mo', T, label, solo, j) < rec(dens * 1.1, tier, 0.1) || (j === 0 && c === 0 && dens > 0.15)) onsets.push(j);
     }
@@ -333,9 +345,10 @@ export function leadSection(S) {
         // a repeat's first note bends to the current chord if it clashes on a strong beat
         if (!pcs.includes(mod12(ladder[di])) && G.mChord > 0.5 && G.mMotif < 0.97) { const up = di + 1 <= hi && pcs.includes(mod12(ladder[di + 1])); di = clamp(di + (up ? 1 : -1), lo, hi); }
       }
-      const next = k + 1 < onsets.length ? onsets[k + 1] : Math.min(cellLen, Math.max(restFrom, j + 1));
-      const gap = Math.min(next - j, G.mLong > 0.7 ? N * (1 + 5 * (G.mLong - 0.7)) : N);      // very long notes may cross the bar line
-      const long = u(seed, 'ml', T, label, solo, k) < 0.25 + 0.75 * G.mLong;
+      const hold = k === onsets.length - 1 && u(seed, 'mh', T, label, solo) < G.mHold;
+      const next = k + 1 < onsets.length ? onsets[k + 1] : hold ? cellLen : Math.min(cellLen, Math.max(restFrom, j + 1));
+      const gap = hold ? next - j : Math.min(next - j, G.mLong > 0.7 ? N * (1 + 5 * (G.mLong - 0.7)) : N);      // very long notes may cross the bar line
+      const long = hold || u(seed, 'ml', T, label, solo, k) < 0.25 + 0.75 * G.mLong;
       const len = Math.max(0.55, gap * (long ? 0.98 : 0.6));
       const vel = clamp((lvl <= 1 ? 0.82 : lvl === 2 ? 0.74 : 0.66) * (0.85 + 0.25 * E));
       const note = ladder[di];

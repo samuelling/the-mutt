@@ -3,7 +3,7 @@
 // Syncopations are *recruited*: each off-position has a threshold, and raising a gene crosses thresholds
 // one at a time, in the same order every time for a given theme.
 import { u, n, clamp, pickMap } from './rng.js';
-import { timelineMask, KIT, PERC, CYCLES, TIMELINES } from './theory.js';
+import { timelineMask, KIT, PERC, CYCLES, TIMELINES, strokesOn } from './theory.js';
 
 export const rec = (g, tier, slope = 0.2) => clamp((g - tier) / slope);
 
@@ -15,21 +15,22 @@ const TIER_MIN = 0.1;      // a gene at or below this never recruits a syncopati
 export function cycleFor(S, G) {
   const fit = {};
   for (const [k, w] of Object.entries(G.hand || {})) if (k === 'none' || (CYCLES[k] && CYCLES[k].in.includes(S.m.id))) fit[k] = w;
-  const c = CYCLES[pickMap(S.seed, ['hand'], fit)];
+  // a piece that speeds up goes through several cycles, so its themes draw their own; otherwise one cycle is the song's
+  const c = CYCLES[pickMap(S.seed, G.accel > 0.4 ? ['hand', S.sec.theme] : ['hand'], fit)];
   return c ? c.s : null;
 }
 
 // Realized kick pattern for one two-bar cell (the bass reads it too).
 // Structural hits (downbeat, every beat, mid-bar, timeline) use one random number per position in the bar,
 // so a pattern is the same in both bars; syncopations use one per position in the two-bar cell.
-export function kickMap(S, G, TL) {
+export function kickMap(S, G, TL, cell = 0) {
   const { seed, m, sec } = S, N = m.steps, T = sec.theme, E = sec.energy, sw = swung(G);
   const hit = new Array(2 * N).fill(false), strong = new Array(2 * N).fill(false);
   const cyc = G.kCyc > 0.05 + 0.9 * u(seed, 'kcyc', T) ? cycleFor(S, G) : null;
   for (let i = 0; i < 2 * N; i++) {
     const s = i % N, bar2 = i >= N, lvl = m.lvl[s];
     let pS = 0, pV = 0;
-    if (cyc) { strong[i] = hit[i] = cyc[i % cyc.length] === 'D' || cyc[i % cyc.length] === 'd'; continue; }
+    if (cyc) { strong[i] = hit[i] = 'DdB'.includes(cyc[(cell * 2 * N + i) % cyc.length]); continue; }
     if (s === 0) pS = Math.max(pS, G.kDown);
     if (lvl <= 1) pS = Math.max(pS, G.kFour, G.kFloor > u(seed, 'kfloor', T) ? 1 : 0);
     if (s === m.mid) pS = Math.max(pS, G.kThree);
@@ -58,8 +59,8 @@ export function kickMap(S, G, TL) {
 export function timelineFor(S, G) {
   // a figure is drawn among those that come round with the bar (a twelve-step pattern has no place in a bar of sixteen)
   const fit = {};
-  for (const [k, w] of Object.entries(G.timeline)) { const len = TIMELINES[k] && TIMELINES[k].n; if (!len || (2 * S.m.steps) % len === 0) fit[k] = w; }
-  const name = pickMap(S.seed, ['tl', S.sec.theme], Object.keys(fit).length ? fit : G.timeline) || 'tresillo';
+  for (const [k, w] of Object.entries(G.timeline)) { const len = TIMELINES[k] && TIMELINES[k].n; if (!len || ((2 * S.m.steps) % len === 0 && (len !== 4 || S.m.groups.includes(4)))) fit[k] = w; }
+  const name = pickMap(S.seed, ['tl', S.sec.theme], Object.keys(fit).length ? fit : { groups: 1 }) || 'tresillo';
   return { name, mask: timelineMask(name, G, S.m, 2 * S.m.steps) };
 }
 
@@ -95,6 +96,7 @@ export function drumCell(S, c, G, TL, kick) {
     const useRim = G.sRim > u(seed, 'rim', T), clap = G.sClap > u(seed, 'clap', T), clapOnly = G.sClap > 0.85;
     const half = G.sHalf > u(seed, 'half', T);
     const blast = G.sEuc > 0.5 && S.tl(c).name === 'blast';               // a blast beat has no backbeat of its own
+    const snCyc = G.sEuc > 0.3 && G.kCyc > 0.05 + 0.9 * u(seed, 'kcyc', T) ? cycleFor(S, G) : null;      // the stick strokes go with the kick's
     const four = G.sFour > 0.08 + 0.8 * u(seed, 'sfour', T);      // a snare on all four is a groove of its own, not a sprinkle
     const tomTime = G.hTom > 0.05 + 0.9 * u(seed, 'tomtime', T), ride = !tomTime && G.hRide > u(seed, 'ride', T);
     const hE = clamp(G.hDens * (0.72 + 0.4 * E) * (light ? 0.9 : 1));
@@ -116,7 +118,8 @@ export function drumCell(S, c, G, TL, kick) {
         let pS = 0, pV = 0;
         if (isBack && !blast) pS = u(seed, 'back', T) < G.sBack ? 1 : 0;      // a theme has its backbeat or it has not: two and four together
         if (lvl <= 1 && four) pS = Math.max(pS, 0.95);
-        const tl = TL[i] && !(s === 0 && kick.strong[i]) ? G.sEuc : 0;
+        const x = snCyc && snCyc[(c * L2 + i) % snCyc.length];
+        const tl = snCyc ? (x === 'T' ? 1 : x === 't' ? 0.5 : 0) : TL[i] && !(s === 0 && kick.strong[i]) ? G.sEuc : 0;
         if (lvl >= 2) {
           const near = m.back[(s + 1) % N] || m.back[(s + N - 1) % N] || m.back[(s + 2) % N];
           pV = 0.9 * rec(G.sAnt * (0.6 + 0.4 * E), Math.max(TIER_MIN, (near ? 0.2 : 0.42) + (u(seed, 'st', T, s) - 0.5) * 0.3 + (lvl === 2 ? 0 : 0.08)));
@@ -189,19 +192,25 @@ export function drumCell(S, c, G, TL, kick) {
     const ph = (voice, i, vel, frac = 0) => { if (P[voice]) out.push({ voice, i, vel: vel * q, track: 'perc', frac }); };
     const on = (gene, name) => gene > 0.12 + 0.55 * u(seed, 'pon', T, name);
     const shaker = on(G.pShaker, 'shk'), tamb = on(G.pTamb, 'tmb'), bell = on(G.pBell, 'bell'), conga = on(G.pConga, 'cng');
-    const cyc = G.pHand > 0.05 ? cycleFor(S, G) : null;
+    let cyc = G.pHand > 0.05 ? cycleFor(S, G) : null;
+    // opera gongs and village shawm bands play out between the sung passages and only mark the time under them
+    const under = cyc && G.pLink > 0.05 + 0.9 * u(seed, 'plink') && sec.layers.lead > 0;
+    const clapOn = P.clap && G.pClap > 0.05 + 0.5 * u(seed, 'pclap'), clapD = G.pClap * (0.6 + 0.6 * E);
     const handLead = !present || G.dPres < 0.45;           // no kit: the hand drums carry kick and backbeat
     for (let i = 0; i < len; i++) {
       const s = i % N, lvl = m.lvl[s];
       if (shaker) { if (G.pShaker > 0.55 || lvl <= 2) ph(lvl % 2 === 0 || !P.shake2 ? 'shake' : 'shake2', i, lvl === 2 ? 0.75 : lvl === 3 ? 0.42 : 0.6); }
-      if (cyc) {
+      if (clapOn && (clapD > 0.85 ? lvl <= 2 : clapD > 0.45 ? lvl <= 1 : m.back[s])) ph('clap', i, lvl <= 1 ? 0.72 : 0.5);
+      if (set === 'gagaku' && cyc && s === 0) ph('bell', i, 0.6);          // the small gong is on every downbeat
+      if (under) { if (s === 0) ph(P.tick ? 'tick' : 'mid', i, 0.62); else if (lvl <= 1) ph('high', i, 0.4); }
+      else if (cyc) {
         // the drum plays its cycle whole; the empty places are filled lightly, more as the section rises
         const x = cyc[(c * L2 + i) % cyc.length];
-        if (x === 'D') ph('low', i, 0.94); else if (x === 'd') ph('low', i, 0.66); else if (x === 'T') ph('mid', i, 0.84); else if (x === 't') ph('mid', i, 0.56);
-        else if (x === 'k' ? U('hc', i) < 0.35 + 0.6 * G.pHand * E : x === '.' && U('hc', i) < rec(G.pHand * (0.4 + 0.6 * E), 0.35 + 0.65 * u(seed, 'hand', T, s), 0.3) * 0.6) ph('high', i, x === 'k' ? 0.46 : 0.32);
+        if ('DBdTt'.includes(x)) for (const [v, l] of strokesOn(set, x)) ph(v, i, l);
+        else if (x === 'k' ? U('hc', i) < 0.35 + 0.6 * G.pHand * E : x === '.' && U('hc', i) < rec(G.pHand * (0.4 + 0.6 * E), 0.35 + 0.65 * u(seed, 'hand', T, s), 0.3) * 0.6) ph(strokesOn(set, 'k')[0][0], i, x === 'k' ? strokesOn(set, 'k')[0][1] : 0.3);
         // the jingles go with the drum's strokes, not with a backbeat it does not have
         if (tamb && cyc.length <= 8) { if (i % cyc.length === 0) ph('tamb', i, 0.7); }        // in a cycle this short they mark its first stroke
-        else if (tamb && (x === 'T' || x === 'D' || (G.pTamb > 0.7 && lvl <= 2))) ph('tamb', i, x === 'T' ? 0.78 : x === 'D' ? 0.6 : 0.4);
+        else if (tamb && (x === 'T' || x === 'D' || x === 'B' || (G.pTamb > 0.7 && lvl <= 2))) ph('tamb', i, x === 'T' ? 0.78 : x === 'D' || x === 'B' ? 0.6 : 0.4);
       }
       if (tamb && !cyc && (m.back[s] || (G.pTamb > 0.7 && lvl === 2))) ph('tamb', i, m.back[s] ? 0.8 : 0.45);
       if (G.pEuc > u(seed, 'ptl', T) * 0.8) { if (TL[i]) ph('time', i, 0.8); else if (m.id === 'buleria') ph('time', i, 0.3); }      // palmas mark all twelve counts, the accents louder
@@ -224,17 +233,19 @@ export function drumCell(S, c, G, TL, kick) {
     }
     // colotomic punctuation (gamelan, gagaku, the Korean jing, the Chinese big gong): the cycle is cut in halves and
     // quarters, and each cut has its own gong; the biggest gong closes the cycle, which is also where the next begins
-    const colo = G.pColo > 0.12 + 0.55 * u(seed, 'pon', T, 'colo');
+    const colo = !(set === 'gagaku' && cyc) && G.pColo > 0.12 + 0.55 * u(seed, 'pon', T, 'colo');
     if (colo) {
       const C = [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G.cycle)) < Math.abs(Math.log(a / G.cycle)) ? b : a)), Lc = C * N;
       const at = new Map();
-      for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
-      for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
-      for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
+      // a low share of this gene is the big gong alone, closing the cycle
+      const fine = G.pColo > 0.35 && set !== 'samul';
+      if (fine) for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
+      if (fine) for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
+      if (fine) for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
       at.set(0, ['gong', 0.92]);
       for (let i = 0; i < len; i++) { const x = at.get((c * 2 * N + i) % Lc); if (x) ph(x[0], i, x[1]); }
-    } else if (P.gong && (set !== 'orch' || G.pColo > 0.05) && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
-    if (P.cym && c === 0 && sec.crash && !present) ph('cym', 0, 0.7);
+    } else if (P.gong && G.pColo > 0.05 && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
+    if (P.cym && c === 0 && sec.crash && !present && G.dCrash > 0.1 && (!cyc || set === 'orch')) ph('cym', 0, 0.7);
   }
   return out;
 }

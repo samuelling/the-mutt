@@ -30,6 +30,7 @@ const G = [
   ['lag', 'feel', 'n', 0, -1, 1, 'Backbeat behind (+) or ahead of (−) the beat'],
   ['dyn', 'feel', 'n', 0.5, 0, 1, 'Dynamic range'],
   ['rubato', 'feel', 'n', 0, 0, 1, 'Free time: the beat stretches and breathes'],
+  ['accel', 'feel', 'n', 0, 0, 1, 'Speeds up through the song (1: three times as fast at the end)'],
 
   // ---- drums: kick
   ['kDown', 'drums', 'n', 1, 0, 1, 'Kick on the downbeat'],
@@ -71,6 +72,8 @@ const G = [
   ['pBell', 'drums', 'n', 0, 0, 1, 'Bell on the beats'],
   ['pHand', 'drums', 'n', 0, 0, 1, 'Hand-drum chatter'],
   ['hand', 'drums', 'cat', { none: 1 }, 0, 0, 'Hand-drum cycle (maqsum, chaal, keherwa ...)'],
+  ['pLink', 'drums', 'n', 0, 0, 1, 'The full drum cycle plays between the passages, a light time beat under them'],
+  ['pClap', 'drums', 'n', 0, 0, 1, 'Hand claps: on two and four, on every beat, on every eighth'],
   ['pColo', 'drums', 'n', 0, 0, 1, 'Gongs mark the cycle: the big one at its end, smaller ones dividing it'],
   ['cycle', 'drums', 'log', 4, 1, 8, 'Cycle length in bars'],
   // the timeline every 'follows a timeline' gene refers to
@@ -160,6 +163,7 @@ const G = [
   ['cVoice', 'comp', 'n', 0.3, 0, 1, 'Voicing (close → open)'],
   ['cReg', 'comp', 'n', 0.5, 0, 1, 'Register'],
   ['cPad', 'comp', 'n', 0.2, 0, 1, 'Sustained pad underneath'],
+  ['cPadReg', 'comp', 'n', 0.5, 0, 1, 'Pad register'],
   ['cHet', 'comp', 'n', 0, 0, 1, 'Plays the melody too, its own way (heterophony), instead of chords'],
   ['cHetDens', 'comp', 'n', 0.5, 0, 1, '…as the plain core of the tune (0) or a busy elaboration (1)'],
   ['cCanon', 'comp', 'n', 0, 0, 1, 'The chord part plays the tune in canon'],
@@ -172,6 +176,8 @@ const G = [
   ['mDens', 'melody', 'n', 0.45, 0, 1, 'Notes per bar'],
   ['mSync', 'melody', 'n', 0.3, 0, 1, 'Syncopation'],
   ['mLong', 'melody', 'n', 0.3, 0, 1, 'Long held notes'],
+  ['mHold', 'melody', 'n', 0, 0, 1, 'The last note of a phrase is held'],
+  ['mEven', 'melody', 'n', 0, 0, 1, 'The tune keeps to beats and eighths'],
   ['mRest', 'melody', 'n', 0.4, 0, 1, 'Gaps between phrases (call and response)'],
   ['mStepw', 'melody', 'n', 0.7, 0, 1, 'Moves by step rather than leap'],
   ['mRep', 'melody', 'n', 0.15, 0, 1, 'Repeated notes'],
@@ -230,6 +236,7 @@ const G = [
   ['fSet', 'form', 'n', 1, 1, 4, 'Dance tunes in a set, one after another'],
   ['fBare', 'form', 'n', 0, 0, 1, 'A strain form with no intro and no tag'],
   ['fPeak', 'form', 'n', 0, 0, 1, 'The climax comes last'],
+  ['fInter', 'form', 'n', 1, 0, 1, 'Refrain layout: interludes between refrain and verse'],
   ['fFade', 'form', 'n', 0.2, 0, 1, 'Fades out rather than ending'],
 ];
 
@@ -246,6 +253,13 @@ export function defaults() {
 // ---- scales as pitch-class profiles (weights relative to the tonic)
 const sc = (pcs, extra = {}) => { const a = new Array(12).fill(0); for (const p of pcs) a[p] = 1; for (const k in extra) a[k] = extra[k]; return a; };
 export const SCALES = {
+  // ragas and modes named by the South Asian and Balkan research
+  lalit: sc([0, 1, 4, 5, 8, 11], { 6: 0.45 }),
+  ahirbhairav: sc([0, 1, 4, 5, 7, 9, 10]),
+  purvi: sc([0, 1, 4, 6, 7, 8, 11]),
+  madhuvanti: sc([0, 2, 3, 6, 7, 9, 11]),
+  chandrakauns: sc([0, 3, 5, 8, 11]),
+  nikriz: sc([0, 2, 3, 6, 7, 9, 10]),          // dorian with a raised fourth
   major: sc([0, 2, 4, 5, 7, 9, 11]),
   minor: sc([0, 2, 3, 5, 7, 8, 10]),
   dorian: sc([0, 2, 3, 5, 7, 9, 10]),

@@ -42,13 +42,15 @@ export function compose(patch) {
     const inst = {};
     for (const [role, gene] of [['drums', 'iDrums'], ['bass', 'iBass'], ['comp', 'iComp'], ['lead', 'iLead'], ['pad', 'iPad']]) inst[role] = pickMap(seed, ['inst', role], Gs[gene]);
     if (sec.role === 'solo' && sec.solo % 2 === 0) inst.lead = pickMap(seed, ['inst', 'lead2'], Gs.iLead) || inst.lead;   // solos trade instruments
+    // a singer rests in the interludes of a refrain song: a player takes them
+    if (sec.role === 'solo' && form.arch === 'refrain' && /^voice:/.test(inst.lead || '')) { const play = Object.fromEntries(Object.entries(Gs.iLead).filter(([k]) => !/^voice:/.test(k))); if (Object.keys(play).length) inst.lead = pickMap(seed, ['inst', 'lead3', sec.solo], play); }
     let percSet = pickMap(seed, ['inst', 'perc'], Gs.iPerc);
     if (!PERC[percSet]) percSet = null;
     const S = { seed, m, bpm, key: keyS, sec, si, sk, inst, percSet, G: (b) => gAt(sec.bar + Math.max(0, Math.min(b, sec.bars - 1)), si).G };
     S.chords = progression(Gs, sk, seed, sec, m);
     const tlC = new Map(), kC = new Map();
     S.tl = (cell) => { let v = tlC.get(cell); if (!v) { v = timelineFor(S, S.G(cell * 2)); tlC.set(cell, v); } return v; };
-    S.kick = (cell) => { let v = kC.get(cell); if (!v) { v = kickMap(S, S.G(cell * 2), S.tl(cell).mask); kC.set(cell, v); } return v; };
+    S.kick = (cell) => { let v = kC.get(cell); if (!v) { v = kickMap(S, S.G(cell * 2), S.tl(cell).mask, cell); kC.set(cell, v); } return v; };
 
     const lay = sec.layers, th = sec.theme;
     const on = {
@@ -60,7 +62,7 @@ export function compose(patch) {
       lead: lay.lead > 0 && Gs.mPres > (sec.role === 'solo' || sec.role === 'head' ? 0.15 : 0.12 + 0.6 * u(seed, 'pres', 'lead', si)),
     };
     // nothing at all would be silence: something always plays
-    if (!on.drums && !on.perc && !on.bass && !on.comp && !on.pad && !on.lead) { on.pad = true; on.comp = lay.comp > 0; }
+    if (!on.drums && !on.perc && !on.bass && !on.comp && !on.pad && !on.lead) { if (Gs.mPres > 0.9 && Gs.cPad < 0.15) on.lead = true; else on.pad = true; on.comp = lay.comp > 0; }
 
     const beat0 = sec.bar * m.beats;
     const tOf = (a, frac = 0) => { const bar = Math.floor(a / N), s = a % N, G = S.G(Math.floor(bar / 2) * 2); return beat0 + bar * m.beats + stepTime(m, s, G.sw8, G.sw16) + frac * m.sb; };
@@ -112,7 +114,7 @@ export function compose(patch) {
     const k = (key + last.lift) % 12, sk = skeleton(SCALES[pickMap(seed, ['mode'], last.G.modes)] || last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
     if (kTr && last.on.drums) { events.push({ t: endBeat, d: 1, n: KIT.kick, v: 0.9, tr: kTr.id }); if (last.G.dCrash >= 0.1) events.push({ t: endBeat, d: 1, n: KIT.crash, v: 0.7, tr: kTr.id }); }
     if (bTr && last.on.bass) events.push({ t: endBeat, d: 3, n: 28 + ((k - 28) % 12 + 12) % 12, v: 0.85, tr: bTr.id });
-    if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
+    if (cTr && (last.on.comp || last.on.pad)) for (const iv of last.G.cHet > 0.5 ? [0, 12] : last.G.hPower > 0.6 ? [0, last.chords.length && sk.scale.includes(7) ? 7 : 12, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
   }
   // in music that sits on one chord without a beat, a pad is held across the joins between sections instead of being
   // struck again at each
@@ -132,8 +134,25 @@ export function compose(patch) {
   if (freeTime > 0.02) {
     const A = freeTime * 0.6, p1 = u(seed, 'rub', 1) * 6.28, p2 = u(seed, 'rub', 2) * 6.28;
     const w = (t) => A * (0.6 * Math.sin((6.2832 * t) / 9 + p1) + 0.4 * Math.sin((6.2832 * t) / 14 + p2)) - A * (0.6 * Math.sin(p1) + 0.4 * Math.sin(p2));
-    for (const e of events) { const t1 = e.t + w(e.t), t2 = e.t + e.d + w(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
+    // a tabla or janggu cycle has a pulse to keep: the stretching belongs to the part before it comes in
+    const cyc = Object.entries(base.hand || {}).some(([k, v]) => k !== 'none' && v > (base.hand.none || 0)) && base.pHand > 0.05;
+    const mids = sections.map((s) => [s.beat0, cyc && s.on.perc ? 0.2 : 1]), slope = 2 * m.beats;
+    const env = (t) => { let k = 0; while (k + 1 < mids.length && mids[k + 1][0] <= t) k++; const a = mids[Math.max(0, k - 1)][1], b = mids[k][1]; return a + (b - a) * clamp((t - mids[k][0]) / slope); };
+    for (const e of events) { const t1 = e.t + w(e.t) * env(e.t), t2 = e.t + e.d + w(e.t + e.d) * env(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
   }
+  // speeding up. Many traditions start slow and end fast (a sanjo, a raga, a qawwali), so the beats themselves are laid out
+  // on a curve: the first at about half the tempo and the last at one and a half when the gene is 1. Everything downstream
+  // still counts in even beats of the song's tempo; tempoMap says which bar fell where, for the bar counter and the MIDI file.
+  let tempoMap = null, endAt = endBeat;
+  if (base.accel > 0.02) {
+    const R = 1 + 2 * base.accel, s0 = 2 / (1 + R), s1 = (2 * R) / (1 + R), pts = [0];
+    for (let b = 0; b < totalBars; b++) pts.push(pts[b] + m.beats / (s0 + ((s1 - s0) * (b + 0.5)) / totalBars));
+    const W = (t) => { const x = t / m.beats, b = Math.min(totalBars - 1, Math.max(0, Math.floor(x))); return pts[b] + (x - b) * (pts[b + 1] - pts[b]); };
+    for (const e of events) { const t1 = W(e.t), t2 = W(e.t + e.d); e.t = t1; e.d = Math.max(0.03, t2 - t1); }
+    for (const s of sections) { s.len = W(s.beat0 + s.bars * m.beats) - W(s.beat0); s.beat0 = W(s.beat0); }
+    endAt = W(endBeat); tempoMap = { bars: pts, from: Math.round(bpm * s0), to: Math.round(bpm * s1) };
+  }
+
   // a note ends before the same instrument strikes the same pitch again, so the old note's release can never land
   // on the new note
   { const lastOf = new Map(); for (const e of events) { const k = e.tr + '|' + e.n, p = lastOf.get(k); if (p && p.t + p.d > e.t - 0.01) p.d = Math.max(0.02, e.t - 0.01 - p.t); lastOf.set(k, e); } }
@@ -150,8 +169,16 @@ export function compose(patch) {
   const share = patch.rows.map((r, i) => ({ genre: r.genre, name: GENRE[r.genre].name, w: GROUP_IDS.reduce((s, g) => s + rest.W[i][g], 0) / GROUP_IDS.length })).sort((a, b) => b.w - a.w);
   return {
     seed, title: names.title, act: names.act, breed: share.filter((x) => x.w > 0.04).map((x) => x.name).join(' × '),
-    bpm, meter: m.id, meterLabel: m.label, beatsPerBar: m.beats, stepsPerBar: N, key, keyName: noteName(key), bars: totalBars, beats: endBeat, seconds: endBeat * spb + 3,
+    bpm, meter: m.id, meterLabel: m.label, beatsPerBar: m.beats, stepsPerBar: N, key, keyName: noteName(key), bars: totalBars, beats: endAt, tempoMap, seconds: endAt * spb + 3,
     arch: form.arch, phrase: form.phrase, sections, events, tracks, share, tuning,
     timelineLabel: (name) => (TIMELINES[name] ? TIMELINES[name].label : name),
   };
+}
+
+// the bar (with its fraction) that a moment of the song falls in, whether or not the song changes speed
+export function barAt(song, beat) {
+  const P = song.tempoMap && song.tempoMap.bars;
+  if (!P) return beat / song.beatsPerBar;
+  let b = 0; while (b + 2 < P.length && P[b + 1] <= beat) b++;
+  return b + (beat - P[b]) / (P[b + 1] - P[b]);
 }

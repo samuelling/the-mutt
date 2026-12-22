@@ -24,7 +24,7 @@ function colour(c, G, seed, k) {
 
 export function tonesOf(c) {
   const t = c.use || {};
-  if (t.power) return [0, 7];
+  if (t.power) return [0, c.bare || 7];
   const a = [0, t.sus ? c.sus : c.third || 7, c.fifth];
   if (t.sev) a.push(c.sev);
   if (t.six) a.push(9);

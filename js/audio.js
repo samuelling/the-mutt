@@ -211,7 +211,7 @@ export class Rig {
     this.pumpDepth = f.pump * 0.7;
     // a song that fades goes down at the desk, so a chord that is already ringing goes down with the rest
     const m = this.fader.gain; m.cancelScheduledValues(tt);
-    if (sec.fade) { const dur = (sec.bars * this.barBeats * 60) / this.bpm; m.setValueAtTime(1, tt); m.setTargetAtTime(0, tt + dur * 0.1, dur * 0.3); } else m.setTargetAtTime(1, tt, 0.02);
+    if (sec.fade) { const dur = ((sec.len || sec.bars * this.barBeats) * 60) / this.bpm; m.setValueAtTime(1, tt); m.setTargetAtTime(0, tt + dur * 0.1, dur * 0.3); } else m.setTargetAtTime(1, tt, 0.02);
   }
 
   allOff(t, later = false) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } if (!later) { this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); } }

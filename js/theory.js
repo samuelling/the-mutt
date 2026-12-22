@@ -81,16 +81,16 @@ export const TIMELINES = {
   bell68: { n: 12, on: [0, 2, 4, 5, 7, 9, 11], label: '6/8 bell' },
   // Korean jangdan, as the strokes that carry them: semachi (deong deong-deok kung-deok), jajinmori (deong kung kung-deok-kung),
   // gutgeori (deong-gi-deok kung deo-reo-reo kung-gi-deok kung)
-  semachi: { n: 18, on: [0, 6, 10, 12, 16], label: 'semachi jangdan' },
-  jajin: { n: 12, on: [0, 3, 6, 8, 9], label: 'jajinmori jangdan' },
-  gutgeori: { n: 12, on: [0, 2, 3, 5, 6, 9, 11], label: 'gutgeori jangdan' },
+  semachi: { n: 18, on: [0, 6, 10, 12, 14], label: 'semachi jangdan' },
+  jajin: { n: 12, on: [0, 3, 6, 8, 9, 10], label: 'jajinmori jangdan' },
+  gutgeori: { n: 12, on: [0, 2, 3, 4, 6, 8, 9, 10], label: 'gutgeori jangdan' },
   // Hindustani theka of teentaal heard as where the bass stroke falls: dha dhin dhin dha (×2), then the empty khali
-  teentaal: { n: 32, on: [0, 2, 4, 6, 8, 10, 12, 14, 24, 26, 28, 30], label: 'teentaal (khali in the third quarter)' },
+  teentaal: { n: 32, on: [0, 2, 4, 6, 8, 10, 12, 14, 16, 26, 28, 30], label: 'teentaal (no bass from the tenth beat to the thirteenth)' },
   buleria7: { n: 12, on: [0, 3, 7, 8, 10], label: 'bulerías accents, the modern way (12 3 7 8 10)' },
   euclid: { label: 'evenly spread (Euclidean)' },
   groups: { label: 'the meter\'s own accents' },
 };
-// ---- hand-drum cycles: the whole stroke pattern of a named rhythm, one character a step. D low and open (dum, dha), d a
+// ---- hand-drum cycles: the whole stroke pattern of a named rhythm, one character a step. D low and open (dum, dha), B low and ringing together, d a
 // lighter low stroke, T the ringing rim stroke (tek, na), t a lighter one, k the soft filler hand (ka), - a rest that stays
 // empty, . a rest the player may fill. Each belongs to the meters it is counted in.
 export const CYCLES = {
@@ -98,9 +98,57 @@ export const CYCLES = {
   baladi: { in: ['4/4'], s: 'D.D...T.D.k.T.k.', label: 'baladi (masmoudi saghir)' },
   chaal: { in: ['4/4'], s: 'DTTtTDDT', label: 'chaal' },
   keherwa: { in: ['4/4'], s: 'D.d.T.t.T.k.D.T.', label: 'keherwa' },
-  dadra: { in: ['6/8'], s: 'D.D.T.t.T.T.', label: 'dadra' },
+  dadra: { in: ['6/8'], s: 'D.D.T.D.t.T.', label: 'dadra' },
   // sixteen beats of a quarter note each, so four bars: dha and dhin with the bass drum, tin and ta without it (the khali)
   tintal: { in: ['4/4'], s: 'D..kd.k.d.k.D.kkD..kd.k.d.k.D.kkD..kT.k.T.k.t.kkt..kd.k.d.k.D.kk', label: 'tintal' },
+  qawwali: { in: ['4/4'], s: 'D.d.DDd.T.t.TTkk', label: 'qawwali theka' },
+  bhajani: { in: ['4/4'], s: 'D.TD-DT.D.Tt-tT.', label: 'bhajani theka' },
+  dhumali: { in: ['4/4'], s: 'D.D.D.D.D.t.T.kk', label: 'dhumali' },
+  tintaldrut: { in: ['4/4'], s: 'D-d-d-D.D-d-d-D.D-T-T-t.t-d-d-D.', label: 'fast tintal' },
+  addha: { in: ['4/4'], s: 'D...-.d.-.k.D...D...-.d.-.k.D...D...-.T.-.k.t...t...-.d.-.k.D...', label: 'addha (sitarkhani)' },
+  ektal: { in: ['3/4'], s: 'D...D...D.d.kkkkT...t...k...T...D.d.kkkkD...t...', label: 'ektal' },
+  ektaldrut: { in: ['3/4'], s: 'D-D-DdkkT-t-k-T-DdkkD-t-', label: 'fast ektal' },
+  rupak: { in: ['7/8r'], s: 'T-T-t-d-t-d-t-', label: 'rupak' },
+  deepchandi: { in: ['7/8r'], s: 'D.d.-.D.D.d.-.t.T.-.D.D.d.-.', label: 'deepchandi' },
+  jhaptal: { in: ['10/8'], s: 'D.T.D.d.T.t.T.D.d.T.', label: 'jhaptal' },
+  adi: { in: ['4/4'], s: 'B.B.B.B.BBB.B.B.T.T.T.T.TTT.T.T.', label: 'adi tala (sarvalaghu)' },
+  adi2: { in: ['4/4'], s: 'BBB.B.B.BBB.B.B.TTT.T.T.TTT.T.T.', label: 'adi tala, busier' },
+  rupaka: { in: ['3/4'], s: 'B.B.BBB.B.B.T.T.TTT.T.T.', label: 'rupaka tala' },
+  misrachapu: { in: ['7/8r'], s: 'B.B.B.BBB.B.B.B.B.B.BBB.B.B.T.T.T.TTT.T.T.T.T.T.TTT.T.T.', label: 'misra chapu' },
+  khandachapu: { in: ['10/8'], s: 'B.B.B.B.B.B.B.B.B.B.T.T.T.T.T.T.T.T.T.T.', label: 'khanda chapu' },
+  jungmori: { in: ['3/4'], s: 'D.......t...D...t..tt.t.D...D...T...D...t..tt.t.', label: 'jungmori' },
+  jungjungmori: { in: ['12/8'], s: 'D.tDttDDTD.D', label: 'jungjungmori' },
+  jungjungmori2: { in: ['12/8'], s: 'D.tD.tD.TD..', label: 'jungjungmori, plainer' },
+  jajinmori: { in: ['12/8'], s: 'D.tDt.D.TDt.', label: 'jajinmori' },
+  jajinmori2: { in: ['12/8'], s: 'D..D..D.TDT.', label: 'jajinmori, plainer' },
+  hwimori: { in: ['4/4'], s: 'D...t.t.D.T.D...', label: 'hwimori' },
+  gutgeori: { in: ['12/8'], s: 'D.tDttD.tDtt', label: 'gutgeori' },
+  byeoldalgeori: { in: ['4/4'], s: 'D...D...d.T.d...D.t.d.t.d.T.d...D.T.d...D.T.d...D.t.d.t.d.T.d...', label: 'byeoldalgeori' },
+  hwimori2: { in: ['4/4'], s: 'D...D...D.T.D...', label: 'hwimori, opening form' },
+  yeongsan: { in: ['12/8'], s: 'DttDttDttDtt', label: 'yeongsan dadeuraegi' },
+  dadeuraegi: { in: ['12/8'], s: 'DttdT.DttdT.', label: 'dadeuraegi' },
+  bangilgunak: { in: ['12/8'], s: 'DttdttdtD.TT', label: 'ban-gilgunak' },
+  ssangjinpuri: { in: ['12/8'], s: 'D..T.td.tdt.dD.dD.D.tDT.', label: 'ssangjinpuri' },
+  ssangjinpuri2: { in: ['12/8'], s: 'D..D..D.tDT.dD.D..D.tDT.', label: 'ssangjinpuri, later pattern' },
+  chilchae: { in: ['12/8'], s: 'D.DD.D.DD.D.TD.TD.DD.D.DD.D.D.DD.DD.', label: 'chilchae' },
+  gilgunak: { in: ['6/8'], s: 'D.dTd.D.dTd.DtdTd.DtdTd.DtdTd.DtdTd.D..tDTd.D...DtdtDTd.D...D...D...D...', label: 'gilgunak' },
+  gutgeori6: { in: ['6/8'], s: 'D-.-T-d-kkkkd-.-T-d-kkkk', label: 'gutgeori (in six)' },
+  semachi: { in: ['9/8c'], s: 'D.....D...t.D.T...', label: 'semachi' },
+  eotmori: { in: ['10/8e'], s: 'D...t.D...D...T.D...', label: 'eotmori' },
+  jinyangjo: { in: ['9/8c'], s: 'D.----------------------t.....t.....D.----------------------t.....t...t.D.----------------------T.....------D.----------------------D.....D.....', label: 'jinyangjo' },
+  taryeong: { in: ['12/8'], s: 'D--T-tD-T--t', label: 'taryeong' },
+  dodeuri: { in: ['3/4'], s: 'D-------T---d---tkkk----', label: 'dodeuri' },
+  gagok: { in: ['12/8'], s: 'D-----tkkd-----t--T-----d-----t--D-----tkkd--t--', label: 'gagok' },
+  hayayohyoshi: { in: ['4/4'], s: 'T---------------T---t-t-dt-tttttD---------------Tttttttttttttttt', label: 'haya-yohyoshi' },
+  horsebeat: { in: ['4/4'], s: 'T-ttT-ttT-ttT-tt', label: 'horse beat' },
+  doko: { in: ['4/4'], s: 'T.T.T.T.T.T.T.T.', label: 'straight ji' },
+  matsuri: { in: ['4/4'], s: 'T---t-t-t---T---', label: 'matsuri ji' },
+  dongo: { in: ['12/8'], s: 'T-tT-tT-tT-t', label: 'swung ji' },
+  shanchui: { in: ['4/4'], s: 'D-t-T-t-D-t-T-t-', label: 'shanchui' },
+  changchui: { in: ['4/4'], s: 'D-T-t-T-D-T-t-T-', label: 'changchui' },
+  jijifeng: { in: ['4/4'], s: 'DTDTDTDTDTDTDTDT', label: 'jijifeng' },
+  yanggao: { in: ['4/4'], s: 'D-------D--kD-d-D-d-Dkdd-dd-D--d', label: 'shawm band drum pattern' },
+  thengrkang: { in: ['4/4'], s: 'D---d---D---d---', label: 'limping strokes (theng-rkang)' },
   roman9: { in: ['9/8'], s: 'D...D.k.T.k.k.T.--', label: 'Roman 9/8' },
   karsilama: { in: ['9/8'], s: 'D...T...D...T.T.T.', label: 'karşılama' },
 };
@@ -169,10 +217,11 @@ export function chordOn(root, sk, opt = {}) {
   const fifth = has(7) ? 7 : has(6) ? 6 : has(8) && third !== 4 ? 8 : 7;
   let sev = has(10) ? 10 : has(11) ? 11 : third === 3 ? 10 : 11;
   if (opt.dom) sev = 10;
+  const bare = has(7) || !has(5) ? 7 : 5;                       // the drone of a scale with no fifth is its fourth (Lalit, Malkauns)
   const ninth = has(2) ? 2 : has(1) && fifth !== 7 ? 1 : 2;
   const sus = !third ? (has(5) ? 5 : has(2) ? 2 : 0) : 0;
   // which extensions the scale actually holds: a seventh or ninth from outside it would put the chord out of key
-  return { root: ((root % 12) + 12) % 12, third, fifth, sev, ninth, sus, dim: fifth === 6, sevIn: has(sev), ninthIn: has(ninth) };
+  return { root: ((root % 12) + 12) % 12, third, fifth, bare, sev, ninth, sus, dim: fifth === 6, sevIn: has(sev), ninthIn: has(ninth) };
 }
 
 const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -199,33 +248,46 @@ export function roman(c) { const r = RN[c.root]; return c.third === 3 ? r.toLowe
 // triangle 97-98.
 const HP = 'sampler:handperc';
 export const PERC = {
-  latin: { low: [HP, 60, 64], mid: [HP, 62, 63], high: [HP, 63, 60], slap: [HP, 68, 62], time: [HP, 83, 75], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56], scrape: [HP, 89, 73] },
-  afro: { low: [HP, 82, 64], mid: [HP, 62, 63], high: [HP, 64, 61], slap: [HP, 68, 62], time: [HP, 87, 68], time2: [HP, 86, 67], shake: [HP, 90, 69], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56] },
-  tabla: { low: ['tabla', 36, 64], mid: ['tabla', 37, 63], high: ['tabla', 39, 60], slap: ['tabla', 41, 62], time: ['tabla', 45, 61], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
-  frame: { low: [HP, 78, 64], mid: [HP, 79, 63], high: [HP, 80, 60], slap: [HP, 81, 62], time: [HP, 81, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
-  cajon: { low: [HP, 75, 64], mid: [HP, 76, 63], high: [HP, 77, 60], slap: [HP, 77, 62], time: [HP, 96, 39], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 95, 39] },
+  latin: { clap: [HP, 96, 39], low: [HP, 60, 64], mid: [HP, 62, 63], high: [HP, 63, 60], slap: [HP, 68, 62], time: [HP, 83, 75], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56], scrape: [HP, 89, 73] },
+  afro: { clap: [HP, 96, 39], low: [HP, 82, 64], mid: [HP, 62, 63], high: [HP, 64, 61], slap: [HP, 68, 62], time: [HP, 87, 68], time2: [HP, 86, 67], shake: [HP, 90, 69], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56] },
+  tabla: { clap: [HP, 96, 39], low: ['tabla', 36, 64], mid: ['tabla', 37, 63], high: ['tabla', 39, 60], slap: ['tabla', 41, 62], time: ['tabla', 45, 61], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  frame: { clap: [HP, 96, 39], low: [HP, 78, 64], mid: [HP, 79, 63], high: [HP, 80, 60], slap: [HP, 81, 62], time: [HP, 81, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  cajon: { clap: [HP, 96, 39], low: [HP, 75, 64], mid: [HP, 76, 63], high: [HP, 77, 60], slap: [HP, 77, 62], time: [HP, 96, 39], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 95, 39] },
   orch: { low: ['orchestra', 36, 35], mid: ['orchestra', 43, 47], high: ['orchestra', 37, 38], slap: ['orchestra', 38, 40], time: ['orchestra', 49, 76], shake: ['orchestra', 48, 54], tamb: ['orchestra', 48, 54], bell: ['orchestra', 47, 81], gong: ['orchestra', 46, 52], cym: ['orchestra', 44, 49] },
   junk: { low: ['junkyard', 36, 64], mid: ['junkyard', 38, 63], high: ['junkyard', 42, 60], slap: ['junkyard', 49, 62], time: ['junkyard', 44, 56], shake: ['junkyard', 50, 70], tamb: ['junkyard', 45, 54], bell: ['junkyard', 40, 56] },
   // the synthesized Asian kits (instruments/skins.js): pad notes 60-81
-  taiko: { low: ['skins:taiko', 60, 64], mid: ['skins:taiko', 61, 63], high: ['skins:taiko', 62, 60], slap: ['skins:taiko', 63, 75], time: ['skins:taiko', 64, 80], bell: ['skins:taiko', 65, 81], gong: ['skins:taiko', 66, 35], tick: ['skins:taiko', 67, 76], cym: ['skins:taiko', 68, 49], shake: ['skins:taiko', 69, 70], tamb: ['skins:taiko', 70, 54] },
+  taiko: { clap: [HP, 96, 39], low: ['skins:taiko', 60, 64], mid: ['skins:taiko', 61, 63], high: ['skins:taiko', 62, 60], slap: ['skins:taiko', 63, 75], time: ['skins:taiko', 64, 80], bell: ['skins:taiko', 65, 81], gong: ['skins:taiko', 66, 35], tick: ['skins:taiko', 67, 76], cym: ['skins:taiko', 68, 49], shake: ['skins:taiko', 69, 70], tamb: ['skins:taiko', 70, 54] },
   gagaku: { low: ['skins:gagaku', 60, 64], mid: ['skins:gagaku', 61, 63], high: ['skins:gagaku', 62, 60], slap: ['skins:gagaku', 63, 62], time: ['skins:gagaku', 64, 60], bell: ['skins:gagaku', 65, 80], gong: ['skins:gagaku', 66, 35], gong2: ['skins:gagaku', 72, 41], tick: ['skins:gagaku', 67, 81], cym: ['skins:gagaku', 68, 80] },
-  samul: { low: ['skins:samul', 60, 64], mid: ['skins:samul', 61, 63], high: ['skins:samul', 62, 60], slap: ['skins:samul', 63, 37], time: ['skins:samul', 64, 80], time2: ['skins:samul', 73, 60], bell: ['skins:samul', 65, 81], gong: ['skins:samul', 66, 52], tick: ['skins:samul', 67, 37], cym: ['skins:samul', 68, 52] },
+  samul: { clap: [HP, 96, 39], low: ['skins:samul', 60, 64], mid: ['skins:samul', 61, 63], high: ['skins:samul', 62, 60], slap: ['skins:samul', 63, 37], time: ['skins:samul', 64, 80], time2: ['skins:samul', 73, 60], bell: ['skins:samul', 65, 81], gong: ['skins:samul', 66, 52], tick: ['skins:samul', 67, 37], cym: ['skins:samul', 68, 52] },
   luogu: { low: ['skins:luogu', 60, 64], mid: ['skins:luogu', 61, 76], high: ['skins:luogu', 62, 77], slap: ['skins:luogu', 63, 75], time: ['skins:luogu', 64, 80], bell: ['skins:luogu', 65, 55], gong: ['skins:luogu', 66, 52], tick: ['skins:luogu', 67, 75], cym: ['skins:luogu', 68, 49], tamb: ['skins:luogu', 70, 55] },
   gamelan: { low: ['skins:sea', 60, 64], mid: ['skins:sea', 61, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 64, 55], bell: ['skins:sea', 65, 80], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 67, 76], cym: ['skins:sea', 68, 49] },
   thai: { low: ['skins:sea', 77, 64], mid: ['skins:sea', 78, 63], high: ['skins:sea', 81, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 75, 80], bell: ['skins:sea', 74, 81], gong: ['skins:sea', 66, 52], tick: ['skins:sea', 75, 80], cym: ['skins:sea', 68, 49] },
   kulintang: { low: ['skins:sea', 79, 64], mid: ['skins:sea', 80, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 76, 56], bell: ['skins:sea', 76, 56], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 76, 56] },
-  carnatic: { low: ['skins:carnatic', 60, 64], mid: ['skins:carnatic', 61, 63], high: ['skins:carnatic', 62, 60], slap: ['skins:carnatic', 63, 62], time: ['skins:carnatic', 64, 76], time2: ['skins:carnatic', 73, 77], bell: ['skins:carnatic', 65, 81], tick: ['skins:carnatic', 67, 80], tamb: ['skins:carnatic', 70, 54], shake: ['skins:carnatic', 69, 54] },
+  carnatic: { clap: [HP, 96, 39], low: ['skins:carnatic', 60, 64], mid: ['skins:carnatic', 61, 63], high: ['skins:carnatic', 62, 60], slap: ['skins:carnatic', 63, 62], time: ['skins:carnatic', 64, 76], time2: ['skins:carnatic', 73, 77], bell: ['skins:carnatic', 65, 81], tick: ['skins:carnatic', 67, 80], tamb: ['skins:carnatic', 70, 54], shake: ['skins:carnatic', 69, 54] },
   tibet: { low: ['skins:tibet', 60, 64], mid: ['skins:tibet', 61, 63], high: ['skins:tibet', 62, 60], slap: ['skins:tibet', 63, 62], time: ['skins:tibet', 64, 81], bell: ['skins:tibet', 65, 81], gong: ['skins:tibet', 66, 35], tick: ['skins:tibet', 67, 80], cym: ['skins:tibet', 68, 55] },
   // West African: talking drum, dundun, shekere and bell (synthesized), with the recorded hand drums for chatter
   talking: { low: ['skins:afro', 60, 64], mid: ['skins:afro', 61, 63], high: ['skins:afro', 62, 60], slap: ['skins:afro', 63, 62], time: ['skins:afro', 64, 67], time2: ['skins:afro', 73, 68], bell: ['skins:afro', 65, 67], shake: ['skins:afro', 69, 69], shake2: ['skins:afro', 70, 69], tamb: ['skins:afro', 70, 69] },
   // the darbuka (doumbek): dum in the middle of the head, tek and ka at the rim, with a riq-like tambourine
-  darbuka: { low: [HP, 70, 64], mid: [HP, 72, 63], high: [HP, 73, 60], slap: [HP, 74, 62], time: [HP, 73, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
+  darbuka: { clap: [HP, 96, 39], low: [HP, 70, 64], mid: [HP, 72, 63], high: [HP, 73, 60], slap: [HP, 74, 62], time: [HP, 73, 75], shake: [HP, 94, 54], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 97, 81] },
   // zydeco: the rubboard is scraped (a guiro stands in), and the triangle rings the beat as it does in Cajun bands
   rubboard: { time: [HP, 88, 74], shake: [HP, 89, 73], shake2: [HP, 89, 73], tamb: [HP, 93, 54], bell: [HP, 97, 81], scrape: [HP, 89, 73] },
   // the salsa band: recorded congas, synthesized timbales on the backbeats and paila on the clave, cowbell
   timbales: { low: [HP, 60, 64], mid: [HP, 62, 63], high: [HP, 63, 60], slap: ['skins:salsa', 63, 65], time: ['skins:salsa', 64, 75], bell: ['skins:salsa', 65, 56], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: ['skins:salsa', 61, 66], scrape: [HP, 89, 73], cym: ['skins:salsa', 68, 49] },
   shaker: { time: [HP, 83, 75], shake: [HP, 91, 70], shake2: [HP, 92, 70], tamb: [HP, 93, 54], bell: [HP, 84, 56], scrape: [HP, 89, 73] },
 };
+
+// what the letters of a hand-drum cycle play on each set: [voice, loudness] pairs. Most hand drums have a low and a ringing
+// stroke; the janggu is struck on both heads at once, the opera's gongs and cymbals share its patterns out between them, the
+// Tibetan drum goes with the cymbals, and the court's great drum is a different one from its small drum's strokes
+const STROKES = { D: [['low', 0.94]], B: [['low', 0.9], ['mid', 0.8]], d: [['low', 0.66]], T: [['mid', 0.84]], t: [['mid', 0.56]], k: [['high', 0.46]] };
+const ON_SET = {
+  samul: { D: [['mid', 0.92], ['high', 0.8]], B: [['mid', 0.92], ['high', 0.8]], d: [['mid', 0.74]], T: [['high', 0.86]], t: [['high', 0.56]], k: [['slap', 0.36]] },
+  carnatic: { D: [['low', 0.9]], B: [['low', 0.86], ['high', 0.8]], d: [['low', 0.6]], T: [['high', 0.8]], t: [['slap', 0.54]], k: [['slap', 0.34]] },
+  luogu: { D: [['gong', 0.8]], B: [['gong', 0.8], ['bell', 0.6]], d: [['low', 0.7]], T: [['bell', 0.72]], t: [['time', 0.62]], k: [['high', 0.5]] },
+  tibet: { D: [['low', 0.9], ['cym', 0.72]], B: [['low', 0.9], ['cym', 0.72]], d: [['low', 0.6], ['cym', 0.42]], T: [['mid', 0.8]], t: [['mid', 0.5]], k: [['high', 0.4]] },
+  gagaku: { D: [['gong', 0.92]], B: [['gong', 0.92], ['mid', 0.6]], d: [['low', 0.66]], T: [['mid', 0.76]], t: [['high', 0.5]], k: [['high', 0.36]] },
+};
+export const strokesOn = (set, x) => ((ON_SET[set] || STROKES)[x] || []);
 
 // General MIDI drum notes for the kit voices
 export const KIT = { kick: 36, rim: 37, snare: 38, clap: 39, chh: 42, ohh: 46, tomL: 45, tomM: 47, tomH: 50, crash: 49, ride: 51, phh: 44 };

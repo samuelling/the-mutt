@@ -1,5 +1,6 @@
 // Standard MIDI file export: one track per part, General MIDI programs, drums on channel 10, section markers.
 import { clamp } from './rng.js';
+import { barAt } from './compose.js';
 
 // rough General MIDI program for each instrument preset
 const GM = {
@@ -27,7 +28,13 @@ const GM = {
 const vlq = (v) => { const b = [v & 0x7F]; while ((v >>= 7) > 0) b.unshift((v & 0x7F) | 0x80); return b; };
 const str = (s) => [...s].map((c) => c.charCodeAt(0) & 0x7F);
 
-export function midiFile(song) {
+export function midiFile(song0) {
+  // a song that speeds up is written in even bars with the tempo changing under them, so it lines up with a DAW's grid
+  let song = song0;
+  if (song0.tempoMap) {
+    const back = (t) => barAt(song0, t) * song0.beatsPerBar;
+    song = { ...song0, beats: song0.bars * song0.beatsPerBar, events: song0.events.map((e) => ({ ...e, t: back(e.t), d: Math.max(0.03, back(e.t + e.d) - back(e.t)) })), sections: song0.sections.map((s) => ({ ...s, beat0: back(s.beat0) })) };
+  }
   const PPQ = 480, tracks = [];
   const meta = (dt, type, data) => [...vlq(dt), 0xFF, type, ...vlq(data.length), ...data];
   // conductor: tempo, time signature, section markers
@@ -35,7 +42,10 @@ export function midiFile(song) {
   const m = { '4/4': [4, 2], '3/4': [3, 2], '6/8': [6, 3], '12/8': [12, 3], '7/8': [7, 3], '9/8': [9, 3], '5/4': [5, 2], buleria: [12, 3], '10/8': [10, 3], '10/8e': [10, 3], '7/8r': [7, 3], '9/8c': [9, 3] }[song.meter] || [4, 2];
   let c = [...meta(0, 0x03, str(song.title)), ...meta(0, 0x51, [(us >> 16) & 255, (us >> 8) & 255, us & 255]), ...meta(0, 0x58, [m[0], m[1], 24, 8])];
   let last = 0;
-  for (const s of song.sections) { const t = Math.round(s.beat0 * PPQ); c.push(...meta(t - last, 0x06, str(s.name))); last = t; }
+  const marks = song.sections.map((s) => [Math.round(s.beat0 * PPQ), 0x06, str(s.name)]);
+  if (song0.tempoMap) { const P = song0.tempoMap.bars; for (let b = 0; b + 1 < P.length; b++) { const q = Math.round((us * (P[b + 1] - P[b])) / song0.beatsPerBar); marks.push([Math.round(b * song0.beatsPerBar * PPQ), 0x51, [(q >> 16) & 255, (q >> 8) & 255, q & 255]]); } }
+  marks.sort((a, b) => a[0] - b[0]);
+  for (const [t, type, data] of marks) { c.push(...meta(t - last, type, data)); last = t; }
   c.push(...meta(Math.round(song.beats * PPQ) - last + PPQ * 4, 0x2F, []));
   tracks.push(c);
   let ch = 0;

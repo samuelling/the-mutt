@@ -628,22 +628,31 @@ g('mongol', 'Mongolian (morin khuur)', 'eastasia', { tempo: 120, meter: '4/4*5|3
   scale: 'minpent', modes: 'own*3|zhi*2|majpent*2', hDrone: 1, mDens: 0.55, mOrn: 0.6, mLong: 0.5, mStepw: 0.62, mRange: 0.65, mMotif: 0.85, cPad: 0.3, fArch: 'song|through', fThemes: 1.4, fPeak: 0.4, fMinutes: 2.6 });
 g('tibetan', 'Tibetan ritual', 'eastasia', { tempo: 52, rubato: 0.5, pColo: 0.1, cycle: 2, hand: 'thengrkang', pHand: 0.1, bPres: 1, bPedal: 1, bLen: 1, bKick: 0.4, bOct: 0.5, bFifth: 0.4, bChord: 0, bWalk: 0, bChrom: 0, cPres: 0, cPad: 0.9, cPadReg: 0, mPres: 0.4, scale: 'minpent', mDens: 0.35, mLong: 0.7, mHold: 0.8, mRest: 0.15, mOrn: 0.85, mRange: 0, fArch: 'through', fLayer: 0.2, fContrast: 0.8, xRev: 0.6 });
 
+// South Asian traditional music has no chords: one tune over a tonic and fifth that a tanpura plucks (the tanpura preset
+// plays its own figure, whatever the comp genes say), a drum that keeps a named cycle (hand), no bass player and no
+// harmonium except where a style sets one (cPad). Songs do not fade or change key, and most build to their end. Where a
+// performance speeds up, tempo is the middle of the whole range and accel its width; it stays at 0.4 or less where a
+// song may draw between cycles, because above that a song moves through two or three and the drummer would change theka mid-song.
+// raga (in modal) is the slow gat; hindustani is the medium and fast one. Checked against written sources:
+// docs/genome/southasia.md.
 fam('southasia', 'South Asian traditional', 110, {
   tempo: 92, human: 0.4, dyn: 0.7, rubato: 0.1,
   dPres: 0, pHand: 1, vPerc: 0.9, cycle: 4,
-  bPres: 0.2, bPedal: 1, bLen: 1, b8: 0, bKick: 0, bAnt: 0,
-  scale: 'lydian', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0, hPower: 1, cPres: 1, cArp: 1, c8: 0.12, c16: 0, cLen: 1, cAnt: 0, cReg: 0.3, cHet: 0, cPad: 0.3,
-  mPres: 1, mDens: 0.6, mStepw: 0.85, mOrn: 1, mBlue: 0.4, mSeq: 0.5, mRange: 0.8, mPenta: 0.15, mMotif: 0.6, mChord: 0.3, xRev: 0.4, fArch: 'through', fLayer: 1, fContrast: 0.8, fThemes: 2, fMinutes: 3
+  bPres: 0, bPedal: 1, bLen: 1, b8: 0, bKick: 0, bAnt: 0,
+  scale: 'lydian', hDrone: 1, hChords: 1, hPerBar: 0.125, h7: 0, hDom: 0, hPower: 1, hLift: 0, cPres: 1, cArp: 1, c8: 0.12, c16: 0, cLen: 1, cAnt: 0, cReg: 0.3, cHet: 0, cPad: 0,
+  mPres: 1, mDens: 0.6, mStepw: 0.85, mOrn: 1, mBlue: 0.4, mSeq: 0.5, mRange: 0.8, mPenta: 0.15, mMotif: 0.6, mChord: 0.3, xRev: 0.4, fArch: 'through', fLayer: 1, fContrast: 0.8, fThemes: 2, fMinutes: 4, fPeak: 1, fFade: 0
 });
-g('hindustani', 'Hindustani raga (sitar and tabla)', 'southasia', { tempo: 84, scale: 'todi', timeline: 'teentaal', kDown: 1, kEuc: 1, sBack: 0.4, mOrn: 1 });
-g('carnatic', 'Carnatic (violin, veena, mridangam)', 'southasia', { tempo: 96, kDown: 1, kThree: 1, pEuc: 0.6, timeline: 'groups', scale: 'doubleharm', cycle: 2, cHet: 1, cHetDens: 0.7, cArp: 0, cReg: 0.5, hPower: 0, cPad: 0.7, mDens: 0.75, mSeq: 0.7, fArch: 'song' });
-g('qawwali', 'Qawwali', 'southasia', { tempo: 112, dPres: 0.6, kDown: 0, kThree: 0, kFour: 0, kAnt: 0, sBack: 0, sClap: 1, hDens: 0, dFill: 0, dCrash: 0, cArp: 0, c8: 0.6, cDown: 1, cLen: 0.6, cReg: 0.5, hDrone: 0.4, hChords: 2.5, hPerBar: 0.5, hPower: 0, scale: 'phrygian',
-  mDens: 0.6, mRep: 0.4, mMotif: 0.9, fArch: 'song', fContrast: 0.9, fLayer: 0.6 });
-g('bhajan', 'Bhajan (devotional)', 'southasia', { tempo: 100, pTamb: 0.8, pHand: 0.8, cArp: 0, c8: 0.3, cDown: 1, cLen: 0.8, cReg: 0.5, hDrone: 0.3, hChords: 3, hPerBar: 0.5, hPower: 0,
-  scale: 'mixo', mDens: 0.5, mRep: 0.3, mMotif: 0.9, mOrn: 0.6, fArch: 'song' });
-g('shehnai', 'Shehnai (wedding raga)', 'southasia', { tempo: 104, scale: 'dorian', mDens: 0.65, fArch: 'song|through' });
-g('bansuri', 'Bansuri (dawn raga)', 'southasia', { tempo: 60, rubato: 0.6, scale: 'majpent', pHand: 0.6, mDens: 0.4, mLong: 0.6 });
-g('jhaptaal', 'Jhaptaal (sarangi, ten beats)', 'southasia', { tempo: 112, meter: '10/8', timeline: 'groups', kDown: 1, kEuc: 0.8, scale: 'marwa', mDens: 0.6 });
+g('hindustani', 'Hindustani raga (sitar and tabla)', 'southasia', { tempo: 120, accel: 0.4, meter: '4/4*6|3/4', hand: 'tintaldrut*3|tintal*2|addha*2|ektaldrut', scale: 'dorian', modes: 'dorian*3|mixo*3|phrygian*2|lydian*2|todi', timeline: 'teentaal', kDown: 1, kEuc: 1, sBack: 0.4, mOrn: 1, fArch: 'jam*2|through' });
+g('carnatic', 'Carnatic (violin, veena, mridangam)', 'southasia', { tempo: 88, meter: '4/4*12|3/4*4|7/8r*3|10/8', hand: 'adi*3|adi2*2|rupaka|misrachapu|khandachapu', kDown: 1, kThree: 1, pEuc: 0, timeline: 'groups', scale: 'doubleharm', modes: 'major|lydian|phrygian|dorian|mixo|minor|doubleharm|charukesi|hindolam', cycle: 2, bPres: 1, cHet: 1, cHetDens: 0.7, cArp: 0, cReg: 0.5, cPad: 0.7, mDens: 0.75, mSeq: 0.7,
+  fArch: 'refrain', fInter: 0.3, fPeak: 0 });
+g('qawwali', 'Qawwali', 'southasia', { tempo: 112, accel: 0.4, hand: 'qawwali*2|keherwa', pClap: 0.8, dPres: 0.6, kDown: 0, kThree: 0, kFour: 0, kAnt: 0, kCyc: 1, sBack: 0, sClap: 1, hDens: 0, hOpen: 0, dFill: 0, dCrash: 0, cArp: 0, c8: 0.6, cDown: 1, cLen: 0.6, cReg: 0.5, cHet: 0.8, hDrone: 0.9, hChords: 2.5, hPerBar: 0.5, hPower: 0, scale: 'phrygian',
+  mDens: 0.6, mRep: 0.4, mMotif: 0.9, fArch: 'refrain', fContrast: 0.9, fKick: 1, fPeak: 0.9 });
+g('bhajan', 'Bhajan (devotional)', 'southasia', { tempo: 100, accel: 0.35, rubato: 0.5, meter: '4/4*3|6/8', hand: 'bhajani*3|dhumali*2|keherwa|dadra', pTamb: 0.8, pHand: 0.8, bPres: 0.2, cArp: 0, c8: 0.3, cDown: 1, cLen: 0.8, cReg: 0.5, cHet: 0.3, cPad: 0.3, hDrone: 0.45, hChords: 3, hPerBar: 0.5, hLoop: 8, hPower: 0,
+  scale: 'major', modes: 'major*3|mixo*2|phrygian*2|doubleharm', mDens: 0.5, mRep: 0.3, mRest: 0.55, mMotif: 0.9, mOrn: 0.6, fArch: 'refrain*3|song', fKick: 0.6, fPeak: 0.5 });
+g('shehnai', 'Shehnai (wedding raga)', 'southasia', { tempo: 130, accel: 0.4, rubato: 0.6, meter: '4/4*8|6/8', hand: 'tintal*3|keherwa*2|dadra', scale: 'dorian', modes: 'dorian*5|lydian*4|mixo*4|phrygian*3|major*2|minor*2|todi*2|purvi*2|madhuvanti|doubleharm|hindolam|kumoi',
+  cArp: 0, cReg: 0.5, cHet: 0.6, cHetDens: 0.3, cPad: 1, mDens: 0.48, mLong: 0.72, mHold: 0.5, mRange: 0.55, fArch: 'through*2|refrain' });
+g('bansuri', 'Bansuri (dawn raga)', 'southasia', { tempo: 70, accel: 0.6, rubato: 0.6, meter: '4/4*4|7/8r|10/8', hand: 'tintal|rupak|jhaptal', scale: 'ahirbhairav', modes: 'ahirbhairav*4|doubleharm*3|lalit*2|phrygian|pelog|majpent', pHand: 0.6, mDens: 0.4, mLong: 0.85, mRep: 0.08, mRange: 0.6 });
+g('jhaptaal', 'Jhaptaal (sarangi, ten beats)', 'southasia', { tempo: 44, accel: 0.25, rubato: 0.6, meter: '10/8', hand: 'jhaptal', timeline: 'groups', kDown: 1, kThree: 0, kAnt: 0, scale: 'dorian', modes: 'dorian*3|shang*2|purvi|ahirbhairav|hindolam|major', mDens: 0.75 });
 
 fam('seasia', 'Southeast Asian traditional', 75, {
   tempo: 96, human: 0.25, rubato: 0.05,

@@ -183,10 +183,10 @@ export const BANDS = {
   tibetan: { drums: 'skins:taiko', perc: 'tibet', bass: 'silk:dungchen*2|voice:chant', comp: 'voice:chant', lead: 'silk:suona', pad: 'voice:chant' },
   // southasia
   hindustani: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'pluck:sitar', pad: 'silk:harmonium' },
-  carnatic: { drums: 'studio:tight', perc: 'carnatic', bass: 'complexosc:drone', comp: 'pluck:veena', lead: 'silk:violin|pluck:veena', pad: 'silk:harmonium' },
-  qawwali: { drums: 'skins:carnatic', perc: 'tabla', bass: 'complexosc:drone', comp: 'silk:harmonium', lead: 'voice:chant*2|silk:harmonium', pad: 'silk:harmonium' },
-  bhajan: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'silk:harmonium', lead: 'voice:chant|silk:bansuri', pad: 'silk:harmonium' },
-  shehnai: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'silk:shehnai', pad: 'silk:harmonium' },
+  carnatic: { drums: 'studio:tight', perc: 'carnatic', bass: 'complexosc:drone', comp: 'silk:violin*2|pluck:veena', lead: 'voice:chant*2|silk:violin*2|pluck:veena|silk:bansuri', pad: 'pluck:tanpura*2|silk:harmonium' },
+  qawwali: { drums: 'skins:carnatic', perc: 'tabla', bass: 'complexosc:drone', comp: 'silk:harmonium', lead: 'voice:chant*8|silk:harmonium', pad: 'silk:harmonium' },
+  bhajan: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'silk:harmonium', lead: 'voice:chant*10|silk:bansuri|silk:harmonium', pad: 'silk:harmonium' },
+  shehnai: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'silk:shehnai', lead: 'silk:shehnai', pad: 'silk:shehnai' },
   bansuri: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'silk:bansuri', pad: 'silk:harmonium' },
   jhaptaal: { drums: 'studio:tight', perc: 'tabla', bass: 'complexosc:drone', comp: 'pluck:tanpura', lead: 'silk:sarangi', pad: 'silk:harmonium' },
   // seasia

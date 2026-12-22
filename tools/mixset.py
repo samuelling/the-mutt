@@ -89,7 +89,7 @@ BAL = {
     'drone': 'D-4 B+2 A+6', 'berlin': 'D-2 C+2 L+1 A+2', 'minimalism': 'D-3 C+2 L+1 A+1', 'baroque': 'D-4 B+1 C+1 L+2', 'waltz': 'D-3 L+2 A+1', 'ragtime': 'D-4',
     'march': 'B+1 L+2', 'filmscore': 'D+2 P+1 B+2 A+1', 'newage': 'D-4 L+1 A+4',
     'raga': 'P+1 L+3 A+1', 'balkan7': 'D+1 P+2 B+1 L+2', 'gamelan': 'C+1 L+1', 'bhangra': 'D+1 P+3 L+2', 'filmi': 'P+1 L+3',
-    'gagaku': 'L+3 C+3 A-2', 'tibetan': 'P+3 L+3', 'kumidaiko': 'D+4 P+2', 'samulnori': 'P+4', 'qawwali': 'P+2 L+3 C+1',
+    'gagaku': 'L+3 C+3 A-2', 'tibetan': 'P+3 L+3', 'kumidaiko': 'D+4 P+2', 'samulnori': 'P+4', 'qawwali': 'P+2 L+3 C-1',
 }
 CODE = {'D': 'drums', 'P': 'perc', 'B': 'bass', 'C': 'comp', 'L': 'lead', 'A': 'pad'}
 

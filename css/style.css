@@ -14,8 +14,8 @@
   --body: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html { background: var(--panel); }
-body { --rail: 14rem; margin: 0; padding-left: var(--rail); color: var(--ink); font: 15px/1.5 var(--body); background: var(--panel); }
+html { background: var(--panel); -webkit-text-size-adjust: 100%; }
+body { --rail: 14rem; margin: 0; padding-left: calc(var(--rail) + env(safe-area-inset-left, 0px)); color: var(--ink); font: 15px/1.5 var(--body); background: var(--panel); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 0.3em 0.95em; }
 @media (hover: hover) { button:hover { background: #fff; } }      /* on a touch screen a hover sticks after the tap */
@@ -27,7 +27,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* The sidebar holds everything that is not the work itself: the name running up the left edge like the lettering
    on an instrument's end cheek, then the name again small, the one-line pitch and the view switch. It stays put
    while the page scrolls. On a narrow screen it folds down to a strip of upright lettering. */
-.side { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; width: var(--rail); box-sizing: border-box; padding: 1.3rem 0.9rem 1rem 0; display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.5rem; overflow-y: auto; scrollbar-width: none; }
+.side { position: fixed; z-index: 2; left: env(safe-area-inset-left, 0px); top: 0; bottom: 0; width: var(--rail); box-sizing: border-box; padding: 1.3rem 0.9rem 1rem 0; display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.5rem; overflow-y: auto; scrollbar-width: none; }
 .spine { margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 500 4.2rem/1 var(--head); letter-spacing: -0.02em; }
 .sideBody { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; min-width: 0; padding-top: 0.2rem; }
 .side .tag { margin: 0; color: var(--ink-2); font-size: 0.9rem; line-height: 1.4; }
@@ -91,6 +91,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.3rem clamp(0.8rem, 3vw, 3re
   .tune { display: grid; }
   .pin.picked::before { outline: 1.5px solid var(--sheet); outline-offset: 0.62rem; }
   .mouse { display: none; }
+  button { min-height: 2.6rem; }
+  .pin, .sec, .layers button, .gene .free { min-height: 0; }
+  .chip { padding-block: 0; }
   select, input[type="text"], #seed { font-size: 16px; }      /* any smaller and iOS zooms the page when one is tapped */
 }
 /* Narrower than its descriptions need: just the layer names. Narrower still (a phone): all eight columns share the width,
@@ -120,6 +123,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.3rem clamp(0.8rem, 3vw, 3re
 .ws { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.9rem; align-items: center; }
 .ws label { display: inline-flex; align-items: center; gap: 0.5em; flex-wrap: wrap; max-width: 100%; }
 .ws select { max-width: 100%; min-width: 0; }
+.ws input[type="range"] { accent-color: var(--ink); }
 select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); padding: 0.25em 0.5em; }
 
 /* step 3 */
@@ -159,11 +163,12 @@ select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radiu
 /* workshop: genes */
 #geneTable { margin-top: 0.8rem; display: grid; gap: 0.15rem; }
 .gene { display: grid; grid-template-columns: minmax(11rem, 22rem) 1fr 4.5rem; gap: 0.8rem; align-items: center; font-size: 0.88rem; }
-.gene .track { position: relative; height: 1.15rem; background: var(--panel-2); border-radius: 4px; cursor: ew-resize; touch-action: none; }
+.gene .track { position: relative; height: 1.15rem; background: var(--panel-2); border-radius: 4px; cursor: ew-resize; touch-action: pan-y; }
 .gene .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 4px; opacity: 0.85; }
 .gene.over .fill { background: #9c2b12; }
 .gene .tick { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: var(--c); border-radius: 2px; box-shadow: 0 0 0 1px var(--panel); }
 .gene .val { font-variant-numeric: tabular-nums; text-align: right; }
+.gene .free { border: 0; background: none; padding: 0; color: #9c2b12; text-decoration: underline; text-underline-offset: 3px; }
 .gene .cat { grid-column: 2 / 4; color: var(--ink-2); }
 
 /* audition */
@@ -178,7 +183,103 @@ select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radiu
 
 dialog { border: 1.5px solid var(--ink); border-radius: 14px; max-width: 38rem; background: var(--sheet); color: var(--ink); padding: 1.4rem 1.6rem; }
 dialog::backdrop { background: rgba(24, 33, 31, 0.5); }
-dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; }
+dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
+.dock { display: none; }
 [hidden] { display: none !important; }
 @media (max-width: 640px) { .gene { grid-template-columns: 1fr 3.5rem; } .gene .track { grid-column: 1 / 3; grid-row: 2; } }
+
+/* ---------------------------------------------------------------- a phone, upright or on its side
+   The rail lies down as a header, long rows of choices swipe sideways instead of wrapping, everything a thumb needs is
+   at least 44 px high, and the player stays at the bottom edge while the pins are being moved. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  body { --rail: 0rem; --gut: 1rem; padding: 0 0 calc(5.2rem + env(safe-area-inset-bottom, 0px)); }
+  main { padding: 0 max(var(--gut), env(safe-area-inset-right, 0px)) 1rem max(var(--gut), env(safe-area-inset-left, 0px)); }
+  .side { position: relative; left: 0; width: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.7rem 1rem; overflow: visible;
+    padding: calc(0.8rem + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 1rem max(var(--gut), env(safe-area-inset-left, 0px)); }
+  .spine { writing-mode: horizontal-tb; transform: none; font-size: 2.3rem; justify-self: start; }
+  .sideBody { display: contents; }
+  .side .views { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sheet); padding: 2px; }
+  .side .views button { writing-mode: horizontal-tb; transform: none; text-align: center; border: 0; background: none; min-height: 2.6rem; padding: 0 0.4em; }
+  .side .views button.on { background: var(--ink); }
+  .side .views #howBtn { position: absolute; right: max(var(--gut), env(safe-area-inset-right, 0px)); top: calc(0.8rem + env(safe-area-inset-top, 0px)); min-height: 2.75rem; padding: 0; }
+
+  .step { padding: 1rem 0 1.4rem; }
+  .step h2 { font-size: 1.3rem; }
+  button { min-height: 2.75rem; }
+  .pin, .sec, .chip button, .layers button, .gene .free { min-height: 0; }
+
+  .families, .genres, .quick, #geneTabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding: 2px var(--gut); scroll-padding-inline: var(--gut); }
+  .families::-webkit-scrollbar, .genres::-webkit-scrollbar, .quick::-webkit-scrollbar, #geneTabs::-webkit-scrollbar { display: none; }
+  .families button, .quick button, #geneTabs button { flex: none; white-space: nowrap; }
+  .genres { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); justify-content: start; gap: 0.4rem; margin-block: 0.6rem 0.8rem; }
+  .genres button { white-space: nowrap; }
+  .chosen { align-items: flex-start; }
+  .chip { padding-block: 0; }
+  .chip button { min-width: 2.4rem; min-height: 2.6rem; }
+  #surprise { flex: 1 0 100%; }
+
+  .boardWrap { margin: 0 -0.35rem; padding: 0; }
+  #motionType { display: grid; grid-template-columns: 1fr 1fr; }
+  #motionType button { padding-inline: 0.3em; }
+  .motionOpts { gap: 0.6rem; }
+  .motionOpts label { flex: 1 1 100%; }
+  .motionOpts select { flex: 1; min-width: 0; min-height: 2.75rem; }
+  .layers { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .layers .in { display: none; }
+  .layers button { min-height: 2.5rem; padding: 0; }
+  .motionOpts label > span { min-width: 4.2rem; }
+  .knob { flex: 1; min-width: 0; height: 2.75rem; }
+  .ws label { flex: 1 1 100%; }
+  .ws select { min-height: 2.75rem; }
+  .ws input[type="range"] { flex: 1; min-width: 6rem; height: 2.75rem; }
+
+  .deck { gap: 0.8rem; }
+  .deck > .play, #reroll { display: none; }
+  .titles { flex-basis: 100%; }
+  .title { font-size: 1.7rem; }
+  .seedBox { flex: 1 1 100%; justify-content: space-between; }
+  #seed { min-height: 2.75rem; }
+  .seedBox label { display: flex; flex: 1; align-items: center; justify-content: space-between; }
+  .timeline { height: 5.5rem; }
+  .sec .lab { display: none; }
+  .sec.cur::after { bottom: 0; }
+  .head { bottom: 0; }
+  .now { min-height: 4.6rem; align-content: start; }
+  .exports { display: grid; grid-template-columns: 1fr 1fr; }
+  #link, #copyFlags { grid-column: 1 / -1; }
+
+  .gene { padding: 0.35rem 0; }
+  .gene .track { height: 1.7rem; }
+  .gene .cat { grid-column: 1 / -1; }
+  .fam { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1; margin: 0.8rem calc(-1 * var(--gut)) 0; padding: 0.5rem var(--gut); background: var(--panel); }
+  .aud { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  .aud .a { min-width: 0; }
+  .aud .a button:first-child { flex: 1; min-width: 0; padding-right: 0; text-align: left; line-height: 1.15; }
+  .aud .a .f { flex: none; min-width: 2.6rem; justify-content: center; padding: 0; }
+
+  .dock { position: fixed; z-index: 3; inset: auto 0 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; background: var(--sheet); border-top: 1.5px solid var(--ink);
+    padding: 0.55rem max(var(--gut), env(safe-area-inset-right, 0px)) calc(0.55rem + env(safe-area-inset-bottom, 0px)) max(var(--gut), env(safe-area-inset-left, 0px)); }
+  .dock .play { width: 3.5rem; height: 3.5rem; padding: 0; font-size: 0.95rem; }
+  .dockLine { position: absolute; left: 0; top: -1.5px; width: 100%; height: 4px; background: var(--signal); transform: scaleX(var(--x, 0)); transform-origin: left; pointer-events: none; }
+  .dockTitle { font: 500 1.1rem/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dockSub { font-size: 0.82rem; line-height: 1.3; min-height: 1.3em; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+  dialog { width: calc(100vw - 1.5rem); max-width: 38rem; max-height: calc(100dvh - 2rem); padding: 1.2rem 1.2rem 0; overscroll-behavior: contain; }
+  dialog form { position: sticky; bottom: 0; margin: 0 -1.2rem; padding: 0.7rem 1.2rem 1rem; background: var(--sheet); }
+  dialog form button { width: 100%; }
+}
+/* on its side there is width to spare and little height: header on one line, a slimmer player */
+@media (max-height: 500px) and (orientation: landscape) {
+  body { padding-bottom: calc(3.9rem + env(safe-area-inset-bottom, 0px)); }
+  .side { grid-template-columns: auto minmax(0, 24rem) 1fr; padding-block: 0.5rem; }
+  .side .views { grid-column: 2; }
+  .side .views #howBtn { top: 0.5rem; }
+  .spine { font-size: 1.9rem; }
+  .dock { padding-block: 0.35rem calc(0.35rem + env(safe-area-inset-bottom, 0px)); }
+  .dock .play { width: 2.75rem; height: 2.75rem; font-size: 0.82rem; }
+  #surprise { flex: 0 0 auto; }
+  #motionType { grid-template-columns: repeat(3, 1fr); }
+  .exports { grid-template-columns: repeat(3, 1fr); }
+  #link { grid-column: auto; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

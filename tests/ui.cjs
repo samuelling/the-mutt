@@ -40,7 +40,8 @@ const { chromium } = require('playwright');
   const p2 = await open(390, 844, hash); const t2 = await p2.evaluate(() => __mutt.song.title + __mutt.song.events.length);
   console.log('link round-trip', t1 === t2 ? 'same song' : 'DIFFERENT ' + t1 + ' vs ' + t2);
   await p2.screenshot({ path: '/tmp/ui-phone.png', fullPage: true });
-  // on a phone: the whole matrix shows without sideways scrolling, a tap steps a pin, the slider tunes it, and a swipe that starts on a pin scrolls
+  // on a phone: the whole matrix shows without sideways scrolling, a tap steps a pin, the slider tunes it, and a swipe that starts on a pin scrolls;
+  // no view is wider than the screen, nothing in the header overlaps, and the player bar plays
   for (const [w, hgt] of [[320, 500], [375, 560], [393, 660], [430, 745], [844, 340], [744, 1000]]) {
     const cx = await browser.newContext({ viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true }), p = await cx.newPage(); p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
     await p.goto('http://localhost:8787/index.html'); await p.waitForSelector('.pin');
@@ -53,7 +54,13 @@ const { chromium } = require('playwright');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
     for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 10 }] }); await p.waitForTimeout(16); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300);
-    const moved = (await p.evaluate(() => scrollY)) - y0, ok = fits && v0 === 0 && Math.abs(v1 - 1 / 3) < 0.01 && Math.abs(v2 - 5 / 9) < 0.01 && moved > 50;
+    const moved = (await p.evaluate(() => scrollY)) - y0;
+    const wide = []; await p.evaluate(() => scrollTo(0, 0));
+    for (const v of ['workshop', 'audition', 'guided']) { await p.tap(`[data-view="${v}"]`); await p.waitForTimeout(100); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(v); }
+    const clash = await p.evaluate(() => { const r = [...document.querySelectorAll('.spine, .views button')].map((e) => e.getBoundingClientRect()); return r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); });
+    if (w === 393) { await p.tap('#dockPlay'); await p.waitForFunction(() => __mutt.player.playing && __mutt.player.beat > 2, null, { timeout: 60000 }); console.log('player bar:', await p.textContent('#dockPlay'), '|', await p.textContent('#dockSub')); await p.tap('#dockPlay'); }
+    if (wide.length || clash) errs.push(`touch ${w}: too wide ${wide.join(',') || 'none'}, header overlaps ${clash}`);
+    const ok = !wide.length && !clash && fits && v0 === 0 && Math.abs(v1 - 1 / 3) < 0.01 && Math.abs(v2 - 5 / 9) < 0.01 && moved > 50;
     console.log(`touch ${w}x${hgt}: ${ok ? 'ok' : 'WRONG'} (fits ${fits}, tap ${v1.toFixed(2)}, slider ${v2.toFixed(2)}, swipe scrolled ${Math.round(moved)})`); if (!ok) errs.push('touch layout ' + w);
     await cx.close();
   }

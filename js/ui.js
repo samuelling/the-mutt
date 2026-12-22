@@ -70,14 +70,20 @@ function refresh() {
   renderDeck(); renderTimeline(); renderShares(); renderGenes(); renderModTable();
   if (song && player.playing) { status(''); player.load(song).catch(fail); }
 }
-function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+let note = '';
+function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); note = msg; renderDock(); }
 const fail = (e) => { console.error(e); status('That didn’t work: ' + (e && e.message ? e.message : e), true); };
 
 // ---------------------------------------------------------------- step 1
+let shownFamily = null;
 function renderPick() {
-  const fams = $('#families'); fams.replaceChildren(...FAMILIES.map((f) => h('button', { class: f.id === family ? 'on' : '', onclick: () => { family = f.id; renderPick(); } }, f.name)));
+  // on a phone both lists swipe sideways: a redraw keeps their place, and a new family starts its styles from the left
+  const fams = $('#families'), gens = $('#genres'), at = [fams.scrollLeft, shownFamily === family ? gens.scrollLeft : 0];
+  fams.replaceChildren(...FAMILIES.map((f) => h('button', { class: f.id === family ? 'on' : '', onclick: () => { family = f.id; renderPick(); } }, f.name)));
   const has = new Set(patch.rows.map((r) => r.genre));
-  $('#genres').replaceChildren(...GENRES.filter((g) => g.family === family).map((g) => h('button', { 'aria-pressed': has.has(g.id), style: `--c:${famColor(g)}`, onclick: () => toggleGenre(g.id) }, h('span', { class: 'dot' }), g.name)));
+  gens.replaceChildren(...GENRES.filter((g) => g.family === family).map((g) => h('button', { 'aria-pressed': has.has(g.id), style: `--c:${famColor(g)}`, onclick: () => toggleGenre(g.id) }, h('span', { class: 'dot' }), g.name)));
+  [fams.scrollLeft, gens.scrollLeft] = at;
+  if (shownFamily !== family) { const on = $('.on', fams); if (on && fams.scrollWidth > fams.clientWidth) fams.scrollLeft = on.offsetLeft - (fams.clientWidth - on.offsetWidth) / 2; shownFamily = family; }
   const ch = $('#chosen');
   if (!patch.rows.length) ch.replaceChildren(h('span', { class: 'empty' }, 'No styles yet. Pick a family above, then a style.'));
   else ch.replaceChildren(...patch.rows.map((r, i) => h('span', { class: 'chip', style: `--c:${rowColor(i)}` }, h('span', { class: 'dot' }), GENRE[r.genre].name, h('button', { 'aria-label': 'Remove ' + GENRE[r.genre].name, onclick: () => { patch.rows.splice(i, 1); motion.from = 0; motion.to = 1; all(); } }, '×'))));
@@ -169,9 +175,9 @@ function renderMotion() {
   if (n < 2) return o.replaceChildren(h('span', { class: 'empty' }, 'Motion needs at least two styles.'));
   const sel = (key) => h('select', { onchange: (e) => { motion[key] = +e.target.value; changed(true); renderMotion(); } }, patch.rows.map((r, i) => h('option', { value: i, selected: motion[key] === i ? '' : null }, GENRE[r.genre].name)));
   const kids = [];
-  if (motion.type !== 'wander') kids.push(h('label', {}, motion.type === 'drift' ? 'From' : 'Between', sel('from')), h('label', {}, motion.type === 'drift' ? 'to' : 'and', sel('to')));
-  if (motion.type === 'trade' || motion.type === 'wave' || motion.type === 'wander') kids.push(h('label', {}, 'every', h('select', { onchange: (e) => { motion.period = +e.target.value; changed(true); } }, [2, 4, 8, 16].map((p) => h('option', { value: p, selected: motion.period === p ? '' : null }, p + ' bars')))));
-  kids.push(h('span', { class: 'layers' }, 'in ', GROUPS.map(([g, name]) => h('button', { class: motion.layers.includes(g) ? 'on' : '', onclick: () => { motion.layers = motion.layers.includes(g) ? motion.layers.filter((x) => x !== g) : [...motion.layers, g]; renderMotion(); changed(true); } }, name))));
+  if (motion.type !== 'wander') kids.push(h('label', {}, h('span', {}, motion.type === 'drift' ? 'From' : 'Between'), sel('from')), h('label', {}, h('span', {}, motion.type === 'drift' ? 'to' : 'and'), sel('to')));
+  if (motion.type === 'trade' || motion.type === 'wave' || motion.type === 'wander') kids.push(h('label', {}, h('span', {}, 'every'), h('select', { onchange: (e) => { motion.period = +e.target.value; changed(true); } }, [2, 4, 8, 16].map((p) => h('option', { value: p, selected: motion.period === p ? '' : null }, p + ' bars')))));
+  kids.push(h('span', { class: 'layers' }, h('span', { class: 'in' }, 'in '), GROUPS.map(([g, name]) => h('button', { class: motion.layers.includes(g) ? 'on' : '', onclick: () => { motion.layers = motion.layers.includes(g) ? motion.layers.filter((x) => x !== g) : [...motion.layers, g]; renderMotion(); changed(true); } }, name))));
   if (motion.type === 'knob') kids.push(h('label', {}, GENRE[patch.rows[Math.min(motion.from, n - 1)].genre].name, h('input', { type: 'range', class: 'knob', min: 0, max: 1, step: 0.01, value: patch.macro, oninput: (e) => { patch.macro = +e.target.value; renderShares(player.playing ? curBar : 0); changed(); } }), GENRE[patch.rows[Math.min(motion.to, n - 1)].genre].name));
   o.replaceChildren(...kids);
 }
@@ -186,6 +192,7 @@ function renderModTable() {
 let curBar = 0, curSec = -1;
 function renderDeck() {
   $('#seed').value = hex8(patch.seed);
+  renderDock();
   for (const id of ['play', 'midi', 'wav', 'link', 'reroll']) $('#' + id).disabled = !song;
   if (!song) { $('#title').textContent = 'Pick a style to start'; $('#sub').textContent = ''; $('#now').replaceChildren(); return; }
   $('#title').textContent = song.title;
@@ -215,6 +222,17 @@ function renderNow(si) {
     h('div', {}, h('b', {}, ch ? ch.name : ''), h('span', {}, ch ? ` (${ch.rn}) in ${song.keyName} ${s.scale}` : '')),
     h('div', {}, h('span', {}, who.join(', '))));
 }
+// the phone's player bar: in the Audition view it is there only while a style plays, and names that style
+function renderDock() {
+  const d = $('#dock'), aud = view === 'audition', on = player.playing;
+  d.hidden = aud && !audPlaying;
+  for (const b of [$('#play'), $('#dockPlay')]) { b.textContent = on ? 'Stop' : 'Play'; b.classList.toggle('on', on); b.disabled = !song && !audPlaying; }
+  $('#dockNew').hidden = aud; $('#dockNew').disabled = !song;
+  $('#dockTitle').textContent = audPlaying ? GENRE[audPlaying].name : song ? song.title : 'Pick a style to start';
+  const s = song && song.sections[Math.max(0, Math.min(curSec, song.sections.length - 1))];
+  $('#dockSub').textContent = note || (audPlaying || !song ? '' : on ? `${s.name}, bar ${Math.max(1, Math.min(s.bars, Math.floor(curBar - s.bar) + 1))} of ${s.bars}` : `${song.bpm} BPM, ${song.meterLabel}, ${song.keyName}`);
+  $('#dockLine').style.setProperty('--x', on && song && !audPlaying ? clamp(curBar / song.bars).toFixed(4) : 0);
+}
 player.onTick = (beat, si) => {
   if (!song) return;
   curBar = barAt(song, beat);
@@ -223,16 +241,16 @@ player.onTick = (beat, si) => {
   if (si !== curSec || player.playing) { curSec = si; $$('.sec').forEach((e, i) => e.classList.toggle('cur', player.playing && i === si)); renderNow(si); }
   if (patch.mods.length) renderShares(player.playing ? Math.floor(curBar) : null);
   if (view === 'workshop' && si !== lastGeneSec) renderGenes();
-  $('#play').textContent = player.playing ? 'Stop' : 'Play'; $('#play').classList.toggle('on', player.playing);
+  renderDock();
 };
-player.onEnd = () => { audPlaying = null; renderAudition(); renderShares(); };
+player.onEnd = () => { audPlaying = null; renderAudition(); renderShares(); renderDock(); };
 player.onLoad = (done, total, name) => status(done < total ? `Loading instruments: ${done} of ${total} (${name.replace(':', ' ')})` : '');
 async function start(beat = 0) {
   if (!song) return;
   try { status('Loading instruments…'); audPlaying = null; await player.load(song); status(''); warnFailed(song); await player.play(beat); } catch (e) { fail(e); }
 }
 function warnFailed(s) { const bad = Object.values(s.tracks).filter((t) => { const x = player.rig.tracks.get(t.id); return x && x.failed; }).map((t) => t.inst.replace(':', ' ')); if (bad.length) status(`Could not load: ${bad.join(', ')}. Those parts are silent.`, true); }
-function stop() { player.stop(); audPlaying = null; renderAudition(); renderShares(); $('#play').textContent = 'Play'; $('#play').classList.remove('on'); }
+function stop() { player.stop(); audPlaying = null; renderAudition(); renderShares(); renderDock(); }
 function download(blob, name) { const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 const fileBase = () => `${song.title.replace(/[^\w]+/g, '-')}-${hex8(song.seed)}`;
 
@@ -253,12 +271,16 @@ function renderGenes() {
     if (spec.kind === 'cat') { const tot = Object.values(v).reduce((a, b) => a + b, 0) || 1; return h('div', { class: 'gene' }, h('span', {}, spec.label), h('span', { class: 'cat' }, Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, w]) => `${k.replace(':', ' ')} ${Math.round((100 * w) / tot)}%`).join(', '))); }
     if (spec.kind === 'pc') { const D = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']; return h('div', { class: 'gene' }, h('span', {}, spec.label), h('span', { class: 'cat' }, D.map((d, i) => (v[i] >= 0.5 ? d : v[i] >= 0.12 ? `(${d})` : null)).filter(Boolean).join(' ') + (sec ? `, reads as ${sec.scale}` : ''))); }
     const over = typeof patch.overrides[spec.id] === 'number';
-    const track = h('div', { class: 'track', title: 'Drag to override. Double-click to release.' }, h('div', { class: 'fill', style: `width:${(pos(spec, v) * 100).toFixed(1)}%` }), patch.rows.map((r, i) => h('div', { class: 'tick', style: `--c:${rowColor(i)};left:${(pos(spec, GENRE[r.genre].genome[spec.id]) * 100).toFixed(1)}%` })));
+    const track = h('div', { class: 'track', title: 'Drag to override. Click the number to release.' }, h('div', { class: 'fill', style: `width:${(pos(spec, v) * 100).toFixed(1)}%` }), patch.rows.map((r, i) => h('div', { class: 'tick', style: `--c:${rowColor(i)};left:${(pos(spec, GENRE[r.genre].genome[spec.id]) * 100).toFixed(1)}%` })));
     const drag = (e) => { const b = track.getBoundingClientRect(); patch.overrides[spec.id] = +unpos(spec, clamp((e.clientX - b.left) / b.width)).toPrecision(3); changed(); renderGenesSoon(); };
-    track.addEventListener('pointerdown', (e) => { track.setPointerCapture(e.pointerId); drag(e); });
-    track.addEventListener('pointermove', (e) => { if (track.hasPointerCapture(e.pointerId)) drag(e); });
+    // a finger on a bar may only be scrolling the page (css lets it), so it has to go sideways first; a tap counts too
+    let x0 = null;
+    track.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { track.setPointerCapture(e.pointerId); drag(e); } else x0 = e.clientX; });
+    track.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && x0 !== null && Math.abs(e.clientX - x0) > 6) { track.setPointerCapture(e.pointerId); x0 = null; } if (track.hasPointerCapture(e.pointerId)) drag(e); });
+    track.addEventListener('pointerup', (e) => { if (x0 !== null) drag(e); x0 = null; });
+    track.addEventListener('pointercancel', () => { x0 = null; });
     track.addEventListener('dblclick', () => { delete patch.overrides[spec.id]; changed(true); });
-    return h('div', { class: 'gene' + (over ? ' over' : '') }, h('span', {}, spec.label), track, h('span', { class: 'val' }, (+v).toFixed(v >= 20 ? 0 : 2)));
+    return h('div', { class: 'gene' + (over ? ' over' : '') }, h('span', {}, spec.label), track, over ? h('button', { class: 'val free', title: 'Give it back to the matrix', onclick: () => { delete patch.overrides[spec.id]; changed(true); } }, (+v).toFixed(v >= 20 ? 0 : 2) + ' ×') : h('span', { class: 'val' }, (+v).toFixed(v >= 20 ? 0 : 2)));
   }));
 }
 let gt = 0; const renderGenesSoon = () => { clearTimeout(gt); gt = setTimeout(renderGenes, 140); };
@@ -284,6 +306,7 @@ function setView(v) {
   for (const b of $$('.views [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   for (const el of $$('[data-views]')) el.hidden = !el.dataset.views.split(' ').includes(v);
   if (v === 'audition') renderAudition(); else if (audPlaying) stop();
+  renderDock();
   renderGenes();
 }
 function all() { renderPick(); renderBoard(); renderMotion(); changed(true); }
@@ -310,9 +333,9 @@ for (const b of $$('#quick button')) b.onclick = () => quick(b.dataset.q);
 for (const b of $$('#motionType button')) b.onclick = () => { motion.type = b.dataset.m; renderMotion(); changed(true); };
 $('#mode').onchange = (e) => { patch.mode = e.target.value; changed(true); };
 $('#sharp').oninput = (e) => { patch.sharp = +e.target.value; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1); renderShares(); changed(); };
-$('#play').onclick = () => (player.playing ? stop() : start(0));
+for (const b of [$('#play'), $('#dockPlay')]) b.onclick = () => (player.playing ? stop() : start(0));
 $('#seed').onchange = (e) => { const v = parseInt(e.target.value, 16); if (isFinite(v)) patch.seed = v >>> 0; changed(true); };
-$('#reroll').onclick = () => { patch.seed = (Math.random() * 2 ** 32) >>> 0; changed(true); };
+for (const b of [$('#reroll'), $('#dockNew')]) b.onclick = () => { patch.seed = (Math.random() * 2 ** 32) >>> 0; changed(true); };
 $('#midi').onclick = () => download(new Blob([midiFile(song)], { type: 'audio/midi' }), fileBase() + '.mid');
 $('#wav').onclick = async () => {
   try {

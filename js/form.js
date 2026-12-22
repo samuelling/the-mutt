@@ -41,9 +41,12 @@ export function buildForm(G, seed, m, bpm) {
   // bar offsets, fills into louder or equal sections, crash on arrivals
   const finish = () => {
     // percussion passages before, between and after the parts that carry the tune
-    if (chance('plink', G.pLink)) {
-      const link = (e) => ({ name: 'Drums', role: 'break', theme: 'A', bars: Math.min(4, half), energy: e, layers: L({ drums: 1, perc: 1 }) });
-      const T2 = []; S.forEach((s, i) => { if (i % 2 === 0) T2.push(link(0.7 + 0.2 * (i / S.length))); T2.push(s); });
+    if (G.pLink > 0.05 + 0.9 * u(seed, 'plink')) {
+      // about ten seconds at most, so two bars at a slow tempo; most pieces also close on one
+      const link = (e, theme) => ({ name: 'Drums', role: 'break', theme, bars: Math.min(barSec > 2.4 ? 2 : 4, half), energy: e, layers: L({ drums: 1, perc: 1 }) });
+      const T2 = []; S.forEach((s, i) => { if (i % 2 === 0) T2.push(link(0.7 + 0.2 * (i / S.length), s.theme)); T2.push(s); });
+      const last = S[S.length - 1];
+      if (last.end && chance('plinkEnd', 0.7)) { last.end = false; T2.push({ ...link(1, last.theme), end: true }); }
       S.length = 0; T2.forEach((s) => S.push(s));
     }
     let bar = 0;
@@ -92,7 +95,9 @@ export function buildForm(G, seed, m, bpm) {
     const n = Math.max(3, Math.round(target / P));
     // a sequencer line with no kit beside it is the pulse of the piece, so it comes in right after the pad
     const pulse = G.b8 > 0.9 && G.bPres > 0.9 && G.dPres < 0.2;
-    const ent = pulse ? ['pad', 'bass', 'comp', 'lead', 'perc', 'drums'] : ['pad', 'comp', 'lead', 'bass', 'perc', 'drums'];
+    // where a drum with a cycle is the only accompaniment (a janggu, a temple drum), it is there first
+    const led = G.cPres < 0.1 && G.pHand > 0.05 && Object.entries(G.hand || {}).some(([k, v]) => k !== 'none' && v > (G.hand.none || 0));
+    const ent = pulse ? ['pad', 'bass', 'comp', 'lead', 'perc', 'drums'] : led ? ['perc', 'pad', 'lead', 'comp', 'bass', 'drums'] : ['pad', 'comp', 'lead', 'bass', 'perc', 'drums'];
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) / n, e = peak ? 0.2 + 0.8 * Math.pow((i + 1) / n, 0.8) : 0.2 + 0.7 * Math.pow(Math.sin(Math.PI * Math.pow(x, 0.8)), 1.2) * (0.5 + 0.5 * C);
       const th = themes >= 2 && x > 0.38 && x < 0.72 ? 'B' : themes >= 3 && x >= 0.72 && x < 0.86 ? 'C' : 'A';

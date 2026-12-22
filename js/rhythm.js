@@ -15,8 +15,16 @@ const TIER_MIN = 0.1;      // a gene at or below this never recruits a syncopati
 export function cycleFor(S, G) {
   const fit = {};
   for (const [k, w] of Object.entries(G.hand || {})) if (k === 'none' || (CYCLES[k] && CYCLES[k].in.includes(S.m.id))) fit[k] = w;
-  // a piece that speeds up goes through several cycles, so its themes draw their own; otherwise one cycle is the song's
-  const c = CYCLES[pickMap(S.seed, G.accel > 0.4 ? ['hand', S.sec.theme] : ['hand'], fit)];
+  let name = pickMap(S.seed, ['hand'], fit);
+  // a piece that speeds up a lot goes through two or three cycles and never back, as a sanjo does; styles list their
+  // cycles slowest first, and that order is kept. Otherwise one cycle is the song's.
+  if (G.accel > 0.4 && name && name !== 'none') {
+    const list = Object.keys(fit).filter((k) => k !== 'none' && fit[k] > 0), got = [name], want = Math.min(list.length, u(S.seed, 'cycles') < 0.5 ? 2 : 3);
+    while (got.length < want) got.push(pickMap(S.seed, ['hand', got.length], Object.fromEntries(list.filter((k) => !got.includes(k)).map((k) => [k, fit[k]]))));
+    got.sort((a, b) => list.indexOf(a) - list.indexOf(b));
+    name = got[Math.min(got.length - 1, Math.floor(got.length * (S.at || 0)))];
+  }
+  const c = CYCLES[name];
   return c ? c.s : null;
 }
 
@@ -239,12 +247,12 @@ export function drumCell(S, c, G, TL, kick) {
       const at = new Map();
       // a low share of this gene is the big gong alone, closing the cycle
       const fine = G.pColo > 0.35 && set !== 'samul';
-      if (fine) for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
+      if (fine && set !== 'luogu') for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
       if (fine) for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
       if (fine) for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
       at.set(0, ['gong', 0.92]);
       for (let i = 0; i < len; i++) { const x = at.get((c * 2 * N + i) % Lc); if (x) ph(x[0], i, x[1]); }
-    } else if (P.gong && G.pColo > 0.05 && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
+    } else if (P.gong && !(set === 'gagaku' && cyc) && G.pColo > 0.05 && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);
     if (P.cym && c === 0 && sec.crash && !present && G.dCrash > 0.1 && (!cyc || set === 'orch')) ph('cym', 0, 0.7);
   }
   return out;

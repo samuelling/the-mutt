@@ -258,6 +258,7 @@ export const SCALES = {
   ahirbhairav: sc([0, 1, 4, 5, 7, 9, 10]),
   purvi: sc([0, 1, 4, 6, 7, 8, 11]),
   madhuvanti: sc([0, 2, 3, 6, 7, 9, 11]),
+  yukjabaegi: sc([0, 2, 3, 5, 7]),            // the south-western Korean folk mode
   chandrakauns: sc([0, 3, 5, 8, 11]),
   nikriz: sc([0, 2, 3, 6, 7, 9, 10]),          // dorian with a raised fourth
   major: sc([0, 2, 4, 5, 7, 9, 11]),

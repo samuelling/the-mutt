@@ -46,7 +46,7 @@ export function compose(patch) {
     if (sec.role === 'solo' && form.arch === 'refrain' && /^voice:/.test(inst.lead || '')) { const play = Object.fromEntries(Object.entries(Gs.iLead).filter(([k]) => !/^voice:/.test(k))); if (Object.keys(play).length) inst.lead = pickMap(seed, ['inst', 'lead3', sec.solo], play); }
     let percSet = pickMap(seed, ['inst', 'perc'], Gs.iPerc);
     if (!PERC[percSet]) percSet = null;
-    const S = { seed, m, bpm, key: keyS, sec, si, sk, inst, percSet, G: (b) => gAt(sec.bar + Math.max(0, Math.min(b, sec.bars - 1)), si).G };
+    const S = { seed, m, bpm, key: keyS, sec, si, sk, inst, percSet, at: (sec.bar + sec.bars / 2) / totalBars, G: (b) => gAt(sec.bar + Math.max(0, Math.min(b, sec.bars - 1)), si).G };
     S.chords = progression(Gs, sk, seed, sec, m);
     const tlC = new Map(), kC = new Map();
     S.tl = (cell) => { let v = tlC.get(cell); if (!v) { v = timelineFor(S, S.G(cell * 2)); tlC.set(cell, v); } return v; };
@@ -62,7 +62,7 @@ export function compose(patch) {
       lead: lay.lead > 0 && Gs.mPres > (sec.role === 'solo' || sec.role === 'head' ? 0.15 : 0.12 + 0.6 * u(seed, 'pres', 'lead', si)),
     };
     // nothing at all would be silence: something always plays
-    if (!on.drums && !on.perc && !on.bass && !on.comp && !on.pad && !on.lead) { if (Gs.mPres > 0.9 && Gs.cPad < 0.15) on.lead = true; else on.pad = true; on.comp = lay.comp > 0; }
+    if (!on.drums && !on.perc && !on.bass && !on.comp && !on.pad && !on.lead) { if (Gs.mPres > 0.9 && Gs.cPad < 0.15) on.lead = true; else if (Gs.dPres > 0.5 && Gs.cPad < 0.15 && Gs.cPres < 0.1) { on.drums = true; lay.drums = lay.drums || 0.5; } else on.pad = true; on.comp = lay.comp > 0 && Gs.cPres > 0.1; }
 
     const beat0 = sec.bar * m.beats;
     const tOf = (a, frac = 0) => { const bar = Math.floor(a / N), s = a % N, G = S.G(Math.floor(bar / 2) * 2); return beat0 + bar * m.beats + stepTime(m, s, G.sw8, G.sw16) + frac * m.sb; };

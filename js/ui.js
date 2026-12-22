@@ -170,7 +170,7 @@ function renderDeck() {
   if (!song) { $('#title').textContent = 'Pick a style to start'; $('#sub').textContent = ''; $('#now').replaceChildren(); return; }
   $('#title').textContent = song.title;
   const mm = Math.floor(song.seconds / 60), ss = String(Math.round(song.seconds % 60)).padStart(2, '0');
-  $('#sub').textContent = `${song.act}. ${song.breed}. ${song.tempoMap ? song.tempoMap.from + ' to ' + song.tempoMap.to : song.bpm} BPM, ${song.meterLabel}, ${song.keyName}, ${mm}:${ss}`;
+  $('#sub').textContent = `${song.act}. ${song.breed}. ${song.tempoMap && song.tempoMap.from !== song.tempoMap.to ? song.tempoMap.from + ' to ' + song.tempoMap.to : song.bpm} BPM, ${song.meterLabel}, ${song.keyName}, ${mm}:${ss}`;
   renderNow(Math.max(0, curSec));
 }
 function renderTimeline() {

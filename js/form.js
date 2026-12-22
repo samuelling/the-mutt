@@ -17,7 +17,8 @@ export function buildForm(G, seed, m, bpm) {
   if (P * barSec > (G.fArch.tune ? 60 : 40)) P = Math.max(4, P / 2);                    // very slow tempos: shorter sections
   if (P * barSec < 9 && P < 16 && arch !== 'aaba' && arch !== 'tune') P *= 2;        // very fast: longer ones (a 32-bar chorus stays 32 bars)
   const half = Math.max(2, Math.round(P / 2 / 2) * 2);
-  const target = clamp(Math.round((G.fMinutes * 60) / barSec / half) * half, 3 * P, 400);
+  const slow = 1 - 0.6 * G.fGear;                                                             // the second theme's speed
+  const target = clamp(Math.round((G.fMinutes * 60) / (1 + 0.35 * (1 / slow - 1)) / barSec / half) * half, 3 * P, 400);
   const C = G.fContrast, themes = clamp(Math.round(G.fThemes + (u(seed, 'themes') - 0.5) * 0.6), 1, 3);
   const B = themes >= 2 ? 'B' : 'A', Cth = themes >= 3 ? 'C' : B;
   const chance = (k, p) => u(seed, 'form', k) < p;
@@ -28,10 +29,13 @@ export function buildForm(G, seed, m, bpm) {
 
   // order in which parts enter when the intro is layered
   const orders = [['drums', 'bass', 'comp', 'pad', 'lead'], ['comp', 'drums', 'bass', 'pad', 'lead'], ['pad', 'comp', 'bass', 'drums', 'lead'], ['bass', 'drums', 'comp', 'pad', 'lead'], ['drums', 'comp', 'bass', 'pad', 'lead']];
-  const order = pick(seed, ['order'], orders, G.dPres > 0.1 ? [G.dPres + 0.2, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0.5] : [0, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0]);
+  let order = pick(seed, ['order'], orders, G.dPres > 0.1 ? [G.dPres + 0.2, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0.5] : [0, G.cPres * 0.8, G.cPad + 0.1, G.bPres * 0.5, 0]);
   const peak = chance('peak', G.fPeak);                            // the last section is the biggest and nothing comes after it
   const upTo = (k, light) => { const o = {}; order.slice(0, k).forEach((r) => { o[r] = 1; }); if (o.drums) { o.perc = 1; if (light) o.drums = 0.5; } return o; };
   const layered = chance('layered', G.fLayer);
+  // a drum with a cycle that is the only accompaniment (a janggu, a temple drum, a dabakan) is there first
+  const led = (G.cPres < 0.1 || (G.cPres < 0.5 && G.cPad < 0.05)) && G.pHand > 0.05 && Object.entries(G.hand || {}).some(([k, v]) => k !== 'none' && v > (G.hand.none || 0));
+  if (led) order = orders[0];
   const kick = chance('kickoff', G.fKick) ? 1 : 0;                 // a fiddle or steel turnaround before the singer
   // a reggae or dub breakdown is the reverse of a dance one: the chords and the tune drop out and the drums and bass
   // carry on alone (now and then with the chop left in), and there is no build back up, the band just returns
@@ -40,6 +44,14 @@ export function buildForm(G, seed, m, bpm) {
 
   // bar offsets, fills into louder or equal sections, crash on arrivals
   const finish = () => {
+    if (G.fGear > 0.02 && arch !== 'suite') for (const s of S) if (s.theme === 'B') s.rate = slow;
+    const first = (name, bars, energy, layers, x) => { if (/^Intro/.test(S[0].name) && S.length > 3) S.shift(); S.unshift({ name, role: 'intro', theme: 'A', bars, energy, layers: L(layers), free: 1, ...x }); };
+    if (G.fTutti > 0.05 + 0.9 * u(seed, 'tutti')) {
+      if (S.length > 5) S.splice(S.length - 1, 0, { name: 'Tutti 2', role: 'intro', theme: 'A', bars: 2, energy: 0.95, layers: L(ALL), free: 1, tutti: 1 });
+      first('Tutti', 4, 0.95, ALL, { tutti: 1 });
+    }
+    // the free opening: a few seconds of a gong-row or fiddle call, or the better part of half a minute of alap
+    if (G.fSolo > 0.05 + 0.9 * u(seed, 'solo')) first('Opening', clamp(Math.round((0.07 * target) / 2) * 2, 2, 8), 0.35, { lead: 1, pad: 1 });
     // percussion passages before, between and after the parts that carry the tune
     if (G.pLink > 0.05 + 0.9 * u(seed, 'plink')) {
       // about ten seconds at most, so two bars at a slow tempo; most pieces also close on one
@@ -95,8 +107,6 @@ export function buildForm(G, seed, m, bpm) {
     const n = Math.max(3, Math.round(target / P));
     // a sequencer line with no kit beside it is the pulse of the piece, so it comes in right after the pad
     const pulse = G.b8 > 0.9 && G.bPres > 0.9 && G.dPres < 0.2;
-    // where a drum with a cycle is the only accompaniment (a janggu, a temple drum), it is there first
-    const led = G.cPres < 0.1 && G.pHand > 0.05 && Object.entries(G.hand || {}).some(([k, v]) => k !== 'none' && v > (G.hand.none || 0));
     const ent = pulse ? ['pad', 'bass', 'comp', 'lead', 'perc', 'drums'] : led ? ['perc', 'pad', 'lead', 'comp', 'bass', 'drums'] : ['pad', 'comp', 'lead', 'bass', 'perc', 'drums'];
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) / n, e = peak ? 0.2 + 0.8 * Math.pow((i + 1) / n, 0.8) : 0.2 + 0.7 * Math.pow(Math.sin(Math.PI * Math.pow(x, 0.8)), 1.2) * (0.5 + 0.5 * C);
@@ -110,6 +120,15 @@ export function buildForm(G, seed, m, bpm) {
       lay.pad = 1; if (i === n - 1) { lay.drums = lay.drums ? 0.5 : 0; if (!peak && !(G.dPres < 0.2 && G.mPres > 0.9)) lay.lead = 0; }
       add(`Part ${i + 1}`, i === 0 ? 'intro' : i === n - 1 ? 'outro' : 'main', th, P, e, lay, i === n - 1 ? { end: true } : {});
     }
+  } else if (arch === 'suite') {
+    // a suite with a free middle, as a Persian performance is laid out: a stately measured prelude, a long solo out of time
+    // without the drum, a song, and a quick dance to end
+    const n = Math.max(5, Math.round(target / P)), k1 = Math.max(1, Math.round(0.2 * n)), k2 = Math.max(1, Math.round(0.3 * n)), k4 = Math.max(1, Math.round(0.2 * n)), k3 = Math.max(1, n - k1 - k2 - k4);
+    const own = chance('ownacc', 0.5) ? 1 : 0;                      // the soloist alone, or with a player who follows
+    for (let i = 0; i < k1; i++) add(k1 > 1 ? `Prelude ${i + 1}` : 'Prelude', i ? 'main' : 'intro', 'A', P, 0.45 + 0.1 * i, ALL, { rate: 0.8 });
+    for (let i = 0; i < k2; i++) add(k2 > 1 ? `Free solo ${i + 1}` : 'Free solo', 'main', 'B', P, 0.3 + (0.3 * i) / k2, { lead: 1, pad: 1, comp: own }, { free: 1, rate: 0.9 });
+    for (let i = 0; i < k3; i++) add(k3 > 1 ? `Song ${i + 1}` : 'Song', i % 2 ? 'chorus' : 'verse', themes >= 3 ? 'C' : 'A', P, 0.6 + 0.1 * (i % 2), ALL);
+    for (let i = 0; i < k4; i++) add(k4 > 1 ? `Dance ${i + 1}` : 'Dance', 'main', 'A', P, 0.85 + (0.15 * (i + 1)) / k4, ALL, { rate: 1.15, ...(i === k4 - 1 ? { end: true } : {}) });
   } else if (arch === 'tune') {
     // a dance tune: short strains, each played twice, the whole tune round and round, then the next tune of the
     // set, if there is one, without a break. Four-bar strains are built from one-bar phrases (a b a c). No solos and no build: what changes is who plays and, slowly, how hard.
@@ -123,7 +142,7 @@ export function buildForm(G, seed, m, bpm) {
         add(`${'ABCDEFGHIJKLMNOP'[(first + p) % 16]}${k + 1}`, 'verse', 'ABCDEFGHIJKLMNOP'[(first + p) % 16], P, e + 0.06 * p, lay, P <= 4 ? { cell: 1 } : {});
       }
     }
-    if (bare) S[S.length - 1].end = true; else add('Tag', 'outro', 'A', Math.min(4, half), 0.6, ALL, { end: true });
+    if (bare) S[S.length - 1].end = true; else add('Tag', 'outro', 'A', G.pColo > 0.35 && G.cycle > 5 ? 8 : Math.min(4, half), 0.6, ALL, { end: true });      // a tag never cuts a long gong cycle in half
   } else if (arch === 'rag') {
     // a chain of strains gone through once, as rags and marches are: AA BB, the first strain again in some, then the trio
     // up a fourth, which stays there. A march (fBreak) keeps coming back to its trio between loud break strains, soft at
@@ -144,16 +163,16 @@ export function buildForm(G, seed, m, bpm) {
   } else if (arch === 'refrain') {
     // refrain and verses, as in the Hindi film song: prelude, refrain (mukhda), then each verse (antara) comes out of an
     // interlude of its own music and leads back to the refrain
-    add('Prelude', 'intro', 'C', half, 0.4, { ...ALL, lead: kick, ...(layered ? { drums: 0, perc: 0 } : {}) });
+    if (!bare) add('Prelude', 'intro', 'C', half, 0.4, { ...ALL, lead: kick, ...(layered ? { drums: 0, perc: 0 } : {}) });
     const inter = chance('inter', G.fInter);
     add('Refrain', 'chorus', 'A', P, 0.7, ALL);
     const n = clamp(Math.round((target - total() - half) / ((inter ? half : 0) + 2 * P)), 1, 6);
     for (let k = 1; k <= n; k++) {
       if (inter) add(`Interlude ${k}`, 'solo', 'C', half, 0.6, ALL, { solo: k });
-      add(`Verse ${k}`, 'verse', B, P, 0.56 + 0.05 * k, ALL);
-      add(`Refrain ${k + 1}`, 'chorus', 'A', P, peak ? 0.62 + 0.38 * (k / n) : 0.74 + 0.2 * C * (k / n), ALL, peak && k === n ? { end: true } : {});
+      add(`Verse ${k}`, 'verse', G.mClimb > 0.3 && themes >= 3 && k % 2 === 0 ? 'C' : B, P, 0.56 + 0.05 * k, ALL);
+      add(`Refrain ${k + 1}`, 'chorus', 'A', P, peak ? 0.62 + 0.38 * (k / n) : 0.74 + 0.2 * C * (k / n), ALL, (peak || bare) && k === n ? { end: true } : {});
     }
-    if (!peak) add('Outro', 'outro', 'A', Math.min(4, half), 0.55, ALL, { end: true });
+    if (!peak && !bare) add('Outro', 'outro', 'A', Math.min(4, half), 0.55, ALL, { end: true });
   } else if (arch === 'aaba') {
     add('Intro', 'intro', 'A', half, 0.35, { ...ALL, lead: kick, drums: 0.5 });
     // the tune, then choruses of solos over the whole form (bridge included), then the tune again

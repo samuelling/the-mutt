@@ -86,6 +86,7 @@ export const TIMELINES = {
   gutgeori: { n: 12, on: [0, 2, 3, 4, 6, 8, 9, 10], label: 'gutgeori jangdan' },
   // Hindustani theka of teentaal heard as where the bass stroke falls: dha dhin dhin dha (×2), then the empty khali
   teentaal: { n: 32, on: [0, 2, 4, 6, 8, 10, 12, 14, 16, 26, 28, 30], label: 'teentaal (no bass from the tenth beat to the thirteenth)' },
+  sheshohasht: { n: 12, on: [0, 3, 4, 6, 8], label: 'shesh-o-hasht (Persian 6/8)' },
   buleria7: { n: 12, on: [0, 3, 7, 8, 10], label: 'bulerías accents, the modern way (12 3 7 8 10)' },
   euclid: { label: 'evenly spread (Euclidean)' },
   groups: { label: 'the meter\'s own accents' },
@@ -151,6 +152,36 @@ export const CYCLES = {
   thengrkang: { in: ['4/4'], s: 'D---d---D---d---', label: 'limping strokes (theng-rkang)' },
   roman9: { in: ['9/8'], s: 'D...D.k.T.k.k.T.--', label: 'Roman 9/8' },
   karsilama: { in: ['9/8'], s: 'D...T...D...T.T.T.', label: 'karşılama' },
+  // Southeast Asia and Central Asia. gong: the great gong closes with this cycle; chan: steps between two damped strokes of the
+  // small cymbals. Javanese and Thai time puts its weight on the last beat of a unit, which is step 0 here.
+  ladrang: { in: ['4/4'], s: 'T---k-t-T---t-T-k-t-T---D---k-t-T---D---t-T-T---T---D---k-t-T---D---k-t-T---D---t-T-T---T---D---T---D-T-k-t-T---D---k-t-T---D---', label: 'ladrang, two drums', gong: 1 },
+  lancaran: { in: ['4/4'], s: 'T---T---T---T---T---T---D---T---T---T---D---T---T---T---D---T---', label: 'lancaran', gong: 1 },
+  monggang: { in: ['4/4'], s: 'D-------T-------T-------T-------', label: 'monggang', gong: 1 },
+  propkai3: { in: ['4/4'], s: 'D--Dd-t-T-t-T-t-T-----t-T-t-T-t-T-d-d-DdDdD-d-t-T-d-D-d-d-D-d-d-', label: 'propkai, slow level (sam chan)', chan: 16 },
+  propkai2: { in: ['4/4'], s: 'D--Dd-t-T-t-T-t-T-d-D-d-d-D-d-d-', label: 'propkai, middle level (song chan)', chan: 8 },
+  propkai1: { in: ['4/4'], s: 'D--dD-d--dD-d-Dd', label: 'propkai, fast level (chan dio)', chan: 4 },
+  songmai3: { in: ['4/4'], s: 'D-D-d--tT--tT--tT-d-d-DdD-d-d-Dd', label: 'songmai, slow level', chan: 16 },
+  songmai2: { in: ['4/4'], s: 'D--tTdd-d--tTdd-', label: 'songmai, middle level', chan: 8 },
+  songmai1: { in: ['4/4'], s: 'D--tTdd-', label: 'songmai, fast level', chan: 4 },
+  binalig: { in: ['4/4'], s: 'D...d.d.D...d...', label: 'binalig' },
+  sinulogbagu: { in: ['4/4'], s: 'D...d.D...d.D...d.D...d.D...D.D.', label: 'sinulog, new style' },
+  duyug: { in: ['4/4'], s: 'D.d.D.d.', label: 'duyug' },
+  songlang8: { in: ['4/4'], s: '----------------------------------------T---------------T-------', label: 'song lang, eight-bar phrase' },
+  songlang4: { in: ['4/4'], s: '----------------T-------T-------', label: 'song lang, four-bar phrase' },
+  songlang2: { in: ['4/4'], s: 'T-------T-------', label: 'song lang, short pieces' },
+  jula: { in: ['4/4'], s: 'D.TT..T.D.D.T...', label: 'jula' },
+  sanam: { in: ['4/4'], s: 'D..TD.T.', label: 'sanam' },
+  chongsaliqa: { in: ['10/8e'], s: 'D.T.T.D.T.D.T.T.D.T.', label: 'chong saliqa (5/8)' },
+  aqsaq: { in: ['7/8r'], s: 'D.....D...T.T.D.....D...T.T.D.....D...T.T.D.....D.......', label: 'aqsaq (7/8)' },
+  tombak68: { in: ['6/8'], s: 'D.T.T.D.D.-.', label: 'tombak 6/8' },
+  tombak68b: { in: ['6/8'], s: 'D.ttttD.D.-.', label: 'tombak 6/8, second' },
+  tombak68c: { in: ['6/8'], s: 'D.ttttD.ttD.', label: 'tombak 6/8, third' },
+  tombak68old: { in: ['6/8'], s: 'D.T.T.D.T.-.', label: 'tombak 6/8 of 1912' },
+  zurkhaneh: { in: ['6/8'], s: 'D...t.T.t...T...t.D.t...', label: 'zurkhaneh' },
+  tombak64: { in: ['3/4'], s: 'D...kkkkT.T.t...T.T.t...', label: 'tombak 6/4' },
+  tombak34: { in: ['3/4'], s: 'D...T...T.T.D...T...----', label: 'tombak 3/4' },
+  tombak24: { in: ['4/4'], s: 'D...D.t.T...T.t.', label: 'tombak 2/4' },
+  tombak78: { in: ['7/8r'], s: 'D.....D...t...kkkkkkT...t...', label: 'tombak 7/8' },
 };
 export function timelineMask(name, G, m, len) {
   const out = new Array(len).fill(false);
@@ -176,7 +207,7 @@ export const TUNINGS = {
   slendro: [0, 0, 40, 0, 0, -20, 0, 20, 0, 60, 0, 0],
   pelog: [0, 20, 0, -30, 0, 40, 0, -30, -15, 0, -50, 0],
   thai: [0, 0, -29, 43, -57, 14, 0, -14, 0, -43, 29, -71],
-  shur: [0, 50, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0],
+  shur: [0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
 
 // ---- scale skeleton from a pitch-class profile. Neighbouring alterations of one degree compete, the
@@ -203,7 +234,7 @@ export function skeleton(pc, seed) {
     if (has(q)) { if (keep.has(q) && !keep.has(p)) drop.add(p); else if (!keep.has(q)) drop.add(q); }
   }
   let penta = scale.filter((p) => !drop.has(p));
-  if (penta.length < 4) penta = scale.slice();
+  if (penta.length < 4 || scale.length <= 5) penta = scale.slice();      // a five-note mode is its own core, half-tones and all
   return { scale, color, penta, minor: third === 3, third, fifth };
 }
 
@@ -261,6 +292,8 @@ export const PERC = {
   samul: { clap: [HP, 96, 39], low: ['skins:samul', 60, 64], mid: ['skins:samul', 61, 63], high: ['skins:samul', 62, 60], slap: ['skins:samul', 63, 37], time: ['skins:samul', 64, 80], time2: ['skins:samul', 73, 60], bell: ['skins:samul', 65, 81], gong: ['skins:samul', 66, 52], tick: ['skins:samul', 67, 37], cym: ['skins:samul', 68, 52] },
   luogu: { low: ['skins:luogu', 60, 64], mid: ['skins:luogu', 61, 76], high: ['skins:luogu', 62, 77], slap: ['skins:luogu', 63, 75], time: ['skins:luogu', 64, 80], bell: ['skins:luogu', 65, 55], gong: ['skins:luogu', 66, 52], tick: ['skins:luogu', 67, 75], cym: ['skins:luogu', 68, 49], tamb: ['skins:luogu', 70, 55] },
   gamelan: { low: ['skins:sea', 60, 64], mid: ['skins:sea', 61, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 64, 55], bell: ['skins:sea', 65, 80], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 67, 76], cym: ['skins:sea', 68, 49] },
+  bali: { low: ['skins:sea', 60, 64], mid: ['skins:sea', 61, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 64, 55], bell: ['skins:sea', 65, 80], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 67, 76], cym: ['skins:sea', 68, 49] },
+  songlang: { mid: [HP, 83, 75], time: [HP, 83, 75] },
   thai: { low: ['skins:sea', 77, 64], mid: ['skins:sea', 78, 63], high: ['skins:sea', 81, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 75, 80], bell: ['skins:sea', 74, 81], gong: ['skins:sea', 66, 52], tick: ['skins:sea', 75, 80], cym: ['skins:sea', 68, 49] },
   kulintang: { low: ['skins:sea', 79, 64], mid: ['skins:sea', 80, 63], high: ['skins:sea', 62, 60], slap: ['skins:sea', 63, 62], time: ['skins:sea', 76, 56], bell: ['skins:sea', 76, 56], gong: ['skins:sea', 66, 52], gong2: ['skins:sea', 71, 81], tick: ['skins:sea', 76, 56] },
   carnatic: { clap: [HP, 96, 39], low: ['skins:carnatic', 60, 64], mid: ['skins:carnatic', 61, 63], high: ['skins:carnatic', 62, 60], slap: ['skins:carnatic', 63, 62], time: ['skins:carnatic', 64, 76], time2: ['skins:carnatic', 73, 77], bell: ['skins:carnatic', 65, 81], tick: ['skins:carnatic', 67, 80], tamb: ['skins:carnatic', 70, 54], shake: ['skins:carnatic', 69, 54] },
@@ -281,6 +314,7 @@ export const PERC = {
 // Tibetan drum goes with the cymbals, and the court's great drum is a different one from its small drum's strokes
 const STROKES = { D: [['low', 0.94]], B: [['low', 0.9], ['mid', 0.8]], d: [['low', 0.66]], T: [['mid', 0.84]], t: [['mid', 0.56]], k: [['high', 0.46]] };
 const ON_SET = {
+  thai: { D: [['low', 0.9]], B: [['low', 0.86], ['high', 0.7]], d: [['high', 0.7]], T: [['mid', 0.8]], t: [['mid', 0.52]], k: [['high', 0.36]] },
   samul: { D: [['mid', 0.92], ['high', 0.8]], B: [['mid', 0.92], ['high', 0.8]], d: [['mid', 0.74]], T: [['high', 0.86]], t: [['high', 0.56]], k: [['slap', 0.36]] },
   carnatic: { D: [['low', 0.9]], B: [['low', 0.86], ['high', 0.8]], d: [['low', 0.6]], T: [['high', 0.8]], t: [['slap', 0.54]], k: [['slap', 0.34]] },
   luogu: { D: [['gong', 0.8]], B: [['gong', 0.8], ['bell', 0.6]], d: [['low', 0.7]], T: [['bell', 0.72]], t: [['time', 0.62]], k: [['high', 0.5]] },

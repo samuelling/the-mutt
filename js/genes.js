@@ -72,6 +72,12 @@ const G = [
   ['pBell', 'drums', 'n', 0, 0, 1, 'Bell on the beats'],
   ['pHand', 'drums', 'n', 0, 0, 1, 'Hand-drum chatter'],
   ['hand', 'drums', 'cat', { none: 1 }, 0, 0, 'Hand-drum cycle (maqsum, chaal, keherwa ...)'],
+  ['fSolo', 'form', 'n', 0, 0, 1, 'The lead opens alone, before the beat (alap, rao, buka)'],
+  ['fTutti', 'form', 'n', 0, 0, 1, 'The whole band opens in one rhythm'],
+  ['fGear', 'form', 'n', 0, 0, 1, 'The second theme is slower (1: at two fifths of the speed)'],
+  ['fRit', 'form', 'n', 0, 0, 1, 'Slows into the last note'],
+  ['mClimb', 'melody', 'n', 0, 0, 1, 'Each new theme lies higher (up a fourth, then an octave)'],
+  ['bHet', 'bass', 'n', 0, 0, 1, 'The bass plays the bones of the tune'],
   ['pLink', 'drums', 'n', 0, 0, 1, 'The full drum cycle plays between the passages, a light time beat under them'],
   ['pClap', 'drums', 'n', 0, 0, 1, 'Hand claps: on two and four, on every beat, on every eighth'],
   ['pColo', 'drums', 'n', 0, 0, 1, 'Gongs mark the cycle: the big one at its end, smaller ones dividing it'],
@@ -223,7 +229,7 @@ const G = [
   ['kPad', 'timbre', 'n', 0, -8, 8, 'Pad trim (dB)', 1],
 
   // ---- form
-  ['fArch', 'form', 'cat', { song: 1 }, 0, 0, 'Layout (song, track, jam, 32-bar, dance tune, through-composed)'],
+  ['fArch', 'form', 'cat', { song: 1 }, 0, 0, 'Layout (song, track, jam, 32-bar, dance tune, through-composed, suite)'],
   ['fPhrase', 'form', 'log', 8, 4, 16, 'Section length (bars)'],
   ['fMinutes', 'form', 'n', 2.2, 1, 4, 'Length (minutes)'],
   ['fThemes', 'form', 'n', 2, 1, 3, 'Number of themes'],
@@ -299,7 +305,9 @@ export const SCALES = {
   slendro: sc([0, 2, 5, 7, 9]),
   pelog7: sc([0, 1, 3, 7, 8], { 5: 0.35, 10: 0.35 }),
   thai: sc([0, 2, 4, 7, 9], { 5: 0.35, 11: 0.35 }),
-  oan: sc([0, 3, 5, 7, 10], { 8: 0.3 }),
+  oan: sc([0, 4, 5, 7, 9], { 3: 0.3, 6: 0.3 }),
+  pelogbarang: sc([0, 2, 5, 7, 11]),          // the barang set from tone 6 and the nem set from tone 2, on the pelog tuning
+  pelognem: sc([0, 1, 5, 7, 11]),
   shur: sc([0, 1, 3, 5, 7, 8, 10]),
   chromatic: sc([0, 2, 3, 5, 7, 8, 10], { 1: 0.4, 4: 0.4, 6: 0.4, 9: 0.4, 11: 0.4 }),
 };

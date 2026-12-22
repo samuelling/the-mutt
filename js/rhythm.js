@@ -12,7 +12,8 @@ export const swung = (G) => clamp((G.sw8 - 0.5) / 0.12);
 const TIER_MIN = 0.1;      // a gene at or below this never recruits a syncopation
 
 // the named hand-drum cycle a song plays, drawn once among those that fit its meter
-export function cycleFor(S, G) {
+export function cycleFor(S, G) { const c = cycleOf(S, G); return c ? c.s : null; }
+export function cycleOf(S, G) {
   const fit = {};
   for (const [k, w] of Object.entries(G.hand || {})) if (k === 'none' || (CYCLES[k] && CYCLES[k].in.includes(S.m.id))) fit[k] = w;
   let name = pickMap(S.seed, ['hand'], fit);
@@ -24,8 +25,15 @@ export function cycleFor(S, G) {
     got.sort((a, b) => list.indexOf(a) - list.indexOf(b));
     name = got[Math.min(got.length - 1, Math.floor(got.length * (S.at || 0)))];
   }
-  const c = CYCLES[name];
-  return c ? c.s : null;
+  return CYCLES[name] || null;
+}
+
+// whether the hanging gongs mark the cycle, and how many steps it has: a drum cycle that belongs to a gong form brings its own length
+export const coloOn = (S, G) => !(S.percSet === 'gagaku' && G.pHand > 0.05 && cycleOf(S, G)) && G.pColo > 0.12 + 0.55 * u(S.seed, 'pon', S.sec.theme, 'colo');
+export function gongLen(S, G) {
+  const c = G.pHand > 0.05 ? cycleOf(S, G) : null;
+  if (c && c.gong) return c.s.length;
+  return S.m.steps * [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G.cycle)) < Math.abs(Math.log(a / G.cycle)) ? b : a));
 }
 
 // Realized kick pattern for one two-bar cell (the bass reads it too).
@@ -200,7 +208,7 @@ export function drumCell(S, c, G, TL, kick) {
     const ph = (voice, i, vel, frac = 0) => { if (P[voice]) out.push({ voice, i, vel: vel * q, track: 'perc', frac }); };
     const on = (gene, name) => gene > 0.12 + 0.55 * u(seed, 'pon', T, name);
     const shaker = on(G.pShaker, 'shk'), tamb = on(G.pTamb, 'tmb'), bell = on(G.pBell, 'bell'), conga = on(G.pConga, 'cng');
-    let cyc = G.pHand > 0.05 ? cycleFor(S, G) : null;
+    const cycO = G.pHand > 0.05 ? cycleOf(S, G) : null, cyc = cycO ? cycO.s : null, ching = set === 'thai' && cycO && cycO.chan;
     // opera gongs and village shawm bands play out between the sung passages and only mark the time under them
     const under = cyc && G.pLink > 0.05 + 0.9 * u(seed, 'plink') && sec.layers.lead > 0;
     const clapOn = P.clap && G.pClap > 0.05 + 0.5 * u(seed, 'pclap'), clapD = G.pClap * (0.6 + 0.6 * E);
@@ -210,6 +218,9 @@ export function drumCell(S, c, G, TL, kick) {
       if (shaker) { if (G.pShaker > 0.55 || lvl <= 2) ph(lvl % 2 === 0 || !P.shake2 ? 'shake' : 'shake2', i, lvl === 2 ? 0.75 : lvl === 3 ? 0.42 : 0.6); }
       if (clapOn && (clapD > 0.85 ? lvl <= 2 : clapD > 0.45 ? lvl <= 1 : m.back[s])) ph('clap', i, lvl <= 1 ? 0.72 : 0.5);
       if (set === 'gagaku' && cyc && s === 0) ph('bell', i, 0.6);          // the small gong is on every downbeat
+      // the small Thai cymbals: ringing and damped strokes in turn, the damped one where the unit ends, and closer together at each quicker level
+      if (ching && i % ching === 0) ph('time', i, 0.8); else if (ching && i % ching === ching / 2) ph('bell', i, 0.66);
+      if (set === 'kulintang' && 'DB'.includes(cyc ? cyc[(c * L2 + i) % cyc.length] : '-')) ph('time', i, 0.74);      // the babandil marks the mode's accents
       if (under) { if (s === 0) ph(P.tick ? 'tick' : 'mid', i, 0.62); else if (lvl <= 1) ph('high', i, 0.4); }
       else if (cyc) {
         // the drum plays its cycle whole; the empty places are filled lightly, more as the section rises
@@ -221,8 +232,8 @@ export function drumCell(S, c, G, TL, kick) {
         else if (tamb && (x === 'T' || x === 'D' || x === 'B' || (G.pTamb > 0.7 && lvl <= 2))) ph('tamb', i, x === 'T' ? 0.78 : x === 'D' || x === 'B' ? 0.6 : 0.4);
       }
       if (tamb && !cyc && (m.back[s] || (G.pTamb > 0.7 && lvl === 2))) ph('tamb', i, m.back[s] ? 0.8 : 0.45);
-      if (G.pEuc > u(seed, 'ptl', T) * 0.8) { if (TL[i]) ph('time', i, 0.8); else if (m.id === 'buleria') ph('time', i, 0.3); }      // palmas mark all twelve counts, the accents louder
-      if (bell && lvl <= 1) ph('bell', i, s === 0 ? 0.8 : 0.62);
+      if (!ching && !(set === 'kulintang' && cyc) && G.pEuc > u(seed, 'ptl', T) * 0.8) { if (TL[i]) ph('time', i, 0.8); else if (m.id === 'buleria') ph('time', i, 0.3); }      // palmas mark all twelve counts, the accents louder
+      if (bell && !ching && lvl <= 1) ph('bell', i, s === 0 ? 0.8 : 0.62);
       if (conga && m.fine) {
         // tumbao: slap on the backbeat, open tones on the last beat and its offbeat, soft touches between
         const g = m.grp[s], lastG = g === m.ng - 1;
@@ -241,15 +252,20 @@ export function drumCell(S, c, G, TL, kick) {
     }
     // colotomic punctuation (gamelan, gagaku, the Korean jing, the Chinese big gong): the cycle is cut in halves and
     // quarters, and each cut has its own gong; the biggest gong closes the cycle, which is also where the next begins
-    const colo = !(set === 'gagaku' && cyc) && G.pColo > 0.12 + 0.55 * u(seed, 'pon', T, 'colo');
+    const colo = coloOn(S, G);
     if (colo) {
-      const C = [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G.cycle)) < Math.abs(Math.log(a / G.cycle)) ? b : a)), Lc = C * N;
+      const Lc = gongLen(S, G);
       const at = new Map();
       // a low share of this gene is the big gong alone, closing the cycle
       const fine = G.pColo > 0.35 && set !== 'samul';
-      if (fine && set !== 'luogu') for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
-      if (fine) for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
-      if (fine) for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
+      if (fine && set === 'bali') {
+        // Bali: a kettle keeps every beat, the middle gong falls at the quarters and the small one halfway
+        for (let q = 0; q < Lc; q++) if (m.lvl[q % N] <= 1) at.set(q, ['tick', 0.5]);
+        at.set(Lc / 4, ['gong2', 0.74]); at.set((3 * Lc) / 4, ['gong2', 0.74]); at.set(Lc / 2, ['bell', 0.7]);
+      }
+      if (fine && set !== 'luogu' && set !== 'bali') for (let k = 0; k < 8; k++) { const q = Math.round(((2 * k + 1) * Lc) / 16); at.set(q, ['tick', 0.5]); }
+      if (fine && set !== 'bali') for (let k = 1; k < 4; k++) at.set(Math.round(((2 * k + 1) * Lc) / 8), ['gong2', 0.68]);
+      if (fine && set !== 'bali') for (let k = 1; k < 4; k++) at.set(Math.round((k * Lc) / 4), ['bell', 0.74]);
       at.set(0, ['gong', 0.92]);
       for (let i = 0; i < len; i++) { const x = at.get((c * 2 * N + i) % Lc); if (x) ph(x[0], i, x[1]); }
     } else if (P.gong && !(set === 'gagaku' && cyc) && G.pColo > 0.05 && c === 0 && (sec.index === 0 || sec.crash)) ph('gong', 0, 0.8);

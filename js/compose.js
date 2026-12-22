@@ -8,7 +8,7 @@ import { GENRE } from './genres.js';
 import { genomeAt, GROUP_IDS } from './blend.js';
 import { buildForm } from './form.js';
 import { progression } from './harmony.js';
-import { kickMap, timelineFor, drumCell } from './rhythm.js';
+import { kickMap, timelineFor, drumCell, coloOn } from './rhythm.js';
 import { bassSection, compSection, padSection, leadSection } from './lines.js';
 import { nameSong } from './names.js';
 
@@ -33,6 +33,7 @@ export function compose(patch) {
   const gAt = (bar, secKey) => { const k = bar + '|' + secKey; let v = cache.get(k); if (!v) { v = genomeAt(patch, bar, totalBars, secKey); cache.set(k, v); } return v; };
   const track = (role, inst, extra = {}) => { const id = role + '|' + inst; if (!tracks[id]) tracks[id] = { id, role, inst, ...extra }; return id; };
 
+  let endGong = null;
   for (const sec of form.sections) {
     const si = sec.index, here = gAt(sec.bar, si), Gs = here.G;
     // a style that has whole scales to choose from (a suite in minor, a song in another maqam) draws one for the song
@@ -79,6 +80,18 @@ export function compose(patch) {
       events.push(e);
     };
 
+    if (sec.tutti) {
+      // everyone in one rhythm: the tune's own, with the drums and cymbals on every stroke
+      const L = leadSection(S).filter((o) => !o.grace), P = percSet && PERC[percSet];
+      const lead = track('lead', inst.lead), others = [['comp', on.comp, 0], ['pad', on.pad, -12], ['bass', on.bass, -24]].filter((x) => x[1]);
+      for (const o of L) {
+        const v = Math.min(1, o.vel + 0.12);
+        put('lead', lead, o.a, { ...o, vel: v });
+        for (const [role, , up] of others) { let nn = o.note + up; while (role === 'bass' && nn > 55) nn -= 12; put(role, track(role, inst[role]), o.a, { ...o, note: nn, vel: v }); }
+        if (on.perc) for (const x of ['low', 'cym']) if (P[x]) { const [kit, pad, gm] = P[x]; put('perc', track('perc', kit, { set: percSet }), o.a, { voice: x, note: pad, gm, vel: x === 'low' ? 0.8 : 0.6, frac: o.frac, len: 1 }); }
+        if (on.drums) put('drums', track('drums', inst.drums), o.a, { voice: 'kick', note: KIT.kick, vel: 0.85, frac: o.frac, len: 1 });
+      }
+    } else {
     if (on.drums || on.perc) {
       const dTr = on.drums ? track('drums', inst.drums) : null;
       for (let c = 0; c * 2 < sec.bars; c++) {
@@ -94,9 +107,11 @@ export function compose(patch) {
     if (on.comp) { const tr = track('comp', inst.comp); for (const o of compSection(S)) put('comp', tr, o.a, o); }
     if (on.pad) { const tr = track('pad', inst.pad); for (const o of padSection(S)) put('pad', tr, o.a, o, 0.3); }
     if (on.lead) { const tr = track('lead', inst.lead); for (const o of leadSection(S)) put('lead', tr, o.a, o); }
+    }
+    if (sec === form.sections[form.sections.length - 1] && on.perc && PERC[percSet].gong) endGong = coloOn(S, Gs) ? PERC[percSet].gong : null;
 
     sections.push({
-      index: si, name: sec.name, role: sec.role, theme: th, bar: sec.bar, bars: sec.bars, beat0, energy: sec.energy, on, lift: sec.lift || 0, fade: !!sec.fade,
+      index: si, name: sec.name, role: sec.role, theme: th, bar: sec.bar, bars: sec.bars, beat0, energy: sec.energy, on, lift: sec.lift || 0, fade: !!sec.fade, free: !!sec.free, tutti: !!sec.tutti, rate: sec.rate || 1,
       chords: S.chords.map((c) => ({ step: c.step, len: c.len, name: chordName(c.c, keyS), rn: roman(c.c) })),
       W: here.W, inst: { ...inst, perc: percSet }, scale: scaleLabel(sk), timeline: S.tl(0).name,
       fx: { rev: Gs.xRev, delay: Gs.xDelay, drive: Gs.xDrive, lofi: Gs.xLofi, pump: Gs.xPump, bright: Gs.xBright, tilt: Gs.kTilt },
@@ -108,6 +123,8 @@ export function compose(patch) {
 
   // a last chord to land on, unless the song fades
   const endBeat = totalBars * m.beats, last = sections[sections.length - 1];
+  // music counted by gongs ends on the great gong
+  if (endGong && last && !last.fade) events.push({ t: endBeat, d: 3, n: endGong[1], v: 0.92, tr: track('perc', endGong[0], { set: last.inst.perc }), gm: endGong[2] });
   if (last && !last.fade) {
     const tr = Object.values(tracks);
     const kTr = tr.find((x) => x.role === 'drums' && x.id === 'drums|' + last.inst.drums), bTr = tr.find((x) => x.id === 'bass|' + last.inst.bass), cTr = tr.find((x) => x.id === 'comp|' + last.inst.comp) || tr.find((x) => x.id === 'pad|' + last.inst.pad);
@@ -136,21 +153,30 @@ export function compose(patch) {
     const w = (t) => A * (0.6 * Math.sin((6.2832 * t) / 9 + p1) + 0.4 * Math.sin((6.2832 * t) / 14 + p2)) - A * (0.6 * Math.sin(p1) + 0.4 * Math.sin(p2));
     // a tabla or janggu cycle has a pulse to keep: the stretching belongs to the part before it comes in
     const cyc = Object.entries(base.hand || {}).some(([k, v]) => k !== 'none' && v > (base.hand.none || 0)) && base.pHand > 0.05;
-    const mids = sections.map((s) => [s.beat0, cyc && s.on.perc ? 0.2 : 1]), slope = 2 * m.beats;
+    const mids = sections.map((s) => [s.beat0, cyc && s.on.perc && !s.free ? 0.2 : 1]), slope = 2 * m.beats;
     const env = (t) => { let k = 0; while (k + 1 < mids.length && mids[k + 1][0] <= t) k++; const a = mids[Math.max(0, k - 1)][1], b = mids[k][1]; return a + (b - a) * clamp((t - mids[k][0]) / slope); };
     for (const e of events) { const t1 = e.t + w(e.t) * env(e.t), t2 = e.t + e.d + w(e.t + e.d) * env(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
   }
   // speeding up. Many traditions start slow and end fast (a sanjo, a raga, a qawwali), so the beats themselves are laid out
   // on a curve: the first at about half the tempo and the last at one and a half when the gene is 1. Everything downstream
   // still counts in even beats of the song's tempo; tempoMap says which bar fell where, for the bar counter and the MIDI file.
+  // A section may have a speed of its own (rate), and fRit slows the last bars into the final note.
   let tempoMap = null, endAt = endBeat;
-  if (base.accel > 0.02) {
-    const R = 1 + 2 * base.accel, s0 = 2 / (1 + R), s1 = (2 * R) / (1 + R), pts = [0];
-    for (let b = 0; b < totalBars; b++) pts.push(pts[b] + m.beats / (s0 + ((s1 - s0) * (b + 0.5)) / totalBars));
+  const rit = last && !last.fade ? base.fRit : 0;
+  if (base.accel > 0.02 || rit > 0.05 || sections.some((x) => x.rate !== 1)) {
+    const R = 1 + 2 * (base.accel > 0.02 ? base.accel : 0), s0 = 2 / (1 + R), s1 = (2 * R) / (1 + R), pts = [0], SLOW = [0.55, 0.36, 0.2, 0.08];
+    let lo = 9, hi = 0, k = 0;
+    for (let b = 0; b < totalBars; b++) {
+      while (k + 1 < sections.length && sections[k + 1].bar <= b) k++;
+      const v = (s0 + ((s1 - s0) * (b + 0.5)) / totalBars) * sections[k].rate;
+      const e0 = (s0 + ((s1 - s0) * b) / totalBars) * sections[k].rate, e1 = (s0 + ((s1 - s0) * (b + 1)) / totalBars) * sections[k].rate;
+      lo = Math.min(lo, e0); hi = Math.max(hi, e1);
+      pts.push(pts[b] + m.beats / (v * (1 - rit * (SLOW[totalBars - 1 - b] || 0))));
+    }
     const W = (t) => { const x = t / m.beats, b = Math.min(totalBars - 1, Math.max(0, Math.floor(x))); return pts[b] + (x - b) * (pts[b + 1] - pts[b]); };
     for (const e of events) { const t1 = W(e.t), t2 = W(e.t + e.d); e.t = t1; e.d = Math.max(0.03, t2 - t1); }
     for (const s of sections) { s.len = W(s.beat0 + s.bars * m.beats) - W(s.beat0); s.beat0 = W(s.beat0); }
-    endAt = W(endBeat); tempoMap = { bars: pts, from: Math.round(bpm * s0), to: Math.round(bpm * s1) };
+    endAt = W(endBeat); tempoMap = { bars: pts, from: Math.round(bpm * lo), to: Math.round(bpm * hi) };
   }
 
   // a note ends before the same instrument strikes the same pitch again, so the old note's release can never land

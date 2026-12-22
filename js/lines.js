@@ -1,7 +1,7 @@
 // The pitched parts: bass, comping (chords), pad and lead. Same principle as the drums: a probability per
 // step from the genes, fixed random numbers per theme, stable choices for pitch.
 import { u, pick, clamp, lerp } from './rng.js';
-import { rec, swung } from './rhythm.js';
+import { rec, swung, gongLen } from './rhythm.js';
 import { tonesOf } from './harmony.js';
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
@@ -23,6 +23,7 @@ export function bassSection(S) {
   const floor = 28 + Math.round(G0.bReg * 10);
   const rootMidi = (pc) => { let nn = floor + mod12(key + pc - floor); if (nn > floor + 9 && nn - 12 >= 26) nn -= 12; return nn; };
   if (G0.bColo > 0.15 + 0.7 * u(seed, 'bcolo', T)) return coloBass(S, rootMidi, floor);
+  if (G0.bHet > 0.05 + 0.9 * u(seed, 'bhet', T)) return coreBass(S, floor);
   const pedal = G0.bPedal > 0.15 + 0.7 * u(seed, 'ped', T);
   const E = sec.energy;
   const alt = G0.bAlt > 0.05 + 0.9 * u(seed, 'balt', T);
@@ -100,7 +101,7 @@ export function bassSection(S) {
 // the bass as hanging gongs: the deepest at the cycle's end, the next ones on its quarters and between them
 function coloBass(S, rootMidi, floor) {
   const { m, sec, chords } = S, N = m.steps, total = sec.bars * N, CI = chordIndex(chords), G0 = S.G(0);
-  const C = [1, 2, 4, 8].reduce((a, b) => (Math.abs(Math.log(b / G0.cycle)) < Math.abs(Math.log(a / G0.cycle)) ? b : a)), Lc = C * N;
+  const Lc = gongLen(S, G0);
   const out = [], marks = new Map();
   for (let k = 1; k < 4; k++) marks.set(Math.round(((2 * k + 1) * Lc) / 8), 'kempul');
   for (let k = 1; k < 4; k++) marks.set(Math.round((k * Lc) / 4), 'kenong');
@@ -111,6 +112,22 @@ function coloBass(S, rootMidi, floor) {
     const note = kind === 'gong' ? R : kind === 'kenong' ? R + 12 + (Math.floor((a % Lc) / (Lc / 4)) === 2 ? ch.fifth - 12 : 0) : R + (ch.fifth || 7);
     const len = Math.min(total - a, kind === 'gong' ? Lc / 2 : Lc / 8);
     out.push({ a, len: Math.max(1, len), note: Math.max(26, note), vel: kind === 'gong' ? 0.9 : kind === 'kenong' ? 0.72 : 0.62 });
+  }
+  return out;
+}
+
+// the lowest instrument plays the bones of the tune, one note to a beat, as the large Thai gong circle does
+function coreBass(S, floor) {
+  const { m, sec } = S, N = m.steps, total = sec.bars * N, out = [];
+  const lead = leadSection(S).filter((o) => !o.grace).sort((x, y) => x.a - y.a);
+  let j = 0, cur = null;
+  for (let a = 0; a < total; a++) {
+    while (j < lead.length && lead[j].a <= a) cur = lead[j++];
+    if (m.pos[a % N] !== 0 || !cur) continue;
+    let note = cur.note; while (note > floor + 21) note -= 12;
+    const L = m.len[a % N] * 0.95, p = out[out.length - 1];
+    if (p && p.src === cur && p.a + p.len > a - 1.5) { p.len = a + L - p.a; continue; }
+    out.push({ a, len: L, note, vel: a % N === 0 ? 0.82 : 0.7, src: cur });
   }
   return out;
 }
@@ -289,7 +306,8 @@ export function leadSection(S) {
   // the ladder: every scale note across the playable range
   const ladder = [], isPenta = [];
   for (let nn = 36; nn <= 98; nn++) { const pc = mod12(nn - key); if (sk.scale.includes(pc)) { ladder.push(nn); isPenta.push(sk.penta.includes(pc)); } }
-  const centerNote = 69 + Math.round((G0.mReg - 0.5) * 22);
+  const climb = G0.mClimb > 0.05 ? Math.round(G0.mClimb * ({ B: 5, C: 12 }[T] || 0)) : 0;      // a new theme, a higher place on the neck
+  const centerNote = 69 + Math.round((G0.mReg - 0.5) * 22) + climb;
   const span = 3 + Math.round(G0.mRange * 7);
   const nearest = (nn) => { let b = 0; ladder.forEach((x, i) => { if (Math.abs(x - nn) < Math.abs(ladder[b] - nn)) b = i; }); return b; };
   const cIdx = nearest(centerNote), lo = Math.max(0, cIdx - span), hi = Math.min(ladder.length - 1, cIdx + span);

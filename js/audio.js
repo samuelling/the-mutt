@@ -4,12 +4,13 @@
 import { LEVELS as LEVELS16 } from './levels.js';
 import { LEVELS as LEVELS_STUDIO } from './levels_studio.js';
 import { sixteen } from './sixteen.js';
+import { recorded } from './recorded.js';
 import { mulberry } from './rng.js';
 
 export const SR = 48000;
 // The band plays through the 16-bit console sampler (instruments/spc.js, mapped by js/sixteen.js). The instruments
-// it was sampled from are still here and can be heard with ?sound=studio in the address; tools/spc_render.cjs uses
-// that to make the bank. Their mix is no longer looked after.
+// it was sampled from are still here (?sound=studio&models; tools/spc_render.cjs uses that to make the bank). The Studio
+// sound itself plays recordings wherever js/recorded.js has one, and models for what is a synthesizer anyway.
 import { SOUND } from './sound.js';
 export { SOUND };
 const LOOKAHEAD = 0.32;                                       // seconds of notes handed to the instruments ahead of time
@@ -52,6 +53,23 @@ function paramsFor(def, id, preset) {
   return { ...out, ...(p[preset] || p[Object.keys(p)[0]] || {}) };
 }
 
+// An instrument that runs in an audio worklet is not gone when it is disconnected: its processor says "keep me" for ever,
+// and goes on computing silence. One song never notices, but the radio (js/radio.js) goes through hundreds of instruments an
+// hour. So every processor registered on a context learns one more message, 'end', and the nodes an instrument makes are
+// noted so that they can be sent it.
+const MORTAL = `const reg = registerProcessor;
+globalThis.registerProcessor = (name, C) => reg(name, class extends C {
+  constructor(o) { super(o); this.port.addEventListener('message', (e) => { if (e.data === 'end') this.ended = true; }); }
+  process(a, b, c) { return this.ended ? false : super.process(a, b, c); }
+});`;
+const made = [];
+if (typeof AudioWorkletNode !== 'undefined') { const Node = AudioWorkletNode; globalThis.AudioWorkletNode = class extends Node { constructor(...a) { super(...a); made.push(this); } }; }
+const mortal = new WeakMap();
+function prepare(ctx) {
+  if (!mortal.has(ctx)) { const url = URL.createObjectURL(new Blob([MORTAL], { type: 'text/javascript' })); mortal.set(ctx, (ctx.audioWorklet ? ctx.audioWorklet.addModule(url).catch(() => {}) : Promise.resolve())); }
+  return mortal.get(ctx);
+}
+
 function impulse(ctx, seconds) {
   const sr = ctx.sampleRate, n = Math.floor(sr * seconds), buf = ctx.createBuffer(2, n, sr);
   for (let ch = 0; ch < 2; ch++) {
@@ -80,7 +98,8 @@ function crushCurve(levels) {
 // One Rig per AudioContext per song family: tracks (instrument instances), role buses, effects, master.
 export class Rig {
   constructor(ctx, { offline = false } = {}) {
-    this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.bpm = 120; this.t0 = 0;
+    this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.coming = new Set(); this.held = new Map();      // held: how many tracks play each loaded set
+    this.bpm = 120; this.t0 = 0;
     this.sound = SOUND;                                            // a rig plays one band for its whole life (js/sound.js)
     const c = ctx;
     this.master = c.createGain(); this.master.gain.value = 0.95; this.fader = c.createGain();
@@ -133,41 +152,51 @@ export class Rig {
     this.env = { audioTime: (ms) => ms / 1000, roomTime: (t) => t * 1000, bpm: () => this.bpm, beatAt: (ms) => (ms / 1000 - this.t0) * this.bpm / 60, timeOf: (beat) => (this.t0 + beat * 60 / this.bpm) * 1000 };
   }
 
-  // make sure every track of the song has a live instrument; returns when all are ready
-  async ensure(song, onProgress) {
+  // the tempo, meter and tuning of the song about to play
+  use(song, t = null) {
     this.bpm = song.bpm; this.barBeats = song.beatsPerBar || 4; this.tuning = song.tuning ? song.tuning.cents : null;
-    this.dly.delayTime.value = Math.min(1.9, 0.75 * 60 / song.bpm);
-    const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id));
+    const d = Math.min(1.9, 0.75 * 60 / song.bpm);
+    if (t === null) this.dly.delayTime.value = d; else this.dly.delayTime.setTargetAtTime(d, t, 0.15);
+  }
+  // make sure every track of the song has a live instrument; returns when all are ready. ahead: it plays later, so only load
+  async ensure(song, onProgress, ahead = false) {
+    if (!ahead) this.use(song);
+    await prepare(this.ctx);
+    const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id) && !this.coming.has(t.id));
+    want.forEach((t) => this.coming.add(t.id));
     let done = 0;
     await Promise.all(want.map(async (t) => {
       let [id, preset] = t.role === 'perc' && !t.inst.includes(':') ? ['pads', t.inst] : t.inst.split(':');
       let voiced = null;
       const asked = (id === 'pads' ? 'pads' : id) + ':' + preset;                       // levels are kept by the instrument the style asked for
       if (this.sound === '16') { voiced = sixteen(t.role, t.inst); id = 'spc'; preset = voiced.preset; }
+      else { voiced = recorded(t.role, asked, EXTERNAL[id] && !this.offline); if (voiced) { id = 'sampler'; preset = 'piano'; } }   // js/recorded.js: a recording where there is one
       if (EXTERNAL[id] && this.offline) [id, preset] = EXTERNAL[id].offline(preset);   // their hands run on a live clock
-      let def, inst = null;
+      let def, inst = null, key = null;
       try {
         def = await loadDef(id);
         const params = voiced ? { ...paramsFor(def, id, preset), ...voiced.params } : paramsFor(def, id, preset);
         if (def.init) {
           let m = inited.get(this.ctx); if (!m) { m = new Map(); inited.set(this.ctx, m); }
-          const k = id + (id === 'pads' || def.perPreset ? ':' + preset : '');
+          const k = id + (id === 'pads' || def.perPreset ? ':' + preset + ':' + (params.set || '') + ':' + (params.desk || '') : '');
+          key = k; this.held.set(k, (this.held.get(k) || 0) + 1);
           if (!m.has(k)) m.set(k, Promise.resolve(def.init(this.ctx, params)));
           await m.get(k);
         }
         const g = this.ctx.createGain();
-        const lk = this.sound === '16' ? asked : (id === 'pads' ? 'pads' : id) + ':' + preset, LEVELS = this.sound === '16' ? LEVELS16 : LEVELS_STUDIO;
+        const lk = voiced && this.sound !== '16' && EXTERNAL[asked.split(':')[0]] ? 'rec:' + asked : voiced ? asked : (id === 'pads' ? 'pads' : id) + ':' + preset, LEVELS = this.sound === '16' ? LEVELS16 : LEVELS_STUDIO;
         g.gain.value = (LEVELS[t.role + '|' + lk] ?? LEVELS[lk] ?? 1);           // a part's own trim where it has one (tools/calibrate.cjs)
         g.connect(this.bus[t.role].g);
         // every instrument passes a 24 Hz high-pass on its way in: several models leave a standing offset while a
         // note sounds (an electric piano's pickup, a pulse wave), which eats headroom and thumps at note edges
         const dcb = this.ctx.createBiquadFilter(); dcb.type = 'highpass'; dcb.frequency.value = 24; dcb.Q.value = 0.707; dcb.connect(g);
-        inst = def.create(this.ctx, dcb, params, this.env);
-        this.tracks.set(t.id, { inst, g, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', micro: !!def.micro, id, preset });
+        made.length = 0; inst = def.create(this.ctx, dcb, params, this.env);
+        this.tracks.set(t.id, { inst, g, nodes: made.splice(0), key, def, params, role: t.role, drums: !!def.drums || t.role === 'drums' || t.role === 'perc', micro: !!def.micro, id, preset });
       } catch (e) {
         console.warn('instrument failed', t.inst, e);
         this.tracks.set(t.id, { inst: { noteOn() {}, noteOff() {}, set() {}, allOff() {}, dispose() {} }, role: t.role, failed: true });
       }
+      this.coming.delete(t.id); if (this.gone) this.drop(t.id);      // the rig was let go while this was loading
       onProgress && onProgress(++done, want.length, t.inst);
     }));
   }
@@ -179,7 +208,7 @@ export class Rig {
     const tr = this.tracks.get(e.tr); if (!tr) return null;
     const spb = 60 / this.bpm, t = when + e.t * spb;
     const n = tr.micro && this.tuning ? e.n + this.tuning[e.n % 12] / 100 : e.n;      // non-equal tunings, on instruments that take them
-    tr.inst.noteOn(n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000);
+    tr.inst.noteOn(n, Math.max(1, Math.min(127, Math.round(e.v * 127))), t, t * 1000, e.d * spb);
     let off = null;
     if (!tr.drums) { const tOff = t + Math.max(0.03, e.d * spb); if (deferOff) off = { inst: tr.inst, n, t: tOff }; else tr.inst.noteOff(n, tOff, tOff * 1000); }
     if (tr.role === 'drums' && e.n === 36 && this.pumpDepth > 0.02) {
@@ -215,12 +244,31 @@ export class Rig {
   }
 
   allOff(t, later = false) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } if (!later) { this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); } }
-  dispose() { for (const tr of this.tracks.values()) { try { tr.inst.dispose(); } catch (e) { /* ignore */ } } this.tracks.clear(); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
+  // let an instrument go, and with it the recordings no other instrument here is using
+  drop(id) {
+    const tr = this.tracks.get(id); if (!tr) return;
+    this.tracks.delete(id);
+    try { tr.inst.dispose(); } catch (e) { /* ignore */ }
+    for (const nd of tr.nodes || []) { try { nd.port.postMessage('end'); } catch (e) { /* gone */ } }
+    try { tr.g && tr.g.disconnect(); } catch (e) { /* ignore */ }
+    if (!tr.key) return;
+    const left = this.held.get(tr.key) - 1; this.held.set(tr.key, left);
+    if (left <= 0) { this.held.delete(tr.key); if (tr.def.forget && tr.def.forget(this.ctx, tr.params)) inited.get(this.ctx).delete(tr.key); }
+  }
+  dispose() { this.gone = true; for (const id of [...this.tracks.keys()]) this.drop(id); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
+}
+
+// a tick every 40 ms, from a worker: a page's own timers slow to one a second when it is out of sight. Returns its off switch.
+function ticker(f) {
+  try {
+    const url = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 40)'], { type: 'text/javascript' })), w = new Worker(url);
+    w.onmessage = f; return () => { w.terminate(); URL.revokeObjectURL(url); };
+  } catch (e) { const id = setInterval(f, 40); return () => clearInterval(id); }
 }
 
 // ---- live player with a look-ahead scheduler
 export class Player {
-  constructor() { this.ctx = null; this.rig = null; this.song = null; this.playing = false; this.idx = 0; this.t0 = 0; this.secIdx = -1; this.onTick = null; this.onEnd = null; this.onLoad = null; this.offs = []; this.quietUntil = 0; }
+  constructor() { this.ctx = null; this.rig = null; this.song = null; this.playing = false; this.idx = 0; this.t0 = 0; this.secIdx = -1; this.onTick = null; this.onEnd = null; this.onLoad = null; this.chain = null; this.offs = []; this.quietUntil = 0; }
   async ready() {
     if (!this.ctx) { // 48 kHz on purpose: it is the rate the borrowed instruments are tested at (Tapestry's flute and vibes go silent at 44.1 kHz)
       this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback', sampleRate: SR }); this.rig = new Rig(this.ctx); }
@@ -253,25 +301,62 @@ export class Player {
     this.t0 = start - fromBeat * spb;
     this.rig.t0 = this.t0;
     this.idx = s.events.findIndex((e) => e.t >= fromBeat - 1e-6); if (this.idx < 0) this.idx = s.events.length;
-    this.secIdx = -1; this.playing = true;
-    this.timer = setInterval(() => this.pump(), 40); this.pump();
+    this.secIdx = -1; this.fresh = true; this.playing = true;
+    this.timer = ticker(() => this.pump()); this.pump();
+  }
+  // The radio: next() gives one leg after another and they are played as one piece of music. Two legs are kept in hand, so
+  // the next instruments load while this one plays; one that is late joins in when it arrives.
+  async tune(next) {
+    await this.ready();
+    this.stop(true);
+    const chain = { next, queue: [], used: new Map() }; this.chain = null;
+    const first = next();
+    await this.rig.ensure(first, this.onLoad);
+    this.song = first;
+    await this.play(0);
+    this.chain = chain; this.refill();
+  }
+  refill() {
+    const c = this.chain;
+    while (c && c.queue.length < 2) { const s = c.next(); c.queue.push(s); this.rig.ensure(s, null, true).catch((e) => console.warn(e)); }
+  }
+  // the next leg takes over: its beat 0 is this one's last beat
+  follow() {
+    const c = this.chain, now = this.ctx.currentTime;
+    this.t0 += (this.song.beats * 60) / this.song.bpm; this.song = c.queue.shift(); this.idx = 0; this.secIdx = -1; this.fresh = false;
+    this.rig.use(this.song, this.t0); this.rig.t0 = this.t0;
+    this.refill();
+    // instruments that nothing in hand asks for are let go once their last notes have rung out
+    for (const s of [this.song, ...c.queue]) for (const id in s.tracks) c.used.set(id, now);
+    for (const id of this.rig.tracks.keys()) if (!c.used.has(id)) c.used.set(id, now); else if (now - c.used.get(id) > 12) { this.rig.drop(id); c.used.delete(id); }
   }
   pump() {
     if (!this.playing) return;
-    const s = this.song, spb = 60 / s.bpm, now = this.ctx.currentTime, until = (now + LOOKAHEAD - this.t0) / spb;
+    while (this.chain && this.idx >= this.song.events.length && this.t0 + (this.song.beats * 60) / this.song.bpm < this.ctx.currentTime + this.ahead()) { this.queueNotes(); this.follow(); }
+    this.queueNotes();
+  }
+  queueNotes() {
+    const s = this.song, spb = 60 / s.bpm, now = this.ctx.currentTime, LOOKAHEAD = this.ahead(), until = (now + LOOKAHEAD - this.t0) / spb;
+    this.handed = now + LOOKAHEAD;
     // section mix
     const b = (now - this.t0) / spb;
     let si = 0; for (let i = 0; i < s.sections.length; i++) if (s.sections[i].beat0 <= b + 0.3) si = i;
-    if (si !== this.secIdx) { this.rig.section(s.sections[si], this.t0 + s.sections[si].beat0 * spb, this.secIdx < 0); this.secIdx = si; }
+    if (si !== this.secIdx) { this.rig.section(s.sections[si], this.t0 + s.sections[si].beat0 * spb, this.fresh); this.secIdx = si; this.fresh = false; }
     while (this.idx < s.events.length && s.events[this.idx].t < until) {
       const e = s.events[this.idx++];
-      if (this.t0 + e.t * spb >= now - 0.02) { const off = this.rig.play(e, this.t0, true); if (off) this.offs.push(off); }
+      if (this.t0 + e.t * spb < now - 0.02) continue;
+      const off = this.rig.play(e, this.t0, true); if (!off) continue;
+      // a note still held from the leg before ends before the same key is struck again (inside a song the composer sees to it)
+      if (this.chain) for (const o of this.offs) if (o.inst === off.inst && o.n === off.n) o.t = Math.min(o.t, this.t0 + e.t * spb - 0.01);
+      this.offs.push(off);
     }
     // note ends, posted only as they come due
     if (this.offs.length) this.offs = this.offs.filter((o) => { if (o.t >= now + LOOKAHEAD) return true; o.inst.noteOff(o.n, o.t, o.t * 1000); return false; });
-    this.onTick && this.onTick(b, si);
-    if (b > s.beats + 3 * (s.bpm / 60)) { this.stop(); this.onEnd && this.onEnd(); }
+    this.onTick && this.onTick(Math.max(0, b), si);
+    if (!this.chain && b > s.beats + 3 * (s.bpm / 60)) { this.stop(); this.onEnd && this.onEnd(); }
   }
+  // how far ahead notes are handed over: further when the page is out of sight, where a browser lets it run less often
+  ahead() { return typeof document !== 'undefined' && document.hidden ? 1.3 : LOOKAHEAD; }
   // Silence everything, including notes already handed to the instruments for the next LOOKAHEAD seconds: close
   // the output, release what sounds now, and release again once those queued notes have started. Returns the time
   // the quiet window ends.
@@ -280,7 +365,7 @@ export class Player {
     this.offs = [];
     g.cancelScheduledValues(now); g.setTargetAtTime(0, now, 0.02);
     this.rig.allOff(now);
-    if (this.playing || this.quietUntil > now) { this.quietUntil = Math.max(this.quietUntil, now + LOOKAHEAD + 0.05); this.rig.allOff(this.quietUntil, true); }
+    if (this.playing || this.quietUntil > now) { this.quietUntil = Math.max(this.quietUntil, now + LOOKAHEAD + 0.05, (this.handed || 0) + 0.05); this.rig.allOff(this.quietUntil, true); }
     return Math.max(now, this.quietUntil);
   }
   // The band changed (js/sound.js): a new rig on the same context, and the song carries on from the same beat. The
@@ -290,12 +375,12 @@ export class Player {
     const playing = this.playing, at = this.beat;
     this.stop(true);
     const old = this.rig; this.rig = new Rig(this.ctx); this.song = null;
-    setTimeout(() => old.dispose(), (LOOKAHEAD + 0.5) * 1000);
+    setTimeout(() => old.dispose(), Math.max(0, this.quietUntil - this.ctx.currentTime + 0.5) * 1000);
     if (song) { await this.load(song); if (playing) await this.play(Math.min(at, song.beats - 0.01)); }
   }
   unhush(at) { const g = this.rig.master.gain; g.setTargetAtTime(0.95, Math.max(this.ctx.currentTime, at - 0.02), 0.008); }
   stop(silent) {
-    if (this.timer) clearInterval(this.timer); this.timer = null;
+    if (this.timer) this.timer(); this.timer = null; this.chain = null;
     if (this.rig) this.hush();
     if (this.playing) this.pausedBeat = 0;
     this.playing = false;

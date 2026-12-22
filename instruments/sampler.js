@@ -14,6 +14,13 @@ const PARAMS = [
   { id: 'release', name: 'Release', min: 0.2, max: 4, def: 1 },
   { id: 'mono', name: 'One voice', min: 0, max: 1, def: 0, step: 1 },
   { id: 'vib', name: 'Vibrato on held notes', min: 0, max: 40, def: 0, unit: 'cents' },
+  // how a recorded player is played (sets from tools/build_band.py carry the measurements these use)
+  { id: 'speak', name: 'Speaks within', min: 0.005, max: 0.4, def: 0.03, unit: 's' },
+  { id: 'legato', name: 'Tied notes', min: 0, max: 1, def: 0, step: 1 },
+  { id: 'slide', name: 'Slide between tied notes', min: 0, max: 0.2, def: 0, unit: 's' },
+  { id: 'scoop', name: 'Scoop into a note', min: 0, max: 200, def: 0, unit: 'cents' },
+  { id: 'dyn', name: 'Soft notes darker', min: 0, max: 1, def: 0, step: 1 },
+  { id: 'strum', name: 'Strum', min: 0, max: 30, def: 0, unit: 'ms' },
   { id: 'level', name: 'Level', min: 0, max: 1, def: 0.8, cc: 7 },
 ];
 const P = (set, o = {}) => ({ ...Object.fromEntries(PARAMS.map((p) => [p.id, p.def])), set, ...o });
@@ -117,7 +124,7 @@ function fetchSet(set) {
   if (!raw.has(set)) {
     const p = (async () => {
       const b = new URL(set + '/', BASE), map = await (await fetch(new URL('map.json', b))).json(), files = new Map();
-      const names = map.kind === 'kit' ? Object.values(map.voices).flatMap((v) => v.layers.flatMap((l) => l.files)) : map.zones.flatMap((z) => z.layers.flatMap((l) => l.files));
+      const names = map.kind === 'kit' ? Object.values(map.voices).flatMap((v) => v.layers.flatMap((l) => l.files)) : [...map.zones, ...((map.short && map.short.zones) || [])].flatMap((z) => z.layers.flatMap((l) => l.files));
       await Promise.all(names.map(async (f) => { const r = await fetch(new URL(f, b)); if (!r.ok) throw new Error(r.status + ' ' + f); files.set(f, await r.arrayBuffer()); }));
       return { map, files };
     })();
@@ -135,7 +142,7 @@ function setFor(ctx, set) {
       await Promise.all([...files].map(async ([f, ab]) => bufs.set(f, await ctx.decodeAudioData(ab.slice(0)))));
       const s = { map, bufs };
       if (map.kind === 'kit') { s.byNote = new Map(); for (const [name, v] of Object.entries(map.voices)) for (const n of v.notes) if (!s.byNote.has(n)) s.byNote.set(n, { name, ...v }); }
-      else { s.zones = map.zones.slice().sort((a, b) => a.root - b.root); }
+      else { s.zones = map.zones.slice().sort((a, b) => a.root - b.root); if (map.short) s.short = map.short.zones.slice().sort((a, b) => a.root - b.root); }
       s.ready = true;
       return s;
     })());
@@ -148,6 +155,8 @@ export default {
   blurb: 'Recorded electric and upright bass, a Steinway grand, and acoustic drum kits from rock to brushes, plus the same drums through early PCM drum machines. All CC0.',
   params: PARAMS, presets: PRESETS,
   async init(ctx, params) { const sw = params && SWAP[params.desk]; await Promise.all([setFor(ctx, (params && params.set) || 'piano'), sw ? setFor(ctx, sw).catch(() => null) : null]); },
+  // let a set's recordings go: tens of megabytes once decoded, which adds up over an hour of radio. Asking again loads it again.
+  forget(ctx, params) { const set = (params && params.set) || 'piano', m = decoded.get(ctx); if (m) m.delete(set); raw.delete(set); return true; },
   create(ctx, out, init = {}) {
     const p = { ...PRESETS.piano, ...init };
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = p.tone;
@@ -172,26 +181,34 @@ export default {
       strip.cym = chain([c.tone ? bq('lowpass', c.tone, 0, 0.6) : null]);
     }
     const live = new Set(), byNote = new Map(), hats = new Set();
-    let last = null, rr = 0;
+    let last = null, rr = 0, strumT = -1, strumN = 0;
     const stop = (v, t, tau = 0.015) => { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, tau); v.src.stop(t + tau * 8 + 0.02); } catch (_) { /* gone */ } };
     // vibrato: one slow oscillator bends every held note, coming in after the note has settled, as a finger does
     let vibOsc = null;
     if (p.vib > 0) { vibOsc = ctx.createOscillator(); vibOsc.frequency.value = 5.4; vibOsc.start(); }
-    const play = (buf, rate, gain, t, to = lp, damp = 0, cut = 0) => {
+    // from: seconds into the recording to start at; fadeIn: how long it takes to come in there; loop: [start, end]
+    const play = (buf, rate, gain, t, to = lp, damp = 0, cut = 0, { from = 0, fadeIn = 0, loop = null, bend = 0, bendTime = 0.08 } = {}) => {
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       const g = ctx.createGain(); g.gain.value = gain;
       const at = Math.max(t, ctx.currentTime);
       if (damp > 0) { g.gain.setValueAtTime(gain, at + damp * 0.35); g.gain.setTargetAtTime(0, at + damp * 0.35, damp * 0.4); }
       // cut: a low-pass of this note's own, for a bar struck softly (see mallet)
       const f = cut > 0 ? ctx.createBiquadFilter() : null; if (f) { f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.5; }
-      (f ? src.connect(f) : src).connect(g).connect(to); src.start(at);
+      if (fadeIn > 0 && !damp) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + fadeIn); }
+      if (loop) {
+        src.loop = true; src.loopStart = loop[0]; src.loopEnd = loop[1];
+        // a held note is a breath or a bow running out: it sinks a little for as long as it goes round
+        const db = S.map.fade || 1.2; g.gain.setTargetAtTime(0, at + Math.max(fadeIn, (loop[0] - from) / rate), 8.686 / db);
+      }
+      if (bend) { src.detune.setValueAtTime(bend, at); src.detune.linearRampToValueAtTime(0, at + bendTime); }
+      (f ? src.connect(f) : src).connect(g).connect(to); src.start(at, from);
       const v = { src, g }; live.add(v);
       if (vibOsc) { const vg = ctx.createGain(); vg.gain.value = 0; vg.gain.setValueAtTime(0, at + 0.2); vg.gain.linearRampToValueAtTime(p.vib, at + 0.65); vibOsc.connect(vg); vg.connect(src.detune); v.vg = vg; }
       src.onended = () => { live.delete(v); hats.delete(v); try { g.disconnect(); if (f) f.disconnect(); if (v.vg) { vibOsc.disconnect(v.vg); v.vg.disconnect(); } } catch (_) { /* gone */ } };
       return v;
     };
     return {
-      noteOn(note, vel, t) {
+      noteOn(note, vel, t, room, dur) {
         if (!S) return;
         t = t ?? ctx.currentTime;
         const k = Math.max(1, vel);
@@ -206,25 +223,43 @@ export default {
           if (voice.name === 'ohh') hats.add(v);
           return;
         }
-        const z = S.zones; let zi = 0;
+        // a chord on a strummed instrument: the strings one after another
+        if (p.strum > 0) { if (Math.abs(t - strumT) < 1e-4) strumN++; else { strumT = t; strumN = 0; } t += strumN * p.strum / 1000; }
+        // a note too short to bow or blow is a different stroke, recorded as one
+        const z = S.short && dur > 0 && dur < S.map.short.below ? S.short : S.zones; let zi = 0;
         for (let i = 1; i < z.length; i++) if (Math.abs(z[i].root - note) < Math.abs(z[zi].root - note)) zi = i;
         const zone = z[zi], layer = zone.layers.find((l) => k <= l.top) || zone.layers[zone.layers.length - 1];
         const fi = rr++ % layer.files.length, buf = S.bufs.get(layer.files[fi]); if (!buf) return;
-        const off = layer.cents ? layer.cents[fi] / 100 : 0;
-        if (p.mono >= 0.5 && last) { stop(last, t, 0.012); last = null; }
+        const off = layer.cents ? layer.cents[fi] / 100 : 0, rate = Math.pow(2, (note + p.tune - zone.root - off) / 12);
+        // A recorded bow or breath takes its time to speak (layer.att). It is started up to 50 ms ahead of the beat, and
+        // if that is not enough, from further into the recording, so that it is heard on the beat.
+        const att = layer.att ? layer.att[fi] / rate : 0, late = Math.max(0, att - p.speak);
+        const early = Math.min(late, 0.05, Math.max(0, t - ctx.currentTime - 0.005));
+        const o = { from: (late - early) * rate, fadeIn: late > early ? 0.012 : 0, loop: layer.loop ? layer.loop[fi] : null };
+        // one voice: the last note ends where this one starts. If the two touch and the instrument can tie notes, this
+        // one has no attack of its own: it comes in past its onset as the last one goes, sliding if the player would.
+        const held = last && (last.off == null || last.off > t - 0.03) ? last : null;
+        if (p.mono >= 0.5 && held && held.n !== note) {
+          const tie = p.legato >= 0.5 && Math.abs(held.n - note) < 8 && z === S.zones;
+          stop(held, t - early, tie ? 0.018 : 0.012);
+          if (tie) { o.from = (att + 0.02) * rate; o.fadeIn = 0.03; if (p.slide > 0) { o.bend = Math.max(-300, Math.min(300, (held.n - note) * 100)); o.bendTime = p.slide; } }
+          else if (p.scoop) o.bend = -p.scoop;
+        } else if (p.scoop) o.bend = -p.scoop;
+        if (o.loop && o.from > o.loop[0]) o.from = o.loop[0];
         const prev = byNote.get(note); if (prev) stop(prev, t, 0.02);
         // mallet: a set with one recording per bar has no soft strokes of its own, so a soft note is made from the
         // hard one as a mallet makes it: quieter by more than the usual law, and with the clang above the first
         // overtones taken off (the low-pass opens from 3 to 16 times the note's pitch with the stroke)
         const hz = 440 * Math.pow(2, (note - 69) / 12), m = p.mallet ? k / 127 : 0;
-        const v = play(buf, Math.pow(2, (note + p.tune - zone.root - off) / 12), m ? Math.pow(m, 1.3) : Math.pow(k / layer.top, 0.55), t, lp, 0, m ? Math.min(18000, hz * (3 + 13 * m * m)) : 0);
-        byNote.set(note, v); last = v;
+        const cut = m ? Math.min(18000, hz * (3 + 13 * m * m)) : p.dyn >= 0.5 && zone.layers.length === 1 ? Math.min(20000, 1900 * Math.pow(2, 3.4 * k / 127)) : 0;
+        const v = play(buf, rate, m ? Math.pow(m, 1.3) : Math.pow(k / layer.top, 0.55), t - early, lp, 0, cut, o);
+        v.n = note; v.off = null; byNote.set(note, v); last = v;
       },
       noteOff(note, t) {
         const v = byNote.get(note); if (!v) return;
         byNote.delete(note);
-        stop(v, t ?? ctx.currentTime, Math.max(0.01, ((S && S.map.release) || 0.2) * p.release / 3));
-        if (last === v) last = null;
+        v.off = t ?? ctx.currentTime;
+        stop(v, v.off, Math.max(0.01, ((S && S.map.release) || 0.2) * p.release / 3));
       },
       set(id, value, t) {
         p[id] = value;

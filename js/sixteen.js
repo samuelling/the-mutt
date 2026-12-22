@@ -93,6 +93,8 @@ export function sixteen(role, key) {
     for (const [re, preset, params] of KITS) { const m = re.exec(key); if (m) return { preset: preset || 'kit_' + m[1], params: params || {}, exact: true }; }
     return { preset: FALLBACK.drums, params: {}, exact: false };
   }
+  // a tanpura that holds the ground note for a whole section has to hold it: the plucked sample dies away in seconds
+  if (key === 'pluck:tanpura' && (role === 'bass' || role === 'pad')) return { preset: 'drone', params: {}, exact: true };
   for (const [re, preset, params] of (role === 'bass' ? [...BASS, ...ANY] : ANY)) if (re.test(key)) return { preset, params: params || {}, exact: true };
   return { preset: FALLBACK[role] || 'piano', params: {}, exact: false };
 }

@@ -24,7 +24,7 @@ const PRESETS = {
   bubble: { shape: 0.3, ratio: 1, index: 2.5, indexEnv: 4, fold: 0.2, mode: 0, decay: 0.18, colour: 0.55, reso: 0.6 },
   wood: { shape: 0.8, ratio: 2.25, index: 0.8, indexEnv: 2, fold: 0.15, mode: 0, decay: 0.12, colour: 0.4, reso: 0.15 },
   bass: { shape: 0.6, ratio: 0.5, index: 1.5, indexEnv: 1, fold: 0.4, mode: 1, decay: 0.4, colour: 0.4, reso: 0.25 },
-  drone: { shape: 0.4, ratio: 1.75, index: 2.2, indexEnv: 0, fold: 0.6, mode: 1, decay: 1.5, colour: 0.6, reso: 0.3, level: 0.55 },
+  drone: { shape: 0.4, ratio: 2, index: 1.4, indexEnv: 0, fold: 0.6, mode: 1, decay: 1.5, colour: 0.6, reso: 0.3, level: 0.55 },
 };
 
 const PROC = `

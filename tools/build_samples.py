@@ -780,6 +780,39 @@ def piece(repo: str, folder: str, art: str, mics: dict[str, float], want: int = 
     return dict(repo=repo, layers=layers_of(repo, folder, art, mics, want, rr, top_skip), maxlen=maxlen)
 
 
+def taiko() -> None:
+    """A taiko group. The big drum is a large barrel-sized hand drum of VSCO's played with mallets and with sticks; the smaller
+    drums are its stick strokes and a tight bongo raised in pitch; kane and chappa are a small bell and a pair of cymbals."""
+    G, P1 = 'VSCO 1 Percussion/drums/other/ethnic/giant', 'VSCO 1 Percussion'
+    X = 'VSCO-2-CE'
+    st = [['EthnicLargeSticks_hit_p_1.wav'], ['EthnicLargeSticks_hit_mf_1.wav', 'EthnicLargeSticks_hit_mf_2.wav'], ['EthnicLargeSticks_hit_f_1.wav', 'EthnicLargeSticks_hit_f_2.wav']]
+    bongo = lambda n: voice(V, MEM + '/Bongos', 'BongoH_Hit1' + VR + '_Mid', maxlen=0.5, notes=n)  # noqa: E731
+    cl = P1 + '/varMetal/Cymbals/clash'
+    ag = lambda n, m: voice(V, IDI + '/Agogo Bells', r'Agogo_High_v(?P<v>\d)_rr1_Mid', maxlen=m, notes=n, boost=3, choke='hh')  # noqa: E731
+    vs = {
+        'odaiko': voice(X, G + '/mallet', files=[['EthnicLargeMallet_hit_pp_1.wav'], ['EthnicLargeMallet_hit_mf_1.wav'], ['EthnicLargeMallet_hit_ff_1.wav', 'EthnicLargeMallet_hit_ff_2.wav']], maxlen=2.2, notes=[35, 36, 66]),
+        'nagadoL': voice(X, G + '/sticks', files=st, maxlen=1.4, notes=[41, 43, 45, 60]), 'nagadoM': voice(X, G + '/sticks', files=st, maxlen=1.2, notes=[47]), 'nagadoH': voice(X, G + '/sticks', files=st, maxlen=1.0, notes=[48, 50]),
+        'shime': bongo([38, 40, 61]), 'shimeH': bongo([62]),
+        'ka': voice(X, G, files=[['EthnicLargeStick_rimshot_1.wav', 'EthnicLargeStick_rimshot_2.wav', 'EthnicLargeStick_rimshot_3.wav']], rr=3, maxlen=0.4, notes=[37, 63]),
+        'kaneShort': ag([42, 64], 0.09), 'kane': ag([46, 51, 59, 53, 65], 0.8),
+        'chappaShort': voice(X, cl, files=[['crash_hit_ff_verytight.wav', 'crash_hit_ff_tight.wav']], maxlen=0.18, notes=[39, 44, 70]), 'chappa': voice(X, cl, files=[['crash_hit_pp_loose.wav'], ['crash_hit_mp_loose.wav'], ['crash_hit_ff_loose.wav']], maxlen=1.6, notes=[49, 55, 57, 52, 68]),
+        'wood': voice(X, P1 + '/varWood', files=[['wood_click_mp.wav'], ['wood_click_f.wav', 'wood_click_f2.wav']], maxlen=0.3, notes=[67]), 'bells': voice(X, P1 + '/varMetal/various', files=[['sleighbell1_hit_1.wav', 'sleighbell1_hit_2.wav', 'sleighbell1_hit_3.wav']], rr=3, maxlen=0.4, notes=[69]),
+    }
+    up = {'nagadoL': 3, 'nagadoM': 6, 'nagadoH': 9, 'shime': 4, 'shimeH': 7, 'chappaShort': 6, 'chappa': 6}
+
+    def treat(name: str, x: np.ndarray) -> np.ndarray:
+        k = 2 ** (up.get(name, 0) / 12)
+        return np.interp(np.arange(int(len(x) / k)) * k, np.arange(len(x)), x)
+    kit('taiko', 'Taiko', 'VSCO 2 Community Edition and VCSL by Versilian Studios (CC0)', vs, treat)
+    # each voice as loud as the same voice of the synthesized taiko kit, which the styles' mixes were set with
+    gains = {'odaiko': 0.96, 'nagadoL': 1.55, 'nagadoM': 2.57, 'nagadoH': 2.13, 'shime': 2.31, 'shimeH': 4.05, 'ka': 5.12, 'kaneShort': 1.26, 'kane': 3.21, 'chappaShort': 3.24, 'chappa': 5.26, 'wood': 1.9, 'bells': 9.36}
+    f = OUT / 'taiko' / 'map.json'
+    m = json.loads(f.read_text())
+    for n, g in gains.items():
+        m['voices'][n]['gain'] = g
+    f.write_text(json.dumps(m, indent=1))
+
+
 def kit(name: str, title: str, src: str, voices: dict[str, dict], treat=None, kbps: int = 96) -> None:
     out = OUT / name
     rendered = {}
@@ -899,7 +932,7 @@ def kits(which: set[str]) -> None:
             rock_voices(), treat=lambda v, x: crush(x, 26040, 12, False) * (1.15 if v in ('kick', 'snare') else 1))
 
 
-ALL = ['orchestral', 'african', 'saxes', 'harmonica', 'gamelan', 'basses', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
+ALL = ['taiko', 'orchestral', 'african', 'saxes', 'harmonica', 'gamelan', 'basses', 'dantranh', 'handperc', 'marching', 'snares', 'guitars', 'ebass', 'upright', 'piano', 'rock', 'brushes', 'funk', 'gated', 'linn', 'sp']
 if __name__ == '__main__':
     if sys.argv[1:2] == ['balance']:                         # set each kit's mix from the built MP3s
         for nm in sys.argv[2:] or KITS:
@@ -924,6 +957,8 @@ if __name__ == '__main__':
         basses()
     if 'dantranh' in want:
         dantranh()
+    if 'taiko' in want:
+        taiko()
     if 'handperc' in want:
         handperc()
     if 'marching' in want:

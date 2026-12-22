@@ -1,14 +1,14 @@
 // The 16-bit bank, step 1: play every source sound of tools/spc_palette.json through the instrument that makes it
 // now, alone, into /tmp/spc/src/ (mono, 48 kHz, float). tools/build_spc.py turns those into the bank.
 // Usage: node tools/serve.mjs &   NODE_PATH=$(npm root -g) node tools/spc_render.cjs [name filter]
-// The harness is asked for the studio instruments (?sound=studio), since the bank is made from them.
+// The harness is asked for the studio instruments (?sound=studio&models): the synthesis models, before js/recorded.js
 const { chromium } = require('playwright'); const fs = require('fs');
 const P = JSON.parse(fs.readFileSync(__dirname + '/spc_palette.json', 'utf8'));
 (async () => {
   const filter = process.argv[2] || '', dir = '/tmp/spc/src/'; fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   let page = null, n = 0;
-  const fresh = async () => { if (page) await page.close(); page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html?sound=studio'); await page.waitForFunction(() => document.title === 'ready'); };
+  const fresh = async () => { if (page) await page.close(); page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html?sound=studio&models'); await page.waitForFunction(() => document.title === 'ready'); };
   const render = async (key, role, ev, secs, file) => {
     if (n++ % 20 === 0) await fresh();
     let r = await page.evaluate(([k, ro, e, s]) => window.H.phrase(k, ro, e, s), [key, role, ev, secs]).catch(() => null);

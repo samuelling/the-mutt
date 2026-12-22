@@ -7,13 +7,13 @@ A reference marked k is a relative of the instrument, not the instrument (a nylo
 
 usage: node tools/voicevet.cjs && python3 -I tools/voicevet.py
 """
-import json, re
+import json, os, re
 from pathlib import Path
 import numpy as np
 from scipy import signal
 
 SR = 48000
-DIR = Path('/tmp/voicevet')
+DIR = Path(os.environ.get('DIR', '/tmp/voicevet'))
 A = json.loads((Path(__file__).resolve().parent / 'brightref.json').read_text())['notes']
 # instrument a style asks for -> the recorded instruments to compare with, and k for a relative
 M=[(r'^sampler:(piano|pianosoft)$|^hammerwork:|^tapestry:(worn|lounge)$','acoustic_grand_piano','' ),(r'^tine:(keys)$','electric_piano_1',''),(r'^pluck:clav$','clavinet',''),(r'^pluck:harpsi$','harpsichord',''),

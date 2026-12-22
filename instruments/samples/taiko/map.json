@@ -1,0 +1,356 @@
+{
+ "title": "Taiko",
+ "source": "VSCO 2 Community Edition and VCSL by Versilian Studios (CC0)",
+ "license": "CC0 1.0",
+ "kind": "kit",
+ "voices": {
+  "odaiko": {
+   "notes": [
+    35,
+    36,
+    66
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "odaiko_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "odaiko_2_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "odaiko_3_1.mp3",
+      "odaiko_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 0.964
+  },
+  "nagadoL": {
+   "notes": [
+    41,
+    43,
+    45,
+    60
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "nagadoL_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "nagadoL_2_1.mp3",
+      "nagadoL_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "nagadoL_3_1.mp3",
+      "nagadoL_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 1.546
+  },
+  "nagadoM": {
+   "notes": [
+    47
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "nagadoM_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "nagadoM_2_1.mp3",
+      "nagadoM_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "nagadoM_3_1.mp3",
+      "nagadoM_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 2.573
+  },
+  "nagadoH": {
+   "notes": [
+    48,
+    50
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "nagadoH_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "nagadoH_2_1.mp3",
+      "nagadoH_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "nagadoH_3_1.mp3",
+      "nagadoH_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 2.132
+  },
+  "shime": {
+   "notes": [
+    38,
+    40,
+    61
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "shime_1_1.mp3",
+      "shime_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "shime_2_1.mp3",
+      "shime_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "shime_3_1.mp3",
+      "shime_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 2.311
+  },
+  "shimeH": {
+   "notes": [
+    62
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "shimeH_1_1.mp3",
+      "shimeH_1_2.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "shimeH_2_1.mp3",
+      "shimeH_2_2.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "shimeH_3_1.mp3",
+      "shimeH_3_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 4.052
+  },
+  "ka": {
+   "notes": [
+    37,
+    63
+   ],
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "ka_1_1.mp3",
+      "ka_1_2.mp3",
+      "ka_1_3.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 5.121
+  },
+  "kaneShort": {
+   "notes": [
+    42,
+    64
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "kaneShort_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "kaneShort_2_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "kaneShort_3_1.mp3"
+     ]
+    }
+   ],
+   "choke": "hh",
+   "gain": 1.26
+  },
+  "kane": {
+   "notes": [
+    46,
+    51,
+    59,
+    53,
+    65
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "kane_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "kane_2_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "kane_3_1.mp3"
+     ]
+    }
+   ],
+   "choke": "hh",
+   "gain": 3.208
+  },
+  "chappaShort": {
+   "notes": [
+    39,
+    44,
+    70
+   ],
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "chappaShort_1_1.mp3",
+      "chappaShort_1_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 3.244
+  },
+  "chappa": {
+   "notes": [
+    49,
+    55,
+    57,
+    52,
+    68
+   ],
+   "layers": [
+    {
+     "top": 42,
+     "files": [
+      "chappa_1_1.mp3"
+     ]
+    },
+    {
+     "top": 85,
+     "files": [
+      "chappa_2_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "chappa_3_1.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 5.263
+  },
+  "wood": {
+   "notes": [
+    67
+   ],
+   "layers": [
+    {
+     "top": 64,
+     "files": [
+      "wood_1_1.mp3"
+     ]
+    },
+    {
+     "top": 127,
+     "files": [
+      "wood_2_1.mp3",
+      "wood_2_2.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 1.895
+  },
+  "bells": {
+   "notes": [
+    69
+   ],
+   "layers": [
+    {
+     "top": 127,
+     "files": [
+      "bells_1_1.mp3",
+      "bells_1_2.mp3",
+      "bells_1_3.mp3"
+     ]
+    }
+   ],
+   "choke": null,
+   "gain": 9.364
+  }
+ }
+}

@@ -28,10 +28,14 @@ usage:  python3 -I tools/mixset.py /tmp/mix/a_*.jsonl            writes js/mixes
         python3 -I tools/mixset.py --check /tmp/mix/b_*.jsonl    how far each style now is from its target
 A measurement of only some styles re-solves those and leaves every other style's line as it is.
 """
-import json, math, re, statistics, subprocess, sys
+import json, math, os, re, statistics, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# SOUND=studio: solve the Studio band's own trims into js/mixes_studio.js. The genes and the level targets are the same (they are
+# the style's); its brightness yardsticks are its own (tools/mixref_studio.json, retaken with --retilt).
+STUDIO = os.environ.get('SOUND') == 'studio'
+OUT = ROOT / 'js' / ('mixes_studio.js' if STUDIO else 'mixes.js')
 ROLES = ['drums', 'perc', 'bass', 'comp', 'lead', 'pad']
 GENE = {'drums': 'vDrums', 'perc': 'vPerc', 'bass': 'vBass', 'comp': 'vComp', 'lead': 'vLead', 'pad': 'vPad'}
 STEP = 2.5            # dB of tilt per brightness class
@@ -114,9 +118,10 @@ def db(x: float) -> float:
 
 
 def styles() -> dict:
-    js = ("import('./js/genres.js').then(m=>console.log(JSON.stringify(Object.fromEntries(m.GENRES.map(x=>[x.id,{fam:x.family,cPad:x.genome.cPad,xBright:x.genome.xBright,"
+    js = ("import('./js/sound.js').then(s=>import('./js/genres.js').then(m=>{%s;return m})).then(m=>console.log(JSON.stringify(Object.fromEntries(m.GENRES.map(x=>[x.id,{fam:x.family,cPad:x.genome.cPad,xBright:x.genome.xBright,"
           "vDrums:x.genome.vDrums,vPerc:x.genome.vPerc,vBass:x.genome.vBass,vComp:x.genome.vComp,vLead:x.genome.vLead,vPad:x.genome.vPad,"
           "kTilt:x.genome.kTilt||0,kDrums:x.genome.kDrums||0,kPerc:x.genome.kPerc||0,kBass:x.genome.kBass||0,kComp:x.genome.kComp||0,kLead:x.genome.kLead||0,kPad:x.genome.kPad||0}])))))")
+    js = js.replace('%s', "s.setSound('studio')" if STUDIO else '')
     return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, cwd=ROOT, check=True).stdout)
 
 
@@ -145,12 +150,14 @@ def main() -> None:
     if '--baseline' in sys.argv:                 # the measurement was taken before there was a js/mixes.js: read the genes as they were then
         (ROOT / 'js' / 'mixes.js').write_text('export const MIXES = {};\n')
     # a style that is not in these measurements keeps the line it already has, so a few styles can be re-solved alone
-    kept = {} if check else {m.group(1): m.group(0) for m in re.finditer(r'(?m)^  (\w+): \{ .* \}', (ROOT / 'js' / 'mixes.js').read_text())}
+    kept = {} if check else {m.group(1): m.group(0) for m in re.finditer(r'(?m)^  (\w+): \{ .* \}', OUT.read_text())}
     G, M = styles(), measured(files)
     # The yardsticks: where each part usually sits against the middle of its own band, and each family's median tilt.
     # They are taken once (--rebase, from a measurement made before any trims) and kept in tools/mixref.json: read
     # afresh from songs that already carry the trims, they would follow their own corrections around.
-    refp = ROOT / 'tools' / 'mixref.json'
+    refp = ROOT / 'tools' / ('mixref_studio.json' if STUDIO else 'mixref.json')
+    if STUDIO and not refp.exists():
+        refp.write_text((ROOT / 'tools' / 'mixref.json').read_text())
     if '--rebase' in sys.argv:
         rel = {r: [] for r in ROLES}
         for i, m in M.items():
@@ -187,8 +194,8 @@ def main() -> None:
             dt = want_tilt - m['tilt']
             d = {r: norm[r] + off.get(r, 0) - v for r, v in m['loud'].items()}
         else:
-            new = {'xBright': round(min(0.9, max(0.1, 0.5 + cls * STEP / 14)), 2)}
-            for r in ROLES:                                           # the gene that puts the part off dB from its default
+            new = {k: g[k] for k in ('xBright', *GENE.values())} if STUDIO else {'xBright': round(min(0.9, max(0.1, 0.5 + cls * STEP / 14)), 2)}
+            for r in [] if STUDIO else ROLES:                         # the gene that puts the part off dB from its default
                 new[GENE[r]] = round(min(1, max(0.1, ((0.25 + 0.95 * DEF[r]) * 10 ** (off.get(r, 0) / 20) - 0.25) / 0.95)), 2)
             # what the measurement would have read with those genes (it was taken with the old ones and the old trims)
             dt = want_tilt - (m['tilt'] + (new['xBright'] - g['xBright']) * 14 - g['kTilt'])
@@ -214,7 +221,7 @@ def main() -> None:
         for r in ROLES:                                               # a part that was not in the songs measured keeps the trim it had
             if r not in d and g[KG[r]] and f'{i} {r}' not in faint:
                 new[KG[r]] = g[KG[r]]
-        out[i] = new
+        out[i] = {k: v for k, v in new.items() if k.startswith('k')} if STUDIO else new
     for name, e, lim in (('tilt', err_t, 2.0), ('levels', err_l, 3.0)):
         if not e:
             continue
@@ -229,10 +236,14 @@ def main() -> None:
             '// the hidden trims in dB that this engine was measured to need to deliver them (kTilt, kDrums ... kPad).\n'
             '// Do not edit by hand: change a target in tools/mixset.py, measure every style with tools/mixvet.cjs (SEEDS=2),\n'
             '// then run tools/mixset.py on the result.\n')
+    if STUDIO:
+        head = ('// The hidden mix trims (dB) the Studio band needs to deliver each style\'s mix, for the Sound switch\'s Studio setting. The\n'
+                '// brightness and level genes themselves always come from js/mixes.js. Do not edit by hand: measure with\n'
+                '// SOUND=studio SEEDS=2 node tools/mixvet.cjs, then run SOUND=studio python3 -I tools/mixset.py on the result.\n')
     line = lambda i, o: f"  {i}: {{ " + ', '.join(f'{k}: {v:g}' for k, v in o.items()) + ' }'
     body = ',\n'.join(line(i, out[i]) if i in out else kept[i] for i in G if i in out or i in kept)
-    (ROOT / 'js' / 'mixes.js').write_text(head + 'export const MIXES = {\n' + body + ',\n};\n')
-    print(f'wrote js/mixes.js: {len(out)} styles solved, {sum(i in kept and i not in out for i in G)} kept as they were')
+    OUT.write_text(head + f'export const {"MIXES_STUDIO" if STUDIO else "MIXES"} = {{\n' + body + ',\n};\n')
+    print(f'wrote {OUT.name}: {len(out)} styles solved, {sum(i in kept and i not in out for i in G)} kept as they were')
 
 
 if __name__ == '__main__':

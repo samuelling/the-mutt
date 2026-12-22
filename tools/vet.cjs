@@ -23,7 +23,7 @@ function phrase(role, key) {
   const filter = process.argv[2] || '';
   fs.mkdirSync('/tmp/vet', { recursive: true });
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html'); await page.waitForFunction(() => document.title === 'ready');
+  const page = await browser.newPage(); await page.goto('http://localhost:8787/harness.html?sound=studio'); await page.waitForFunction(() => document.title === 'ready');
   const use = await page.evaluate(async () => {
     const { GENRES } = await import('./js/genres.js'); const out = {};
     for (const g of GENRES) { const G = g.genome || g; for (const k of ['iDrums', 'iPerc', 'iBass', 'iComp', 'iLead', 'iPad']) { const v = G[k]; if (!v) continue; for (const o of (typeof v === 'string' ? v.split('|') : Object.keys(v))) { if (o === 'none') continue; (out[o] = out[o] || {})[k] = (out[o][k] || 0) + 1; } } }

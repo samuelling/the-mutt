@@ -86,7 +86,7 @@ window.H = {
     const g = ctx.createGain(); g.connect(ctx.destination);
     const inst = def.create(ctx, g, { ...def.presets[preset] });
     const drums = !!def.presets[preset].kit;
-    for (const [n, v, t, d] of events) { inst.noteOn(n, v, t); if (!drums) inst.noteOff(n, t + d); }
+    for (const [n, v, t, d] of events) { inst.noteOn(n, v, t, t * 1000, d); if (!drums) inst.noteOff(n, t + d); }
     const hold = ctx.suspend(256 / sr).then(async () => { await new Promise((r) => setTimeout(r, 120)); ctx.resume(); });
     const buf = await ctx.startRendering(); await hold;
     const a = buf.getChannelData(0), b = buf.getChannelData(1), m = new Float32Array(a.length);
@@ -100,7 +100,7 @@ window.H = {
     await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
     const T = rig.tracks.get(tr.id); if (!T || T.failed) return { failed: true };
     T.g.disconnect(); T.g.gain.value = 1; T.g.connect(ctx.destination);
-    for (const [n, v, t, d] of events) { T.inst.noteOn(n, v, t, t * 1000); if (!T.drums) T.inst.noteOff(n, t + d, 0); }
+    for (const [n, v, t, d] of events) { T.inst.noteOn(n, v, t, t * 1000, d); if (!T.drums) T.inst.noteOff(n, t + d, 0); }
     const hold = ctx.suspend(256 / sr).then(async () => { await new Promise((r) => setTimeout(r, 120)); ctx.resume(); });
     const buf = await ctx.startRendering(); await hold;
     const a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a, m = new Float32Array(a.length);

@@ -32,8 +32,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
       g += Math.log(TARGET[role] / r.rms); n++; own[role] = TARGET[role] / r.rms; note += ` ${role}:${r.rms.toFixed(3)}/${r.peak.toFixed(2)}`;
     }
     const gain = n ? Math.max(0.12, Math.min(6, Math.exp(g / n))) : 1;
-    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : !STUDIO ? key : (key.startsWith('acoustic:') ? 'pluck:' + (key.endsWith('classical') ? 'nylon' : 'clean') : key.startsWith('banjo:') ? 'pluck:banjo' : key);
-    if (!STUDIO || (!key.startsWith('acoustic:') && !key.startsWith('banjo:'))) {
+    const id = roles[0] === 'perc' && !key.includes(':') ? 'pads:' + key : !STUDIO ? key : /^(acoustic|banjo):/.test(key) ? 'rec:' + key : key;   // offline, Acoustic and BanJo are stood in for by recordings
+    {
       levels[id] = +gain.toFixed(3);
       // an instrument that plays more than one part can need a different trim in each (strings swell as a pad and
       // barely speak in short chords): where a part's own trim is more than 2 dB from the shared one, it gets its own

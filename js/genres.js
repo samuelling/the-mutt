@@ -583,45 +583,50 @@ g('gamelan', 'Gamelan-inspired', 'modal', { tempo: 84, human: 0.15, rubato: 0.12
 // a long cycle rather than a backbeat (colotomy), free time, tone clusters for the mouth organs, and tunings that
 // are not twelve equal steps. The instruments are the Bronze gamelan, the Silk & Bamboo solo voices, the Skins
 // percussion and the Asian Pluck presets, all synthesized.
+// The East Asian block says only what nearly all sixteen share: one line or several versions of it over no chords (a blend
+// gets a bare fifth), no bass, no pad, no kit, and a hand drum only where a style names its cycle (hand). Styles that
+// quicken as they go say so in accel, and tempo is then the middle of the range. Hand cycles are listed slowest first.
+// Checked against written sources: docs/genome/eastasia.md.
 fam('eastasia', 'East Asian traditional', 220, {
   tempo: 84, human: 0.35, dyn: 0.7, rubato: 0.15,
-  dPres: 0, pHand: 0.35, vPerc: 0.8,
-  bPres: 0.2, bPedal: 0.5, bLen: 0.9, b8: 0, bKick: 0, bAnt: 0,
-  scale: 'majpent', hDrone: 0.8, hChords: 1.5, hPerBar: 0.25, h7: 0, hDom: 0, hTonic: 0.8, mFifth: 0.2, mPlagal: 0.5, mStep: 0.4,
-  cPres: 0.7, cHet: 0.8, cHetDens: 0.6, cPad: 0.15, cLen: 0.5, c8: 0, cAnt: 0,
+  dPres: 0, pHand: 0, vPerc: 0.8,
+  bPres: 0, bPedal: 0.5, bLen: 0.9, b8: 0, bKick: 0, bAnt: 0,
+  scale: 'majpent', hDrone: 0.8, hChords: 1.5, hPerBar: 0.25, h7: 0, hDom: 0, hTonic: 0.8, mFifth: 0.2, mPlagal: 0.5, mStep: 0.4, hPower: 1, hLift: 0,
+  cPres: 0.7, cHet: 0.8, cHetDens: 0.6, cPad: 0, cLen: 0.5, c8: 0, cAnt: 0,
   mPres: 1, mDens: 0.5, mStepw: 0.75, mPenta: 1, mOrn: 0.6, mMotif: 0.7, mSeq: 0.3, mLong: 0.4, mRest: 0.5, mChord: 0.3, mSync: 0.15,
-  xRev: 0.4, fArch: 'through|song', fThemes: 2, fLayer: 0.6, fContrast: 0.5, fMinutes: 2.6
+  xRev: 0.4, fArch: 'through|song', fThemes: 2, fLayer: 0.6, fContrast: 0.5, fMinutes: 4, fFade: 0
 });
-g('gagaku', 'Gagaku (Japanese court)', 'eastasia', { tempo: 46, rubato: 0.35, pColo: 1, cycle: 4, pHand: 0.15, bPres: 0.6, bFour: 0.5, bLen: 0.6, bPedal: 0.3, cHet: 1, cHetDens: 0.3, cPad: 1, cCluster: 1, vPad: 0.7, scale: 'dorian', hDrone: 0.5, hChords: 2.5,
-  mDens: 0.3, mLong: 0.85, mStepw: 0.8, mPenta: 0.6, mOrn: 0.7, mRest: 0.35, xRev: 0.55, fArch: 'through', fLayer: 0.9, fContrast: 0.3, fMinutes: 3.2 });
-g('honkyoku', 'Shakuhachi honkyoku', 'eastasia', { tempo: 52, rubato: 1, bPres: 0, cPres: 0, cPad: 0, scale: 'miyakobushi',
-  mDens: 0.22, mLong: 1, mRest: 0.85, mOrn: 0.8, mStepw: 0.85, mMotif: 0.5, xRev: 0.6, fArch: 'through', fLayer: 0, fMinutes: 2.2 });
-g('sokyoku', 'Koto (sōkyoku)', 'eastasia', { tempo: 76, rubato: 0.3, bPres: 0.5, bFour: 0.4, bLen: 0.5, bPedal: 0.4, cPres: 1, cHet: 1, cHetDens: 0.8, scale: 'hirajoshi', mDens: 0.55, mOrn: 0.5, cPad: 0, xRev: 0.35 });
-g('minyo', "Min'yō (Japanese folk)", 'eastasia', { tempo: 112, rubato: 0, human: 0.3, dPres: 0.7, kDown: 1, kThree: 0.6, kAnt: 0.2, sBack: 0.7, sGhost: 0.3, hDens: 0.4, dFill: 0.5, dTom: 1, pHand: 0.4, pBell: 0.5, bPres: 0, cPres: 1, cHet: 1, cHetDens: 0.75, cPad: 0, scale: 'zhi',
-  mDens: 0.6, mOrn: 0.7, fArch: 'song', fThemes: 2 });
-g('kumidaiko', 'Taiko drumming (kumi-daiko)', 'eastasia', { tempo: 126, rubato: 0, human: 0.2, dPres: 1, kDown: 1, kFour: 0.7, kThree: 1, kAnt: 0.5, kOff8: 0.4,
-  sBack: 0.8, sFour: 0.5, sGhost: 0.6, sAnt: 0.5, hDens: 0.66, hAcc: 0.8, dFill: 1, dTom: 1, dCrash: 0.8, dVar: 0.5, pHand: 1, pBell: 0.6, vDrums: 1,
-  bPres: 0, cPres: 0, cPad: 0, mPres: 0.45, scale: 'zhi', mDens: 0.5, fArch: 'track|jam', fContrast: 1, fLayer: 1, fBreak: 0.6, fMinutes: 2.2 });
-g('sizhu', 'Jiangnan sizhu (silk and bamboo)', 'eastasia', { tempo: 96, rubato: 0.12, pHand: 0.3, bPres: 0, cPres: 1, cHet: 1, cHetDens: 0.85, cPad: 0.5, cCluster: 1, scale: 'zhi', mDens: 0.65, mOrn: 0.7, mStepw: 0.8, mMotif: 0.8, fArch: 'song|through' });
-g('guqin', 'Guqin', 'eastasia', { tempo: 54, rubato: 0.8, bPres: 0, cPres: 0.3, cHet: 1, cHetDens: 0.1, cPad: 0, scale: 'shang',
-  mDens: 0.3, mLong: 0.6, mRest: 0.7, mOrn: 0.5, xRev: 0.45, fArch: 'through' });
-g('jingju', 'Peking opera (jingju)', 'eastasia', { tempo: 138, rubato: 0.1, dPres: 0.9, kDown: 1, kThree: 0.4, kAnt: 0.3, sBack: 0.3, sGhost: 0.8, sAnt: 0.6,
-  hDens: 0.66, hAcc: 0.6, hOpen: 0.3, dCrash: 1, dFill: 0.9, dTom: 0.7, pColo: 0.7, cycle: 1, pHand: 0.5, bPres: 0, cHet: 1, cHetDens: 0.7, scale: 'zhi', mDens: 0.75, mOrn: 0.8, fArch: 'song', fContrast: 0.9 });
-g('chuida', 'Chinese winds and gongs (chuida)', 'eastasia', { tempo: 120, dPres: 0.85, kDown: 1, kFour: 0.6, sBack: 0.5, sGhost: 0.5, hDens: 0.66, hOpen: 0.4, dCrash: 0.9, dFill: 0.8, pColo: 0.6, cycle: 2, bPres: 0, cHet: 0, cCluster: 1, cPres: 0.8, cDown: 1, c8: 0.3, mDens: 0.7, mOrn: 0.8, mRep: 0.3,
-  fArch: 'song', fContrast: 0.8 });
-g('erhuballad', 'Erhu ballad', 'eastasia', { tempo: 70, rubato: 0.25, bPres: 0.8, bPedal: 0.2, bLen: 0.9,
-  scale: 'minor', hDrone: 0.2, hChords: 4, hPerBar: 0.5, hLoop: 4, h7: 0.3, hDom: 0.4, mFifth: 0.4, mStep: 0.5, cHet: 0, cArp: 1, c8: 0.8, cLen: 0.7, cPad: 0.8, mDens: 0.45, mLong: 0.6, mOrn: 0.7, mPenta: 0.9, mChord: 0.6, fArch: 'song', xRev: 0.45 });
-g('sanjo', 'Sanjo (Korean solo with janggu)', 'eastasia', { tempo: 92, meter: '12/8', rubato: 0.25, dPres: 0.6, kDown: 1, kThree: 0.3, sBack: 0, sEuc: 1, timeline: 'jajin',
-  hDens: 0, dFill: 0.3, dCrash: 0, bPres: 0, cPres: 0, scale: 'gyemyeon', mDens: 0.6, mOrn: 1, mBlue: 0.5, mLong: 0.4,
-  fArch: 'through', fContrast: 0.7, fLayer: 0.3 });
-g('samulnori', 'Samulnori (Korean percussion)', 'eastasia', { tempo: 104, meter: '12/8', rubato: 0, human: 0.3, dPres: 1, kDown: 1, kThree: 0.8, kAnt: 0.4, kEuc: 0.6,
-  sEuc: 1, timeline: 'gutgeori|jajin', sGhost: 0.5, sAnt: 0.4, hDens: 0.9, hAcc: 0.7, hOpen: 0.3, dFill: 1, dTom: 0.8, dCrash: 0.9, dVar: 0.5, pColo: 0.8, cycle: 2, pHand: 0.6,
-  vDrums: 1, bPres: 0, cPres: 0, cPad: 0, mPres: 0.35, scale: 'zhi', fArch: 'track|jam', fContrast: 1, fLayer: 1, fMinutes: 2.4 });
-g('minyokr', 'Korean folk song (minyo)', 'eastasia', { tempo: 88, meter: '9/8c', timeline: 'semachi', dPres: 0.55, kDown: 1, kThree: 0, sBack: 0, sEuc: 1, hDens: 0, dFill: 0.3, dCrash: 0, bPres: 0, cPres: 1, cHet: 1, cHetDens: 0.65, scale: 'zhi', mDens: 0.55, mOrn: 0.9, mBlue: 0.4, fArch: 'song' });
-g('jeongak', 'Jeongak (Korean court)', 'eastasia', { tempo: 40, rubato: 0.4, pColo: 0.6, cycle: 4, pHand: 0.2, bPres: 0.4, bPedal: 0.8, cHet: 1, cHetDens: 0.3, cPad: 0.4, cCluster: 1, scale: 'zhi', mDens: 0.25, mLong: 0.9, mOrn: 0.8, mStepw: 0.85, fArch: 'through', fMinutes: 3, xRev: 0.5 });
-g('mongol', 'Mongolian (morin khuur)', 'eastasia', { tempo: 120, meter: '6/8', rubato: 0.1, bPres: 0.8, bPedal: 1, cHet: 0, cPres: 1, c8: 1, cAnt: 0.4, cLen: 0.4,
-  hDrone: 1, hPower: 1, mDens: 0.55, mOrn: 0.6, mLong: 0.5, cPad: 0.3, fArch: 'song|through' });
-g('tibetan', 'Tibetan ritual', 'eastasia', { tempo: 52, rubato: 0.5, pColo: 0.9, cycle: 2, pHand: 0.4, bPres: 1, bPedal: 1, bLen: 1, cPres: 0, cPad: 0.9, mPres: 0.4, scale: 'minpent', mDens: 0.35, mLong: 0.7, fArch: 'through', fLayer: 1, xRev: 0.6 });
+g('gagaku', 'Gagaku (Japanese court)', 'eastasia', { tempo: 40, human: 0.8, rubato: 0.35, accel: 0.35, dyn: 0.3, hand: 'hayayohyoshi', pHand: 0.15, cycle: 4, bPres: 0.8, bLen: 0.2, bPedal: 0.6, cHet: 1, cHetDens: 0.2, cReg: 1, cPad: 1, cPadReg: 0.8, cCluster: 1, vPad: 0.7,
+  scale: 'dorian', modes: 'dorian*2|mixo', hDrone: 0, hPower: 0, hPerBar: 1, hChords: 3, hBorrow: 0, mDens: 0.3, mLong: 0.85, mHold: 0.8, mStepw: 0.8, mPenta: 0.6, mOrn: 0.7, mRest: 0.35, mReg: 1, mRange: 0.15, xRev: 0.55, fArch: 'tune', fThemes: 3, fBare: 1, fLayer: 0, fContrast: 0.1, fPeak: 0.5 });
+g('honkyoku', 'Shakuhachi honkyoku', 'eastasia', { tempo: 52, rubato: 1, cPres: 0, scale: 'miyakobushi', modes: 'own*4|minpent|shang',
+  mDens: 0.22, mLong: 1, mHold: 0.6, mRest: 0.85, mOrn: 0.8, mStepw: 0.85, mMotif: 0.5, xRev: 0.6, fArch: 'through', fLayer: 0, fPeak: 0.4 });
+g('sokyoku', 'Koto (sōkyoku)', 'eastasia', { tempo: 88, rubato: 0.3, accel: 0.5, bFour: 0.4, bLen: 0.5, bPedal: 0.4, cPres: 0.45, cHet: 1, cHetDens: 0.8, scale: 'miyakobushi', mDens: 0.48, mEven: 0.8, mStepw: 0.65, mOrn: 0.3, xRev: 0.35, fArch: 'through', fPhrase: 12, fLayer: 0 });
+g('minyo', "Min'yō (Japanese folk)", 'eastasia', { tempo: 106, sw8: 0.62, rubato: 0, human: 0.3, dPres: 0.7, kDown: 1, kThree: 0.95, kAnt: 0.2, sBack: 0.7, sGhost: 0.3, hDens: 0.4, dFill: 0.5, dTom: 1, dCrash: 0, pHand: 0.4, pBell: 0.5, cPres: 1, cHet: 0.75, cHetDens: 0.75, scale: 'minpent', modes: 'minpent*4|shang*2|zhi*2|majpent|miyakobushi',
+  mDens: 0.6, mOrn: 0.7, fArch: 'refrain*2|song', fThemes: 1, fBreak: 0.05, fMinutes: 3.3 });
+g('kumidaiko', 'Taiko drumming (kumi-daiko)', 'eastasia', { tempo: 126, meter: '4/4*4|12/8', rubato: 0, human: 0.2, dPres: 1, kDown: 1, kFour: 0, kFloor: 0.7, kThree: 1, kAnt: 0.3, kOff8: 0.2,
+  sBack: 0.15, sFour: 0.5, sGhost: 0.3, sAnt: 0.1, hDens: 0.66, hAcc: 0.8, hTom: 0.5, dFill: 1, dTom: 1, dCrash: 0.8, dVar: 0.5, pHand: 0.5, hand: 'horsebeat*2|doko*2|matsuri|dongo', pBell: 0.6, vDrums: 1,
+  cPres: 0, mPres: 0.3, scale: 'zhi', mDens: 0.5, fArch: 'track*3|jam', fContrast: 1, fLayer: 1, fBreak: 0.6, fRiddim: 0.7, fChain: 0, fPeak: 0.7 });
+g('sizhu', 'Jiangnan sizhu (silk and bamboo)', 'eastasia', { tempo: 56, rubato: 0.12, accel: 0.5, pEuc: 0.5, timeline: 'euclid', eucK: 1, eucN: 16, cPres: 1, cHet: 1, cHetDens: 0.85, scale: 'majpent', mDens: 0.65, mOrn: 0.7, mStepw: 0.8, mMotif: 0.8, mRest: 0.25, fArch: 'through*2|tune', fPeak: 0.7 });
+g('guqin', 'Guqin', 'eastasia', { tempo: 72, rubato: 0.6, accel: 0.15, dyn: 0.5, cPres: 0.15, cHet: 1, cHetDens: 0.1, cReg: 0.1, scale: 'majpent', modes: 'majpent*5|shang|zhi',
+  mDens: 0.45, mLong: 0.6, mRest: 0.7, mOrn: 0.7, mRep: 0.25, mReg: 0.15, mRange: 0.8, xRev: 0.45, fArch: 'through*3|refrain', fThemes: 3, fLayer: 0 });
+g('jingju', 'Peking opera (jingju)', 'eastasia', { tempo: 80, rubato: 0.2, accel: 0.5, dPres: 0, pHand: 0.5, hand: 'changchui*2|shanchui*2|jijifeng', pLink: 1, kDown: 1, kThree: 1, kAnt: 0, sBack: 1, sGhost: 0.8, sAnt: 0.1,
+  hDens: 0.4, hAcc: 0.6, hOpen: 0.3, dCrash: 1, dFill: 0.9, dTom: 0.2, cHet: 1, cHetDens: 0.85, scale: 'majpent', modes: 'majpent*3|shang*2|zhi*2', mPenta: 0.85, mDens: 0.65, mRest: 0.15, mReg: 0.7, mOrn: 0.8, fArch: 'through*2|song', fKick: 0.8, fLayer: 0.2, fPeak: 0.4, fContrast: 0.9 });
+g('chuida', 'Chinese winds and gongs (chuida)', 'eastasia', { tempo: 120, sw16: 0.54, accel: 0.5, dyn: 0.35, dPres: 0.85, kDown: 1, kFour: 0.6, kCyc: 1, hand: 'yanggao', pLink: 1, sBack: 0.1, sGhost: 0.5, hDens: 0.35, hOpen: 0.4, dCrash: 0.9, dFill: 0.8, pColo: 0.6, cycle: 2, cPres: 0.8, cHet: 1, cHetDens: 0.4, cReg: 0.35, cLen: 0.85, cDown: 1, c8: 0.3,
+  modes: 'own*2|minpent*2|zhi|shang', mDens: 0.7, mOrn: 0.8, mRep: 0.3, mSync: 0.45, mRest: 0.15, mHold: 0.8, mRange: 0.7, xRev: 0.2, fArch: 'song|through', fRiddim: 1, fPeak: 0.8 });
+g('erhuballad', 'Erhu ballad', 'eastasia', { tempo: 58, rubato: 0.4, bPres: 0.8, bPedal: 0.2,
+  scale: 'minor', modes: 'zhi*3|major*3|minor*3', hDrone: 0.2, hPower: 0, hChords: 4, hPerBar: 0.5, hLoop: 8, h7: 0.3, hDom: 0.4, mFifth: 0.4, mStep: 0.5, hLift: 0.1, cHet: 0, cArp: 1, c8: 0.8, cLen: 0.7, cPad: 0.8, mDens: 0.45, mLong: 0.6, mOrn: 0.85, mPenta: 0.9, mChord: 0.6, mRange: 0.7, fArch: 'through*2|song', fPeak: 0.4, fKick: 0.5, fFade: 0.2, xRev: 0.45 });
+g('sanjo', 'Sanjo (Korean solo with janggu)', 'eastasia', { tempo: 90, meter: '12/8*2|3/4', rubato: 0.25, accel: 0.5, hand: 'jungmori*3|jungjungmori2|jungjungmori*2|jajinmori2|jajinmori*2', pHand: 0.6, kDown: 1, kThree: 0.9, sBack: 0, sEuc: 1, timeline: 'jajin',
+  hDens: 0, dFill: 0.3, dCrash: 0, cPres: 0, scale: [1, 0, 0.45, 1, 0, 1, 0, 1, 0, 0, 1, 0], modes: 'own*5|zhi*2|shang|majpent', mDens: 0.6, mSync: 0.3, mOrn: 1, mBlue: 0.5, xRev: 0.2,
+  fArch: 'through', fThemes: 3, fPeak: 1, fContrast: 0.7, fLayer: 0.3 });
+g('samulnori', 'Samulnori (Korean percussion)', 'eastasia', { tempo: 120, meter: '12/8*3|4/4', rubato: 0, human: 0.3, accel: 0.45, dyn: 0.9, dPres: 1, kDown: 1, kThree: 0.8, kAnt: 0.4, kFloor: 0.4, kCyc: 0.9, kEuc: 0.6,
+  hand: 'bangilgunak|dadeuraegi|yeongsan|hwimori2|byeoldalgeori*2|ssangjinpuri*2|ssangjinpuri2*2', sBack: 0, sEuc: 1, timeline: 'jajin*2|groups', sGhost: 0.5, sAnt: 0.4, hDens: 0.9, hAcc: 0.7, hOpen: 0.3, dFill: 1, dTom: 0.8, dCrash: 0.9, dVar: 0.5, pColo: 0.8, cycle: 1, pHand: 0.6,
+  vDrums: 1, cPres: 0, mPres: 0.1, scale: 'zhi', fArch: 'through', fThemes: 3, fPeak: 0.9, fBreak: 0, fContrast: 1, fLayer: 0 });
+g('minyokr', 'Korean folk song (minyo)', 'eastasia', { tempo: 132, meter: '9/8c*3|6/8*2', timeline: 'semachi', hand: 'semachi|gutgeori6', dPres: 0.1, pHand: 0.7, kDown: 1, kThree: 0, sBack: 0, sEuc: 1, hDens: 0, dFill: 0.3, dCrash: 0, cPres: 1, cHet: 1, cHetDens: 0.5, scale: 'zhi', modes: 'own*3|majpent*2|gyemyeon*2|yukjabaegi*2|shang', mDens: 0.35, mRest: 0.3, mOrn: 0.9, mBlue: 0.4,
+  fArch: 'refrain*2|song', fInter: 0, fPeak: 0.25, fMinutes: 3.5 });
+g('jeongak', 'Jeongak (Korean court)', 'eastasia', { tempo: 40, meter: '12/8*3|3/4', rubato: 0.4, accel: 0.25, hand: 'taryeong*2|gagok*2|dodeuri', pHand: 0.2, bPres: 0.4, bPedal: 0.8, cHet: 1, cHetDens: 0.3, cReg: 0.3, scale: 'shang', modes: 'own*3|minpent*2|zhi*2', mDens: 0.25, mLong: 0.9, mHold: 0.8, mRest: 0.2, mOrn: 0.8, mStepw: 0.85, fArch: 'through', fPeak: 0.7, fLayer: 0.2, xRev: 0.5 });
+g('mongol', 'Mongolian (morin khuur)', 'eastasia', { tempo: 120, meter: '4/4*5|3/4', rubato: 0.1, accel: 0.15, pHand: 0.1, timeline: 'gallop', bPres: 0.8, bPedal: 1, cHet: 0.3, cHetDens: 0.35, cPres: 1, c8: 1, cEuc: 0.95, cAnt: 0.1, cLen: 0.4,
+  scale: 'minpent', modes: 'own*3|zhi*2|majpent*2', hDrone: 1, mDens: 0.55, mOrn: 0.6, mLong: 0.5, mStepw: 0.62, mRange: 0.65, mMotif: 0.85, cPad: 0.3, fArch: 'song|through', fThemes: 1.4, fPeak: 0.4, fMinutes: 2.6 });
+g('tibetan', 'Tibetan ritual', 'eastasia', { tempo: 52, rubato: 0.5, pColo: 0.1, cycle: 2, hand: 'thengrkang', pHand: 0.1, bPres: 1, bPedal: 1, bLen: 1, bKick: 0.4, bOct: 0.5, bFifth: 0.4, bChord: 0, bWalk: 0, bChrom: 0, cPres: 0, cPad: 0.9, cPadReg: 0, mPres: 0.4, scale: 'minpent', mDens: 0.35, mLong: 0.7, mHold: 0.8, mRest: 0.15, mOrn: 0.85, mRange: 0, fArch: 'through', fLayer: 0.2, fContrast: 0.8, xRev: 0.6 });
 
 fam('southasia', 'South Asian traditional', 110, {
   tempo: 92, human: 0.4, dyn: 0.7, rubato: 0.1,

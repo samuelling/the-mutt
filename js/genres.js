@@ -540,6 +540,11 @@ g('newage', 'New age', 'ambient', { tempo: 76, meter: '4/4*4|3/4', rubato: 0.35,
   fArch: 'song|through', fFade: 0.6 });
 
 // =====================================================================================================
+// The family block is a drone (one chord, a pedal bass, no kit) and only some of the styles are: the others set their own
+// chords, bass and kit. Styles with a named drum cycle play it through hand (kCyc: how often the kick and bass take its low
+// strokes); their kThree, kAnt and kOff8 say the nearest thing the kick genes can, for blends. Where a style has several
+// modes, modes draws one per song and scale stays at the commonest. Checked against written sources:
+// docs/genome/modal.md.
 fam('modal', 'Modal / odd-meter', 60, {
   tempo: 96, human: 0.45, dyn: 0.7,
   dPres: 0, pHand: 0.8,
@@ -549,24 +554,28 @@ fam('modal', 'Modal / odd-meter', 60, {
   mPres: 1, mDens: 0.6, mStepw: 0.9, mOrn: 0.8, mPenta: 0.2, mSeq: 0.4, mRange: 0.7, mBlue: 0.3, xRev: 0.5, vPerc: 0.9,
   fArch: 'through|jam', fThemes: 2, fLayer: 0.9, fContrast: 0.6, fMinutes: 3
 });
-g('raga', 'Raga with drone', 'modal', { tempo: 84, scale: 'lydian', mOrn: 1, mBlue: 0.6, mSeq: 0.6, fArch: 'through', fContrast: 1, fLayer: 1, pHand: 1 });
-g('filmi', 'Bollywood (filmi)', 'modal', { tempo: 110, dPres: 0.6, kThree: 0.6, kAnt: 0.4, sBack: 0.6, sClap: 0.4, pHand: 1, pShaker: 0.5, pTamb: 0.4, cPad: 0.6, cPres: 0.8, c8: 0.4, cLen: 0.6, bPres: 1, bPedal: 0.2, b8: 0.4, bAnt: 0.4, bLen: 0.5, bKick: 0.5,
-  hDrone: 0.2, hChords: 4, hPerBar: 0.5, hLoop: 4, mStep: 0.7, mPlagal: 0.5, hBorrow: 0.4, scale: 'harmonic', mOrn: 0.9, mRest: 0.5, mSeq: 0.5,
-  fArch: 'song', fThemes: 3, vDrums: 0.6 });
-g('bhangra', 'Bhangra', 'modal', { tempo: 98, sw16: 0.64, dPres: 0.8, kAnt: 0.6, kOff8: 0.4, kThree: 0.3, sBack: 0.6, sClap: 0.4, pHand: 1, pTamb: 0.4, mReg: 0.8, mRep: 0.5, mMotif: 1, mPenta: 0.6, mOrn: 0.6, bPres: 1, bPedal: 0.4, bKick: 0.8, bAnt: 0.5, bLen: 0.5,
-  hDrone: 0.7, hChords: 2, scale: 'mixo', cPres: 0.5, cAnt: 0.5, cLen: 0.4, cPad: 0.3, fArch: 'song|track', xRev: 0.3 });
-g('maqsum', 'Arabic pop (maqsum)', 'modal', { tempo: 100, pHand: 1, pTamb: 0.7, pEuc: 1, timeline: 'maqsum', kThree: 1, dPres: 0.3, sBack: 0, hDens: 0, scale: 'hijaz', hDrone: 0.7, hChords: 2, mStep: 0.9, bPres: 0.8, bPedal: 0.5, bKick: 1, bLen: 0.5, cPres: 0.5, cArp: 0.5, c8: 0.5, cLen: 0.5, cPad: 0.6, mOrn: 1, mStepw: 0.95, mSeq: 0.6, mRest: 0.5, mDens: 0.65, mBlue: 0.5, fArch: 'song', xRev: 0.45 });
-g('aksak9', 'Turkish 9/8', 'modal', { tempo: 132, meter: '9/8', pHand: 1, pTamb: 0.5, dPres: 0.2, hDens: 0, sBack: 0, scale: 'hijaz', hDrone: 0.6, hChords: 2.5, mStep: 0.8, hPerBar: 0.5, mDens: 0.8, mOrn: 1, mSeq: 0.5, cPres: 0.7, c8: 0.8, cArp: 0.5, cLen: 0.3, cPad: 0.2, bPres: 0.8, bKick: 1, bFour: 0.6, bPedal: 0.3, bLen: 0.4, fArch: 'song|jam' });
-g('balkan7', 'Balkan brass 7/8', 'modal', { tempo: 140, meter: '7/8', human: 0.3, dPres: 0.7, kFour: 0.9, sBack: 0.7, sGhost: 0.6, hDens: 0.3, pHand: 0.2, bPres: 1, bFour: 1, bFifth: 0.9, bPedal: 0, bLen: 0.3,
-  cOff8: 0.9, cDown: 0, cLen: 0.15, cPres: 1, cPad: 0, mDens: 0.9, mOrn: 0.9, mStepw: 0.85, mSeq: 0.6,
-  scale: 'hijaz', hDrone: 0.2, hChords: 3, mStep: 0.7, mFifth: 0.5, hDom: 0.8, hPerBar: 0.5, fArch: 'song', fThemes: 3, xRev: 0.25, vDrums: 0.7 });
-g('bulerias', 'Flamenco (bulerías)', 'modal', { tempo: 112, meter: 'buleria', dyn: 0.9, pHand: 0.6, pEuc: 1, timeline: 'groups', c8: 0.9, c16: 0.3, cStrum: 0.9, cLen: 0.4, cAnt: 0.4, cPres: 1, cPad: 0,
-  scale: 'hijaz', mStep: 1, hChords: 4, hDrone: 0, hPerBar: 1, hLoop: 4, hTonic: 0.7, mDens: 0.7, mOrn: 1, mSeq: 0.5, mRest: 0.5, bPres: 0.2, xRev: 0.35, fArch: 'jam|song' });
-g('rumba68', 'Afro-Cuban 6/8', 'modal', { tempo: 100, meter: '12/8', pEuc: 1, timeline: 'bell68', pConga: 1, pHand: 0.8, pShaker: 0.7, vPerc: 1, bPres: 0.3, bEuc: 0.5, bPedal: 0.6, cPres: 0.1, cPad: 0.2,
+g('raga', 'Raga with drone', 'modal', { tempo: 84, scale: 'lydian', mOrn: 1, mBlue: 0.6, mSeq: 0.6, fArch: 'through', fContrast: 1, fLayer: 1, pHand: 1, hPower: 1, hand: 'tintal', modes: 'lydian*3|mixo*2|dorian*2|phrygian*2|doubleharm|todi|marwa', fPeak: 1, fMinutes: 4 });
+g('filmi', 'Bollywood (filmi)', 'modal', { tempo: 110, meter: '4/4*5|6/8*2', dPres: 0.4, kThree: 0.35, kFloor: 0.15, kCyc: 0.5, kAnt: 0.4, sBack: 0.6, sClap: 0.4, pHand: 1, hand: 'keherwa|dadra', pShaker: 0.5, pTamb: 0.4,
+  cPad: 0.6, cPres: 0.8, c8: 0.4, cLen: 0.6, bPres: 1, bPedal: 0.2, b8: 0.4, bAnt: 0.4, bLen: 0.5, bKick: 0.5,
+  hDrone: 0.2, hChords: 4, hPerBar: 1, hLoop: 4, mStep: 0.7, mPlagal: 0.5, hDom: 0.75, hV7: 0.6, hBorrow: 0.2, scale: 'minor', modes: 'minor*5|major*4|mixo', mOrn: 0.9, mRest: 0.5, mSeq: 0.5,
+  fArch: 'refrain', fThemes: 3, fMinutes: 4, fKick: 0.6, vDrums: 0.6 });
+g('bhangra', 'Bhangra', 'modal', { tempo: 88, sw16: 0.64, dPres: 0.8, kAnt: 0.32, kOff8: 0, kThree: 1, kCyc: 0.7, sBack: 0.6, sClap: 0.4, pHand: 1, hand: 'chaal', pTamb: 0.4, mReg: 0.8, mRange: 0.25, mRep: 0.5, mMotif: 1, mPenta: 0.6, mOrn: 0.6, bPres: 1, bPedal: 0.4, bKick: 0.8, bAnt: 0.5, bLen: 0.5,
+  hDrone: 0.45, hChords: 2, hPerBar: 0.5, scale: 'mixo', cPres: 0.5, cAnt: 0.5, cLen: 0.4, cPad: 0.3, fArch: 'song*3|track', fThemes: 3, fKick: 0.6, xRev: 0.3, xDelay: 0.2 });
+g('maqsum', 'Arabic pop (maqsum)', 'modal', { tempo: 110, pHand: 1, hand: 'maqsum*4|baladi', pTamb: 0.8, timeline: 'maqsum', kThree: 1, kAnt: 0.1, kCyc: 1, dPres: 0.75, sBack: 0.4, hDens: 0.45,
+  scale: 'minor', modes: 'minor*7|hijaz|phrygian|major', hDrone: 0.1, hChords: 4, hPerBar: 0.5, hLoop: 8, hDom: 0.6, mStep: 0.9, bPres: 0.8, bPedal: 0.1, bKick: 1, bLen: 0.5, cPres: 0.9, cArp: 0.5, c8: 0.5, cLen: 0.5, cPad: 0.6,
+  mOrn: 1, mStepw: 0.95, mSeq: 0.6, mRest: 0.5, mDens: 0.65, mRange: 0.35, mBlue: 0.5, fArch: 'song', fLayer: 0.4, fKick: 0.6, fMinutes: 4, fFade: 0.05, xRev: 0.45 });
+g('aksak9', 'Turkish 9/8', 'modal', { tempo: 142, meter: '9/8', pHand: 1, hand: 'roman9*3|karsilama', pTamb: 0.5, kThree: 0.4, kCyc: 1, dPres: 0.2, hDens: 0, sBack: 0, scale: 'hijaz', modes: 'hijaz*3|minor*2|dorian|major', hDrone: 0.6, hChords: 2.5, mStep: 0.8, hPerBar: 0.5,
+  mDens: 0.65, mOrn: 1, mSeq: 0.5, cPres: 0.7, c8: 0.8, cArp: 0.5, cLen: 0.3, cPad: 0.2, bPres: 0.45, bKick: 1, bFour: 0.6, bPedal: 0.3, bLen: 0.4, fArch: 'song|jam', fMinutes: 3.7 });
+g('balkan7', 'Balkan brass 7/8', 'modal', { tempo: 140, meter: '7/8r*3|7/8', human: 0.3, dPres: 0.7, kFour: 0.9, sBack: 0.7, sGhost: 0.6, hDens: 0.3, dTom: 0.1, pHand: 0.2, bPres: 1, bFour: 1, bFifth: 0.9, bPedal: 0, bLen: 0.3,
+  cOff8: 0.9, cDown: 0, cLen: 0.15, cPres: 1, cPad: 0, mDens: 0.7, mOrn: 0.9, mStepw: 0.85, mSeq: 0.6,
+  scale: 'hijaz', modes: 'hijaz*4|harmonic|phrygian', hDrone: 0.2, hChords: 4, mStep: 0.7, mFifth: 0.5, hDom: 0.8, hPerBar: 1, fArch: 'song', fThemes: 3, xRev: 0.25, vDrums: 0.7 });
+g('bulerias', 'Flamenco (bulerías)', 'modal', { tempo: 120, meter: 'buleria', dyn: 0.9, pHand: 0.6, pEuc: 1, timeline: 'groups*2|buleria7', c8: 0.9, c16: 0.3, cStrum: 0.9, cLen: 0.4, cAnt: 0.4, cPres: 1, cPad: 0,
+  scale: 'hijaz', mStep: 1, mPlagal: 0.1, hAndal: 0.85, hBorrow: 0.8, hChords: 4, hDrone: 0, hPerBar: 2, hLoop: 4, hTonic: 0.7, mDens: 0.7, mOrn: 1, mSeq: 0.5, mSync: 0.45, mRep: 0.35, mRange: 0.5, mRest: 0.5, bPres: 0.2, bPedal: 0, xRev: 0.35, fArch: 'jam|song', fMinutes: 3.3 });
+g('rumba68', 'Afro-Cuban 6/8', 'modal', { tempo: 120, meter: '12/8', pEuc: 1, timeline: 'bell68', pConga: 1, pHand: 0.8, pShaker: 0.7, vPerc: 1, bPres: 0.1, bEuc: 0.5, bPedal: 0.6, cPres: 0.1, cPad: 0,
   hDrone: 0.8, hChords: 1.5, mRest: 0.8, mPenta: 0.8, mRep: 0.4, mDens: 0.45, mMotif: 0.9, mSync: 0.7, mOrn: 0.3, fArch: 'through|jam', fLayer: 1, xRev: 0.3 });
-g('gamelan', 'Gamelan-inspired', 'modal', { tempo: 84, human: 0.15, pHand: 0.3, bPres: 0.8, bPedal: 0.2, bReg: 0.3, cPres: 1, cArp: 1, c16: 1, c8: 1, cLen: 0.3, cReg: 0.85, cAnt: 0.5, cEuc: 0.5, cPad: 0.2,
-  timeline: 'euclid', eucK: 5, eucN: 16, mDens: 0.4, mSync: 0, mStepw: 0.8, mLong: 0.3, mRep: 0.2, mMotif: 0.9, mOrn: 0.1, mPenta: 1, mBlue: 0,
-  scale: 'pelog', xRev: 0.6, fArch: 'through', fContrast: 0.8 });
+g('gamelan', 'Gamelan-inspired', 'modal', { tempo: 84, human: 0.15, rubato: 0.12, pHand: 0.05, pColo: 0.4, bPres: 0.8, bPedal: 0.6, bColo: 0.4, bReg: 0.3, cPres: 1, cArp: 1, c16: 1, c8: 1, cLen: 0.3, cReg: 0.85, cAnt: 0.5, cEuc: 0.5, cPad: 0.2, cHet: 0.45, cHetDens: 0.8,
+  timeline: 'euclid', eucK: 5, eucN: 16, mDens: 0.4, mSync: 0.35, mStepw: 0.8, mLong: 0.3, mRep: 0.2, mMotif: 0.9, mOrn: 0.25, mPenta: 1, mBlue: 0,
+  scale: 'majpent', modes: 'majpent*4|minpent|pelog', hDrone: 0.6, hChords: 3, hPerBar: 0.5, hLoop: 8, hTonic: 0.9, h6: 0.6, xRev: 0.6, fArch: 'through', fContrast: 0.8, fFade: 0.05 });
 
 // =====================================================================================================
 // Traditional Asian music. What these share, and what the Western-default genome has no word for, is written as

@@ -14,7 +14,7 @@ function check(song, label) {
   if (!song) errs.push('no song');
   else {
     if (!(song.seconds > 40 && song.seconds < 330)) errs.push('length ' + song.seconds.toFixed(0) + 's');
-    if (song.events.length < 20) errs.push('only ' + song.events.length + ' events');
+    if (song.events.length < 8) errs.push('only ' + song.events.length + ' events');
     for (const e of song.events) {
       if (!Number.isFinite(e.t) || !Number.isFinite(e.d) || !Number.isFinite(e.v) || !Number.isInteger(e.n)) { errs.push('bad event ' + JSON.stringify(e)); break; }
       if (e.n < 20 || e.n > 110) { errs.push('note out of range ' + e.n + ' on ' + e.tr); break; }

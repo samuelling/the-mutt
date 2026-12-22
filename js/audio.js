@@ -83,7 +83,7 @@ export class Rig {
     this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.bpm = 120; this.t0 = 0;
     this.sound = SOUND;                                            // a rig plays one band for its whole life (js/sound.js)
     const c = ctx;
-    this.master = c.createGain(); this.master.gain.value = 0.95;
+    this.master = c.createGain(); this.master.gain.value = 0.95; this.fader = c.createGain();
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
     // the limiter takes 2 ms to act, and a hard drum hit got through it at up to 1.12 of full scale. A last stage
     // that is a straight wire below 0.8 and rounds the rest off under 1.0 catches what the limiter is late for.
@@ -101,7 +101,7 @@ export class Rig {
     const afterDrive = c.createGain(), afterCrush = c.createGain();
     this.pre.connect(this.driveDry).connect(afterDrive); this.pre.connect(this.drive).connect(this.driveWet).connect(afterDrive);
     afterDrive.connect(this.crushDry).connect(afterCrush); afterDrive.connect(this.crush).connect(this.crushWet).connect(afterCrush);
-    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.master).connect(c.destination);
+    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.fader).connect(this.master).connect(c.destination);
     this.out = this.master;
     // effects
     this.revOut = c.createGain(); this.revOut.gain.value = 0.9;
@@ -135,7 +135,7 @@ export class Rig {
 
   // make sure every track of the song has a live instrument; returns when all are ready
   async ensure(song, onProgress) {
-    this.bpm = song.bpm; this.tuning = song.tuning ? song.tuning.cents : null;
+    this.bpm = song.bpm; this.barBeats = song.beatsPerBar || 4; this.tuning = song.tuning ? song.tuning.cents : null;
     this.dly.delayTime.value = Math.min(1.9, 0.75 * 60 / song.bpm);
     const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id));
     let done = 0;
@@ -209,6 +209,9 @@ export class Rig {
     this.lofiHP.frequency.setTargetAtTime(28 + 30 * f.lofi * f.lofi, tt, k);        // a cassette loses its bottom below about 60 Hz, not the bass line (290 Hz at first; at 90 a bass still needed 8 dB)
     this.shelf.gain.setTargetAtTime((f.bright - 0.5) * 14 + (f.tilt || 0), tt, k);
     this.pumpDepth = f.pump * 0.7;
+    // a song that fades goes down at the desk, so a chord that is already ringing goes down with the rest
+    const m = this.fader.gain; m.cancelScheduledValues(tt);
+    if (sec.fade) { const dur = (sec.bars * this.barBeats * 60) / this.bpm; m.setValueAtTime(1, tt); m.setTargetAtTime(0, tt + dur * 0.1, dur * 0.3); } else m.setTargetAtTime(1, tt, 0.02);
   }
 
   allOff(t, later = false) { for (const tr of this.tracks.values()) { try { tr.inst.allOff(t ?? this.ctx.currentTime); } catch (e) { /* ignore */ } } if (!later) { this.pump.gain.cancelScheduledValues(0); this.pump.gain.setValueAtTime(1, this.ctx.currentTime); } }

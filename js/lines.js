@@ -28,21 +28,23 @@ export function bassSection(S) {
   const alt = G0.bAlt > 0.05 + 0.9 * u(seed, 'balt', T);
   // a riff in unison: the bass strikes exactly where the guitar does
   const riff = G0.bRiff > 0.05 + 0.9 * u(seed, 'briff', T) ? new Set(compOnsets(S).map((h) => h.a)) : null;
+  // a sequencer line: every draw is keyed to the place in an 8 or 16 step row, so the row comes round again
+  const row = G0.bSeq > 0.05 + 0.9 * u(seed, 'bseq', T) ? (N % 16 === 0 && u(seed, 'bseqL', T) < 0.6 ? 8 : N) : 0;
   let prev = rootMidi(chords[0].c.root);
   for (let a = 0; a < total; a++) {
-    const j = a % L2, s = a % N, lvl = m.lvl[s], cell = Math.floor(a / L2), G = S.G(cell * 2);
+    const jj = a % L2, j = row ? a % row : jj, sb = a % N, s = row ? sb % row : sb, lvl = m.lvl[sb], cell = Math.floor(a / L2), G = S.G(cell * 2);
     const kick = S.kick(cell), sw = swung(G);
     const change = CI.isChange(a), nextCh = CI.nextChange(a), toChange = nextCh - a;
     const dens = 0.6 + 0.5 * E;
     // structural: one number per position in the bar; variable: one per position in the two-bar cell
     let pS = 0, pV = 0, ant = false;
     if (change) pS = Math.max(pS, G.bDown);
-    if (lvl <= 1) pS = Math.max(pS, G.bFour);
+    if (lvl <= 1 && u(seed, 'bfour', T) < G.bFour) pS = 1;           // in two or in four, for the whole theme
     if (lvl <= 2) pS = Math.max(pS, 0.95 * rec(G.b8 * dens, lvl <= 1 ? 0.25 * u(seed, 'b8', T, s) : 0.05 + 0.5 * u(seed, 'b8', T, s)));
     if (lvl === 2 && (m.len[s] !== 4 || m.pos[s] === 2)) pS = Math.max(pS, G.bOff8);
     if (G.bEuc > 0) { const tum = N === 16 ? (s === 6 || s === 12) : m.pos[s] === 0 && m.grp[s] > 0; if (tum) pS = Math.max(pS, G.bEuc); }
     pV = Math.max(pV, 0.9 * rec(G.b16 * dens, (lvl === 3 ? 0.1 : 0.3) + 0.6 * u(seed, 'b16', T, j)) * (lvl === 3 ? 1 - 0.9 * sw : 1));
-    if (kick.hit[j]) pV = Math.max(pV, G.bKick);
+    if (kick.hit[jj]) pV = Math.max(pV, G.bKick);
     if (m.fine && nextCh < Infinity && (toChange === 2 || (toChange === 1 && sw < 0.5))) {
       const pa = 0.9 * rec(G.bAnt * dens, (toChange === 2 ? 0.22 : 0.5) + 0.3 * u(seed, 'ba', T, j));
       if (pa > pV) { pV = pa; ant = true; }
@@ -88,7 +90,7 @@ export function bassSection(S) {
   const out = [];
   hits.forEach((h, i) => {
     const next = i + 1 < hits.length ? hits[i + 1].a : total;
-    const gap = Math.min(next - h.a, 2 * N);
+    const gap = Math.min(next - h.a, h.G.bLen > 0.92 ? total : 2 * N);      // a held bass lasts as long as its chord does
     const len = h.G.bLen > 0.92 ? gap : Math.max(0.6, gap * (0.22 + 0.75 * h.G.bLen));
     out.push({ a: h.a, len, note: h.note, vel: h.vel });
   });
@@ -200,10 +202,20 @@ function compOnsets(S) {
   return hits;
 }
 
+// a second voice on the tune itself. Where the tune is a pattern over a pulse (minimalism) the voice drifts one step further
+// ahead at every section; otherwise it follows a bar behind, an octave down, as one voice of an invention follows another
+function canonSection(S, G) {
+  const { m, sec } = S, N = m.steps, total = sec.bars * N, phase = G.mEuc > 0.5;
+  const by = phase ? (total - (sec.index % 12)) % total : N;
+  return leadSection(S).filter((o) => !o.grace && (phase || o.a + by < total)).map((o) => ({ a: (o.a + by) % total, len: o.len, note: o.note - (phase ? 0 : 12), vel: o.vel * 0.9, dt: 0 }));
+}
+
 export function compSection(S) {
   const { seed, m, sec, key, chords } = S, N = m.steps, T = sec.theme, total = sec.bars * N;
   const G0 = S.G(0);
   if (G0.cHet > 0.12 + 0.76 * u(seed, 'het', T)) return hetSection(S, G0);
+  if (G0.cCanon > 0.05 + 0.9 * u(seed, 'canon', T)) return canonSection(S, G0);
+  const odd = new Set(m.groups).size > 1;                          // unequal beats: the accents are the meter, so they stand out
   const arp = G0.cArp > 0.12 + 0.76 * u(seed, 'arp', T);
   const pat = pick(seed, ['arpPat', T], ['up', 'updown', 'down', 'alberti', 'skip'], [1, 0.9, 0.5, 0.6, 0.6]);
   const center = 48 + Math.round(G0.cReg * 22);
@@ -213,11 +225,11 @@ export function compSection(S) {
   hits.forEach((h, i) => {
     const G = h.G, ch = chords[h.ci].c;
     const next = i + 1 < hits.length ? hits[i + 1].a : total;
-    const gap = Math.min(next - h.a, 2 * N);
+    const gap = Math.min(next - h.a, G.cLen > 0.93 ? total : 2 * N);
     const len = G.cLen > 0.93 ? gap : Math.max(0.5, gap * (0.12 + 0.85 * G.cLen));
     const v = G.cCluster > 0.5 ? clusterVoicing(ch, key, center, S.sk) : voicing(ch, key, center, G, G.cVoice > 0.75 && ch.use && ch.use.sev);
     // a strummer on all four beats still leans on two and four (la pompe)
-    const four = G.cFour * G.cBack > 0.3 && h.lvl <= 1 ? (m.back[h.a % m.steps] ? 1.08 : 0.84) : 1;
+    const four = G.cFour * G.cBack > 0.3 && h.lvl <= 1 ? (m.back[h.a % m.steps] ? 1.08 : 0.84) : odd ? (h.lvl <= 1 ? 1.12 : 1 - 0.3 * (0.4 + 0.6 * G.dyn)) : 1;
     const vel = four * (h.change || h.lvl <= 1 ? 0.8 : h.lvl === 2 ? 0.68 : 0.52) * (0.8 + 0.3 * sec.energy);
     if (arp) {
       const nV = v.length, seq = pat === 'up' ? h.k % nV : pat === 'down' ? nV - 1 - (h.k % nV) : pat === 'updown' ? (nV === 1 ? 0 : (h.k % (2 * nV - 2) < nV ? h.k % (2 * nV - 2) : 2 * nV - 2 - (h.k % (2 * nV - 2)))) : pat === 'alberti' ? [0, nV - 1, Math.min(1, nV - 1), nV - 1][h.k % 4] : [0, Math.min(2, nV - 1), Math.min(1, nV - 1), nV - 1][h.k % 4];
@@ -257,7 +269,8 @@ export function leadSection(S) {
   const CI = chordIndex(chords), E = sec.energy, G0 = S.G(0);
   const solo = sec.role === 'solo' ? 'solo' + sec.solo : '';
   const rep = clamp(G0.mMotif - (solo ? 0.35 : 0));
-  const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, (1.2 - rep) * (sec.cell ? 6 : 1), (1 - rep) * 1.6, rep > 0.9 && !sec.cell ? 1.5 : 0.08]);
+  const plan = pick(seed, ['plan', T, solo], PLANS, [rep, rep * 0.8, 0.5, (1.2 - rep) * (sec.cell ? 6 : 1), (1 - rep) * 1.6, rep > 0.97 && !sec.cell ? 12 : rep > 0.9 && !sec.cell ? 1.5 : 0.08]);
+  const tuneTl = G0.mEuc > 0.05 + 0.9 * u(seed, 'meuc', T);
   // over a blues the singer's notes are not the chords' notes: the flat third and flat seventh lie on top of major
   // chords. mBlue says how often a theme leans on the minor pentatonic, otherwise it is the sweeter major one.
   if (chords.blues && !sk.minor && G0.mBlue > 0.1) sk = { ...sk, scale: [0, 2, 3, 4, 5, 7, 9, 10], color: { 3: 1, 6: 1, 10: 1 }, penta: u(seed, 'bluelad', T, solo) < G0.mBlue ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9] };
@@ -294,6 +307,7 @@ export function leadSection(S) {
     for (let j = 0; j < Math.min(cellLen, restFrom); j++) {
       const s = j % N, lvl = m.lvl[s];
       const tier = lerp(TIER[lvl], 1 - TIER[lvl], G.mSync * 0.55) + (u(seed, 'mt', T, label, solo, j) - 0.5) * 0.45 + (lvl === 3 ? 1.2 * swung(G) : 0);
+      if (tuneTl) { if (S.tl(Math.floor((c * cellBars) / 2)).mask[j % (2 * N)] ? u(seed, 'mo', T, label, solo, j) < 0.98 : false) onsets.push(j); continue; }
       if (u(seed, 'mo', T, label, solo, j) < rec(dens * 1.1, tier, 0.1) || (j === 0 && c === 0 && dens > 0.15)) onsets.push(j);
     }
     onsets.forEach((j, k) => {
@@ -317,10 +331,10 @@ export function leadSection(S) {
         if (k === 0) anchor[label] = di;                 // the note the motif really began on is the one it comes back to
       } else if (k === 0) {
         // a repeat's first note bends to the current chord if it clashes on a strong beat
-        if (!pcs.includes(mod12(ladder[di])) && G.mChord > 0.5) { const up = di + 1 <= hi && pcs.includes(mod12(ladder[di + 1])); di = clamp(di + (up ? 1 : -1), lo, hi); }
+        if (!pcs.includes(mod12(ladder[di])) && G.mChord > 0.5 && G.mMotif < 0.97) { const up = di + 1 <= hi && pcs.includes(mod12(ladder[di + 1])); di = clamp(di + (up ? 1 : -1), lo, hi); }
       }
       const next = k + 1 < onsets.length ? onsets[k + 1] : Math.min(cellLen, Math.max(restFrom, j + 1));
-      const gap = Math.min(next - j, N);
+      const gap = Math.min(next - j, G.mLong > 0.7 ? N * (1 + 5 * (G.mLong - 0.7)) : N);      // very long notes may cross the bar line
       const long = u(seed, 'ml', T, label, solo, k) < 0.25 + 0.75 * G.mLong;
       const len = Math.max(0.55, gap * (long ? 0.98 : 0.6));
       const vel = clamp((lvl <= 1 ? 0.82 : lvl === 2 ? 0.74 : 0.66) * (0.85 + 0.25 * E));

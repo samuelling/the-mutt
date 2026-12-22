@@ -69,7 +69,8 @@ export const TIMELINES = {
   son23h: { n: 16, on: [2, 4, 8, 11, 14], label: 'son clave 2-3 (one bar)' },
   samba: { n: 16, on: [0, 2, 4, 5, 7, 9, 11, 13, 14], label: 'samba tamborim' },
   bulgar: { n: 16, on: [0, 6, 12], label: 'bulgar (3+3+2 across the bar)' },
-  offbeat: { n: 4, on: [2], label: 'off-beat (the and of every beat)' },
+  offbeat: { label: 'off-beat (the and of every beat)' },
+  reich: { n: 12, on: [0, 1, 2, 4, 5, 7, 9, 10], label: 'clapping pattern (3+2+1+2 claps)' },
   gallop: { n: 4, on: [0, 2, 3], label: 'gallop (an eighth and two sixteenths)' },
   blast: { n: 4, on: [1, 3], label: 'blast beat snare (between the kicks)' },
   surf: { n: 16, on: [4, 6, 12], label: 'surf snare (2, the and of 2, and 4)' },
@@ -88,8 +89,21 @@ export const TIMELINES = {
   euclid: { label: 'evenly spread (Euclidean)' },
   groups: { label: 'the meter\'s own accents' },
 };
+// ---- hand-drum cycles: the whole stroke pattern of a named rhythm, one character a step. D low and open (dum, dha), d a
+// lighter low stroke, T the ringing rim stroke (tek, na), t a lighter one, k the soft filler hand (ka), - a rest that stays
+// empty, . a rest the player may fill. Each belongs to the meters it is counted in.
+export const CYCLES = {
+  maqsum: { in: ['4/4'], s: 'D.T...T.D.k.T.k.', label: 'maqsum' },
+  baladi: { in: ['4/4'], s: 'D.D...T.D.k.T.k.', label: 'baladi (masmoudi saghir)' },
+  chaal: { in: ['4/4'], s: 'DTTtTDDT', label: 'chaal' },
+  keherwa: { in: ['4/4'], s: 'D.d.T.t.T.k.D.T.', label: 'keherwa' },
+  dadra: { in: ['6/8'], s: 'D.D.T.t.T.T.', label: 'dadra' },
+  roman9: { in: ['9/8'], s: 'D...D.k.T.k.k.T.--', label: 'Roman 9/8' },
+  karsilama: { in: ['9/8'], s: 'D...T...D...T.T.T.', label: 'karşılama' },
+};
 export function timelineMask(name, G, m, len) {
   const out = new Array(len).fill(false);
+  if (name === 'offbeat') { for (let i = 0; i < len; i++) { const s = i % m.steps, L = m.len[s]; out[i] = m.pos[s] === (L === 4 ? 2 : L === 6 ? 4 : L - 1); } return out; }
   if (name === 'groups') { for (let i = 0; i < len; i++) out[i] = m.pos[i % m.steps] === 0; return out; }
   if (name === 'euclid' || !TIMELINES[name]) {
     const n = Math.max(2, Math.round(G.eucN)), k = clamp(Math.round(G.eucK), 1, n), r = Math.round(G.eucRot);
@@ -148,7 +162,8 @@ export function chordOn(root, sk, opt = {}) {
   let third = has(4) && has(3) ? (opt.preferMinor ? 3 : 4) : has(4) ? 4 : has(3) ? 3 : 0;
   if (opt.major) third = 4;
   if (opt.minorq) third = 3;
-  const fifth = has(7) ? 7 : has(6) ? 6 : has(8) ? 8 : 7;
+  // a major chord whose fifth the scale has only raised (flat VI in hijaz, flat III in harmonic minor) is played with a plain fifth
+  const fifth = has(7) ? 7 : has(6) ? 6 : has(8) && third !== 4 ? 8 : 7;
   let sev = has(10) ? 10 : has(11) ? 11 : third === 3 ? 10 : 11;
   if (opt.dom) sev = 10;
   const ninth = has(2) ? 2 : has(1) && fifth !== 7 ? 1 : 2;

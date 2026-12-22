@@ -43,6 +43,7 @@ const G = [
   ['kOff8', 'drums', 'n', 0.1, 0, 1, 'Kicks on the off-eighths'],
   ['k16', 'drums', 'n', 0, 0, 1, 'Kicks on the sixteenths either side of a beat (funk)'],
   ['kEuc', 'drums', 'n', 0, 0, 1, 'Kick follows an evenly spread timeline'],
+  ['kCyc', 'drums', 'n', 0, 0, 1, 'Kick takes the low strokes of the hand-drum cycle'],
   ['kDbl', 'drums', 'n', 0, 0, 1, 'Double-kick stream'],
   // snare
   ['sBack', 'drums', 'n', 1, 0, 1, 'Snare on the backbeat'],
@@ -69,6 +70,7 @@ const G = [
   ['pConga', 'drums', 'n', 0, 0, 1, 'Conga pattern'],
   ['pBell', 'drums', 'n', 0, 0, 1, 'Bell on the beats'],
   ['pHand', 'drums', 'n', 0, 0, 1, 'Hand-drum chatter'],
+  ['hand', 'drums', 'cat', { none: 1 }, 0, 0, 'Hand-drum cycle (maqsum, chaal, keherwa ...)'],
   ['pColo', 'drums', 'n', 0, 0, 1, 'Gongs mark the cycle: the big one at its end, smaller ones dividing it'],
   ['cycle', 'drums', 'log', 4, 1, 8, 'Cycle length in bars'],
   // the timeline every 'follows a timeline' gene refers to
@@ -86,6 +88,7 @@ const G = [
   // ---- bass
   ['bAlt', 'bass', 'n', 0, 0, 1, 'Alternates root and fifth (oom-pah, boom-chuck)'],
   ['bRiff', 'bass', 'n', 0, 0, 1, 'Doubles the chord part\'s rhythm (a riff in unison)'],
+  ['bSeq', 'bass', 'n', 0, 0, 1, 'A sequencer line: the bass repeats every 8 or 16 steps'],
   ['bDown', 'bass', 'n', 1, 0, 1, 'Bass on chord changes'],
   ['bFour', 'bass', 'n', 0, 0, 1, 'Bass on every beat'],
   ['b8', 'bass', 'n', 0.3, 0, 1, 'Straight eighths'],
@@ -119,6 +122,10 @@ const G = [
   ['hTonic', 'harmony', 'n', 0.6, 0, 1, 'Pull back to the tonic'],
   ['hSame', 'harmony', 'n', 0, 0, 1, 'Every section keeps the first one\'s chords'],
   ['hClose', 'harmony', 'n', 0, 0, 1, 'Each strain ends on its tonic'],
+  ['hHalf', 'harmony', 'n', 0, 0, 1, 'First strains end open, on the V'],
+  ['hHome', 'harmony', 'n', 0, 0, 1, 'The loop keeps coming back to the tonic'],
+  ['hAndal', 'harmony', 'n', 0, 0, 1, 'Andalusian cadence (iv, flat III, flat II, I)'],
+  ['modes', 'harmony', 'cat', { own: 1 }, 0, 0, 'Whole scales a song may draw instead of the style’s own'],
   ['hAeol', 'harmony', 'n', 0, 0, 1, 'In minor, prefers the flat VI, VII and III to the iv and v'],
   ['hPrim', 'harmony', 'n', 0, 0, 1, 'Prefers the three main chords: I, IV and V'],
   ['hDom', 'harmony', 'n', 0.6, 0, 1, 'Dominant before the loop turns over'],
@@ -128,6 +135,7 @@ const G = [
   ['h6', 'harmony', 'n', 0, 0, 1, 'Added sixths on major chords'],
   ['hV7', 'harmony', 'n', 0, 0, 1, 'A seventh on the V'],
   ['h9', 'harmony', 'n', 0, 0, 1, 'Ninths and beyond'],
+  ['hAdd', 'harmony', 'n', 0, 0, 1, 'Added seconds on plain triads (no seventh)'],
   ['hDom7', 'harmony', 'n', 0, 0, 1, 'Every major chord a dominant seventh'],
   ['hPower', 'harmony', 'n', 0, 0, 1, 'Power chords (no third)'],
   ['hSus', 'harmony', 'n', 0, 0, 1, 'Suspended chords'],
@@ -154,6 +162,8 @@ const G = [
   ['cPad', 'comp', 'n', 0.2, 0, 1, 'Sustained pad underneath'],
   ['cHet', 'comp', 'n', 0, 0, 1, 'Plays the melody too, its own way (heterophony), instead of chords'],
   ['cHetDens', 'comp', 'n', 0.5, 0, 1, '…as the plain core of the tune (0) or a busy elaboration (1)'],
+  ['cCanon', 'comp', 'n', 0, 0, 1, 'The chord part plays the tune in canon'],
+  ['cEarly', 'comp', 'n', 0, 0, 1, 'In three, the second beat comes early (Viennese)'],
   ['cCluster', 'comp', 'n', 0, 0, 1, 'Tone clusters instead of stacked thirds (the sho)'],
   ['cPres', 'comp', 'n', 1, 0, 1, 'Comping present at all'],
 
@@ -174,6 +184,7 @@ const G = [
   ['mArp', 'melody', 'n', 0, 0, 1, 'Arpeggiated lines'],
   ['mSeq', 'melody', 'n', 0.1, 0, 1, 'Sequences (motif repeated a step away)'],
   ['mMotif', 'melody', 'n', 0.6, 0, 1, 'Motif repetition'],
+  ['mEuc', 'melody', 'n', 0, 0, 1, 'The tune’s rhythm is the timeline'],
 
   // ---- timbre
   ['iDrums', 'timbre', 'cat', { 'studio:tight': 1 }, 0, 0, 'Drum kit'],
@@ -217,6 +228,8 @@ const G = [
   ['fLayer', 'form', 'n', 0.3, 0, 1, 'Parts enter one at a time'],
   ['fKick', 'form', 'n', 0, 0, 1, 'Kick-off: the lead instrument opens the song'],
   ['fSet', 'form', 'n', 1, 1, 4, 'Dance tunes in a set, one after another'],
+  ['fBare', 'form', 'n', 0, 0, 1, 'A strain form with no intro and no tag'],
+  ['fPeak', 'form', 'n', 0, 0, 1, 'The climax comes last'],
   ['fFade', 'form', 'n', 0.2, 0, 1, 'Fades out rather than ending'],
 ];
 

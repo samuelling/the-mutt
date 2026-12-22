@@ -35,7 +35,9 @@ export function compose(patch) {
 
   for (const sec of form.sections) {
     const si = sec.index, here = gAt(sec.bar, si), Gs = here.G;
-    const sk = skeleton(Gs.scale, seed);
+    // a style that has whole scales to choose from (a suite in minor, a song in another maqam) draws one for the song
+    const mode = pickMap(seed, ['mode'], Gs.modes);
+    const sk = skeleton(SCALES[mode] || Gs.scale, seed);
     const keyS = (key + (sec.lift || 0)) % 12;
     const inst = {};
     for (const [role, gene] of [['drums', 'iDrums'], ['bass', 'iBass'], ['comp', 'iComp'], ['lead', 'iLead'], ['pad', 'iPad']]) inst[role] = pickMap(seed, ['inst', role], Gs[gene]);
@@ -62,13 +64,14 @@ export function compose(patch) {
 
     const beat0 = sec.bar * m.beats;
     const tOf = (a, frac = 0) => { const bar = Math.floor(a / N), s = a % N, G = S.G(Math.floor(bar / 2) * 2); return beat0 + bar * m.beats + stepTime(m, s, G.sw8, G.sw16) + frac * m.sb; };
-    const fadeAt = (a) => (sec.fade ? 1 - 0.9 * (a / (sec.bars * N)) : 1);
+    const fadeAt = (a) => (sec.fade ? 1 - 0.5 * (a / (sec.bars * N)) : 1);      // the rest of the fade is the mixer's (js/audio.js), so held notes fade too
     const put = (role, tr, a, o, tight = 1) => {
       const G = S.G(Math.floor(a / N));
       const jit = (n(seed, 'j', role, si, a, o.note || o.voice, o.frac || 0) * G.human * 0.009 * tight) / spb;
       const lagS = role === 'lead' ? G.lag * 0.012 : (o.voice === 'snare' || o.voice === 'rim' || o.voice === 'clap') ? G.lag * 0.018 : 0;
       const dyn = 1 + (u(seed, 'dyn', role, si, a, o.note || o.voice) - 0.5) * 0.35 * G.dyn;
-      const t = Math.max(0, tOf(a, o.frac || 0) + jit + (lagS + (o.dt || 0)) / spb);
+      const early = Gs.cEarly > 0 && m.ng === 3 && (role === 'comp' || role === 'perc') && a % N === m.start[1] ? 0.2 * Gs.cEarly * m.groups[0] * m.sb : 0;
+      const t = Math.max(0, tOf(a, o.frac || 0) - early + jit + (lagS + (o.dt || 0)) / spb);
       const e = { t, d: Math.max(0.03, (o.len || 0.5) * m.sb), n: o.note, v: clamp(o.vel * dyn * fadeAt(a) * (lay[role] < 0.75 && role !== 'drums' ? 0.85 : 1), 0.04, 1), tr };
       if (o.gm) e.gm = o.gm;
       events.push(e);
@@ -106,10 +109,20 @@ export function compose(patch) {
   if (last && !last.fade) {
     const tr = Object.values(tracks);
     const kTr = tr.find((x) => x.role === 'drums' && x.id === 'drums|' + last.inst.drums), bTr = tr.find((x) => x.id === 'bass|' + last.inst.bass), cTr = tr.find((x) => x.id === 'comp|' + last.inst.comp) || tr.find((x) => x.id === 'pad|' + last.inst.pad);
-    const k = (key + last.lift) % 12, sk = skeleton(last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
+    const k = (key + last.lift) % 12, sk = skeleton(SCALES[pickMap(seed, ['mode'], last.G.modes)] || last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
     if (kTr && last.on.drums) { events.push({ t: endBeat, d: 1, n: KIT.kick, v: 0.9, tr: kTr.id }); if (last.G.dCrash >= 0.1) events.push({ t: endBeat, d: 1, n: KIT.crash, v: 0.7, tr: kTr.id }); }
     if (bTr && last.on.bass) events.push({ t: endBeat, d: 3, n: 28 + ((k - 28) % 12 + 12) % 12, v: 0.85, tr: bTr.id });
     if (cTr) for (const iv of last.G.hPower > 0.6 ? [0, 7, 12] : [0, third, 7, 12]) events.push({ t: endBeat, d: 3, n: 48 + ((k - 48) % 12 + 12) % 12 + iv, v: 0.72, tr: cTr.id });
+  }
+  // in music that sits on one chord without a beat, a pad is held across the joins between sections instead of being
+  // struck again at each
+  if (base.hDrone > 0.5 && (base.dPres || 0) < 0.15) {
+    const joins = sections.slice(1).map((s) => s.beat0), open = new Map(), gone = new Set();
+    for (const e of events.filter((x) => tracks[x.tr] && tracks[x.tr].role === 'pad').sort((a, b) => a.t - b.t)) {
+      const k = e.tr + '|' + e.n, p = open.get(k);
+      if (p && Math.abs(p.t + p.d - e.t) < 0.1 && joins.some((b) => Math.abs(b - e.t) < 0.1)) { p.d = e.t + e.d - p.t; gone.add(e); } else open.set(k, e);
+    }
+    if (gone.size) { const keep = events.filter((e) => !gone.has(e)); events.length = 0; for (const e of keep) events.push(e); }
   }
   events.sort((a, b) => a.t - b.t);
   // free time: the whole band leans on one slowly breathing clock, so parts stay together while the beat stretches.

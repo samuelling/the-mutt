@@ -16,7 +16,7 @@ function colour(c, G, seed, k) {
     if (G.h7 > r('sev') && (c.sevIn !== false || use.sev)) use.sev = true;          // only sevenths the scale holds (a forced dominant seventh already set use.sev)
     if (c.root === 7 && c.third === 4 && G.hV7 > r('v7')) { c.sev = 10; use.sev = true; }      // V7 in a piece of plain triads
     if (c.third === 4 && c.root !== 7 && !use.sev && !use.sus && G.h6 > r('six')) use.six = true;
-    if (G.h9 > r('nine') && use.sev && c.ninthIn !== false) use.nine = true;
+    if (c.ninthIn !== false && (use.sev ? G.h9 > r('nine') : !use.sus && !use.six && G.hAdd > r('add'))) use.nine = true;
   }
   c.use = use;
   return c;
@@ -31,6 +31,9 @@ export function tonesOf(c) {
   if (t.nine) a.push(c.ninth + 12);
   return [...new Set(a)];
 }
+
+// the chords of the descending cadence, major above the tonic whatever the scale says
+const andal = (r, sk) => { const c = chordOn(r, sk, r === 5 ? { minorq: true } : { major: true }); c.fifth = 7; return c; };
 
 // one loop of chords for a theme: [{root,...}] with one entry per slot
 function loopFor(G, sk, seed, theme, nSlots) {
@@ -57,6 +60,8 @@ function loopFor(G, sk, seed, theme, nSlots) {
   // the minor loops of pop since the eighties: i with the major chords below and above it, seldom iv or v
   if (G.hAeol > 0 && sk.minor) for (const x of cands) if (x.c.root) x.w *= [8, 10, 3].includes(x.c.root) ? 1 + G.hAeol : 1 - 0.85 * G.hAeol;
 
+  if (G.hHome > 0) for (const x of cands) if (!x.c.root) x.w *= 1 + 3 * G.hHome;
+
   // three-chord music: the IV and V come forward and the other degrees step back
   if (G.hPrim > 0) for (const x of cands) if (x.c.root) x.w *= x.c.root === 5 || x.c.root === 7 ? 1 + 1.5 * G.hPrim : 1 - 0.9 * G.hPrim;
 
@@ -68,7 +73,13 @@ function loopFor(G, sk, seed, theme, nSlots) {
     const w = d === 5 ? G.mFifth * 1.2 : d === 7 ? G.mPlagal : d === 1 || d === 2 || d === 10 || d === 11 ? G.mStep : d === 3 || d === 4 || d === 8 || d === 9 ? G.mThird : d === 0 ? 0.04 : 0.1 * G.mStep;
     return w + 0.03;
   };
-  const close = nSlots > 2 && G.hClose > u(seed, ...k, 'close');       // a dance tune's strain comes home at its end
+  // the Andalusian cadence: the loop goes back and forth between I and the flat II and comes down iv, flat III, flat II, I
+  if (nSlots >= 4 && G.hAndal > 0.05 + 0.9 * u(seed, ...k, 'andal')) {
+    const seq = Array.from({ length: nSlots }, (_, i) => (i >= nSlots - 4 ? [5, 3, 1, 0][i - nSlots + 4] : [0, 1][i % 2]));
+    return seq.map((r) => colour(andal(r, sk), G, seed, [theme, r]));
+  }
+  const open = nSlots > 2 && 'ACEGIKMO'.includes(theme) && G.hHalf > u(seed, ...k, 'half');   // the first of a pair of strains ends on the V
+  const close = !open && nSlots > 2 && G.hClose > u(seed, ...k, 'close');       // a dance tune's strain comes home at its end
   const limit = clamp(Math.round(G.hChords + (u(seed, ...k, 'lim') - 0.5) * 0.8), 1, 7);
   const contrast = theme === 'A' ? 0 : G.hContrast;
   const out = [], used = new Set();
@@ -95,7 +106,8 @@ function loopFor(G, sk, seed, theme, nSlots) {
     const t = cands.findIndex((x) => x.c.root === 0), free = theme === 'A' ? 1 : 1 - 0.6 * contrast;
     const atLeast = (pT) => { const rest = w.reduce((a, v, j) => a + (j === t ? 0 : v), 0); pT = clamp(pT, 0, 0.98); if (t >= 0 && rest > 0) w[t] = Math.max(w[t], (rest * pT) / (1 - pT)); };
     if (i === 0 && theme === 'A') atLeast(nSlots === 1 ? 0.5 + 0.8 * G.hTonic : G.hTonic < 0.3 ? 1.7 * G.hTonic : 0.3 + 0.7 * G.hTonic);
-    if (close && last) atLeast(0.98);
+    if (open && last) { const v = cands.findIndex((x) => x.c.root === 7); if (v >= 0) w[v] = 60 * w.reduce((a, b) => a + b, 0); }
+    else if (close && last) atLeast(0.98);
     else if (close && i === nSlots - 2) { const v = cands.findIndex((x) => x.c.root === 7); if (v >= 0) w[v] *= 1 + 3 * G.hDom; }
     else if (last && !used.has(0)) atLeast((nSlots === 2 ? 0.2 + G.hTonic : G.hTonic - 0.1) * free);
     const ch = pick(seed, [...k, i], cands.map((x) => x.c.root), w);
@@ -129,6 +141,17 @@ export function progression(G, sk, seed, sec, m) {
       let c = [I, quick ? IV : I, I, I, IV, IV, I, I, jazz ? () => chordOn(2, sk) : V, jazz ? V : IV, I, b === bars - 1 && sec.end ? I : V][i]();
       c = colour(c, G, seed, [theme, 'bl', c.root]);
       push(b * N, N, bluesChord(c, G));
+    }
+    return ev;
+  }
+
+  // the twelve counts of bulerías have their own places to change: away from the tonic on 3, home on 10, and now and then
+  // the whole cadence on 3, 6, 8 and 10
+  if (m.id === 'buleria' && G.hAndal > 0.05 + 0.9 * u(seed, 'harm', theme, 'andal') && !(G.hDrone > 0.2 + 0.6 * u(seed, 'harm', theme, 'drone'))) {
+    const c = (r) => colour(andal(r, sk), G, seed, [theme, r]);
+    for (let b = 0; b < bars; b++) {
+      const full = b % 4 === 3 || u(seed, 'compas', theme, b % 4) < 0.3;
+      for (const [st, len, r] of full ? [[0, 3, 0], [3, 3, 5], [6, 2, 3], [8, 2, 1], [10, 2, 0]] : [[0, 3, 0], [3, 7, 1], [10, 2, 0]]) push(b * N + st, len, c(r));
     }
     return ev;
   }

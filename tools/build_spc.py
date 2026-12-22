@@ -105,6 +105,9 @@ def instrument(name: str, i: dict) -> tuple[np.ndarray, dict, str]:
     if i.get('shelf'):                                       # the voice's own tone control: [corner Hz, dB] high shelf
         S = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR)
         x = np.fft.irfft(S * 10 ** (i['shelf'][1] / 20 * (fr ** 2 / (fr ** 2 + i['shelf'][0] ** 2))), len(x))
+    if i.get('excite'):                                      # [corner Hz, dB]: upper harmonics the source model lacks, made from the note itself
+        e = signal.sosfiltfilt(signal.butter(2, i['excite'][0], 'hp', fs=SR, output='sos'), np.tanh(4 * x / pk) * envelope(x, int(0.02 * SR)))
+        x = x + e * 10 ** (i['excite'][1] / 20)
     kind = i['kind']
     atk = i.get('atk', {'dec': 0.45, 'solo': 0.12, 'ens': 0.2}[kind])
     if kind == 'dec' and 'atk' not in i:

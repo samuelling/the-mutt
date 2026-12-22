@@ -13,16 +13,18 @@ Two things are written to js/mixes.js for every style:
               level is its gated loudness. A trim is the distance left between the measurement and the target once
               the genes are set.
 
-Targets. Brightness is compared inside a family, because a jazz trio and a trance track do not have the same spectrum
+Targets. Brightness is compared inside a family (except in the families of OWN, below), because a jazz trio and a trance track do not have the same spectrum
 and should not: the reference is the family's median tilt, pulled 30% of the way to where the family's class would put
 it against all styles; a style's target is that plus 2.5 dB for each class it stands from its family. The tilt trim
-is limited to 3 dB (2 dB in the families of mixed ensembles, where a solo flute and a drum troupe share a family).
+is limited to 3 dB (2 dB in the families of MIXED).
 A part's target is where that part sits in most bands (the median over all styles, against the middle of each band)
 plus the style's offset; trims are centred so the band as a whole is no louder, and limited to 8 dB.
 
 usage:  python3 -I tools/mixset.py /tmp/mix/a_*.jsonl            writes js/mixes.js. The measurement must have been taken
                                                                   with the js/mixes.js now on disk (--baseline: with none;
-                                                                  --rebase: also retake the yardsticks from it)
+                                                                  --rebase: also retake the yardsticks from it;
+                                                                  --retilt: retake only the brightness ones, after the
+                                                                  bank has changed, with the trims taken out by sum)
         python3 -I tools/mixset.py --check /tmp/mix/b_*.jsonl    how far each style now is from its target
 A measurement of only some styles re-solves those and leaves every other style's line as it is.
 """
@@ -37,7 +39,13 @@ PULL = 0.3            # how far a family's reference moves from its own median t
 # families whose members are different kinds of ensemble (a solo shakuhachi and a taiko troupe; ragtime and a film
 # score; a tango quartet and a salsa band): a family median says less about any one of them, so their tilt trim is
 # held to 2 dB. Elsewhere it is held to 3: most of a mix's tilt is its instruments, and a shelf should not fight them.
-MIXED = {'ambient', 'modal', 'eastasia', 'southasia', 'seasia', 'centralasia', 'latin', 'country'}
+MIXED = {'latin', 'country'}
+# families with no common ensemble at all: a shakuhachi, a taiko troupe and a gagaku orchestra share a region, not a sound.
+# Comparing them only pulled each toward the others (a shakuhachi that matched real ones was asked for 15 dB more treble).
+# Their brightness is what their instruments make it, plus the style's class (xBright); no tilt trim. The instruments
+# themselves are held to recordings: docs/brightness.md.
+OWN = {'ambient', 'modal', 'eastasia', 'southasia', 'seasia', 'centralasia'}
+SOLO = {'kora', 'shanty'}      # and two styles without a band in families of bands
 
 # ---- brightness classes: family, then the styles that differ
 TILT_FAM = {'hiphop': -0.5, 'house': 0.5, 'techno': 0, 'breaks': 0, 'jamaican': -1, 'latin': 0, 'african': 0, 'jazz': -1, 'blues': -1, 'rock': 0, 'metal': 0,
@@ -91,8 +99,9 @@ BAL = {
     'raga': 'P+1 L+3 A+1', 'balkan7': 'D+1 P+2 B+1 L+2', 'gamelan': 'C+1 L+1', 'bhangra': 'D+1 P+3 L+2', 'filmi': 'P+1 L+3',
     'gagaku': 'L+3 C+3 A-2', 'tibetan': 'P+3 L+3', 'kumidaiko': 'D+4 P+2', 'samulnori': 'P+4', 'qawwali': 'P+2 L+3 C-1',
 }
-# parts that play all through but measure faint, because their strokes are short beside ringing gongs: trimmed like any other
-WHOLE = {'kulintang perc'}
+# parts that belong where they are but measure faint, because their strokes are short or few beside ringing strings and gongs: trimmed
+# like any other (Mindanao's drum, the Jiangnan clapper, the Vietnamese song lang)
+WHOLE = {'kulintang perc', 'sizhu perc', 'vietnam perc'}
 CODE = {'D': 'drums', 'P': 'perc', 'B': 'bass', 'C': 'comp', 'L': 'lead', 'A': 'pad'}
 
 
@@ -151,6 +160,12 @@ def main() -> None:
                     rel[r].append(v - mid)
         refp.write_text(json.dumps({'norm': {r: round(statistics.median(v), 2) for r, v in rel.items()}, 'all': round(statistics.median(m['tilt'] for m in M.values()), 2),
                                     'family': {f: round(statistics.median(m['tilt'] for i, m in M.items() if G[i]['fam'] == f), 2) for f in TILT_FAM}}, indent=1) + '\n')
+    if '--retilt' in sys.argv:
+        raw = {i: m['tilt'] - G[i]['kTilt'] - (G[i]['xBright'] - 0.5) * 14 for i, m in M.items()}
+        old = json.loads(refp.read_text())
+        old['all'] = round(statistics.median(raw.values()), 2)
+        old['family'] = {f: round(statistics.median(v for i, v in raw.items() if G[i]['fam'] == f), 2) for f in TILT_FAM}
+        refp.write_text(json.dumps(old, indent=1) + '\n')
     ref = json.loads(refp.read_text())
     norm, ref_all, med_fam = ref['norm'], ref['all'], ref['family']
     ref_fam = {f: v + PULL * (ref_all + STEP * TILT_FAM[f] - v) for f, v in med_fam.items()}
@@ -186,7 +201,8 @@ def main() -> None:
                 faint.append(f'{i} {r}'); del d[r]
         centre = statistics.mean(d.values()) if d else 0
         d = {r: v - centre for r, v in d.items()}
-        err_t.append((abs(dt), i, dt))
+        if g['fam'] in OWN or i in SOLO: dt = 0.0
+        else: err_t.append((abs(dt), i, dt))
         err_l += [(abs(v), i + ' ' + r, v) for r, v in d.items()]
         if check:
             continue
@@ -200,6 +216,8 @@ def main() -> None:
                 new[KG[r]] = g[KG[r]]
         out[i] = new
     for name, e, lim in (('tilt', err_t, 2.0), ('levels', err_l, 3.0)):
+        if not e:
+            continue
         a = sorted(x[0] for x in e)
         print(f"{name}: {'distance from target' if check else 'correction needed'}, median {a[len(a) // 2]:.1f} dB, 90th percentile {a[int(len(a) * 0.9)]:.1f} dB, beyond {lim} dB: {sum(x > lim for x in a)} of {len(a)}")
         print('   furthest:', ', '.join(f'{x[1]} {x[2]:+.1f}' for x in sorted(e, reverse=True)[:12]))

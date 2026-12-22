@@ -117,7 +117,11 @@
    "note": 55,
    "kind": "dec",
    "rate": 22050,
-   "title": "Clavinet"
+   "title": "Clavinet",
+   "shelf": [
+    1000,
+    -31.9
+   ]
   },
   "harpsi": {
    "src": "pluck:harpsi",
@@ -135,17 +139,25 @@
    "rate": 16000,
    "title": "Rock organ",
    "loop": 0.3,
-   "r": 0.04
+   "r": 0.04,
+   "shelf": [
+    2000,
+    11.1
+   ]
   },
   "organ_soft": {
-   "src": "tonewheel:ballad",
+   "src": "tonewheel:soul",
    "role": "pad",
    "note": 60,
    "kind": "ens",
    "rate": 16000,
    "title": "Soft organ",
    "loop": 0.3,
-   "r": 0.06
+   "r": 0.06,
+   "excite": [
+    2800,
+    5.2
+   ]
   },
   "reed": {
    "src": "silk:accordion",
@@ -155,7 +167,11 @@
    "rate": 16000,
    "title": "Accordion",
    "loop": 0.3,
-   "r": 0.06
+   "r": 0.06,
+   "shelf": [
+    2000,
+    -5.9
+   ]
   },
   "harmonica": {
    "src": "sampler:harmonica",
@@ -211,6 +227,24 @@
    "title": "Gamelan bars",
    "loop": 0.15
   },
+  "bonang": {
+   "src": "sampler:bonang",
+   "role": "comp",
+   "note": 66,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Gong kettles",
+   "loop": 0.15
+  },
+  "kulintang": {
+   "src": "bronze:kulintang",
+   "role": "lead",
+   "note": 66,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Kulintang",
+   "loop": 0.12
+  },
   "gender": {
    "src": "bronze:gender",
    "role": "pad",
@@ -227,7 +261,11 @@
    "kind": "dec",
    "rate": 22050,
    "title": "Steel pan",
-   "loop": 0.1
+   "loop": 0.1,
+   "excite": [
+    2800,
+    6.0
+   ]
   },
   "gong": {
    "src": "sampler:kempul",
@@ -255,7 +293,11 @@
    "note": 55,
    "kind": "dec",
    "rate": 22050,
-   "title": "Nylon guitar"
+   "title": "Nylon guitar",
+   "shelf": [
+    2000,
+    -15.5
+   ]
   },
   "gtr_steel": {
    "src": "pluck:clean",
@@ -263,7 +305,11 @@
    "note": 55,
    "kind": "dec",
    "rate": 22050,
-   "title": "Steel guitar"
+   "title": "Steel guitar",
+   "shelf": [
+    2000,
+    -8.3
+   ]
   },
   "gtr_clean": {
    "src": "guitar:clean",
@@ -275,6 +321,18 @@
    "shelf": [
     2500,
     -5
+   ]
+  },
+  "gtr_jazz": {
+   "src": "guitar:jazz",
+   "role": "comp",
+   "note": 56,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Jazz guitar",
+   "shelf": [
+    2000,
+    -3.9
    ]
   },
   "gtr_mute": {
@@ -334,7 +392,27 @@
    "title": "Banjo",
    "shelf": [
     3000,
-    -5
+    -19.6
+   ]
+  },
+  "shamisen": {
+   "src": "pluck:shamisen",
+   "role": "comp",
+   "note": 60,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Shamisen"
+  },
+  "dombra": {
+   "src": "pluck:dombra",
+   "role": "comp",
+   "note": 58,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Dombra",
+   "shelf": [
+    2000,
+    -15
    ]
   },
   "sitar": {
@@ -364,7 +442,39 @@
    "note": 62,
    "kind": "dec",
    "rate": 22050,
-   "title": "Koto"
+   "title": "Koto",
+   "shelf": [
+    2000,
+    -8.6
+   ]
+  },
+  "dulcimer": {
+   "src": "pluck:santur",
+   "role": "comp",
+   "note": 62,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "Hammered dulcimer"
+  },
+  "kora": {
+   "src": "pluck:kora",
+   "role": "comp",
+   "note": 62,
+   "kind": "dec",
+   "rate": 16000,
+   "title": "Kora",
+   "shelf": [
+    2000,
+    -15
+   ]
+  },
+  "dantranh": {
+   "src": "sampler:dantranh",
+   "role": "comp",
+   "note": 62,
+   "kind": "dec",
+   "rate": 22050,
+   "title": "\u0110\u00e0n tranh"
   },
   "oud": {
    "src": "pluck:oud",
@@ -372,7 +482,11 @@
    "note": 55,
    "kind": "dec",
    "rate": 16000,
-   "title": "Oud"
+   "title": "Oud",
+   "shelf": [
+    2000,
+    -12
+   ]
   },
   "harp": {
    "src": "pluck:harp",
@@ -380,7 +494,11 @@
    "note": 64,
    "kind": "dec",
    "rate": 22050,
-   "title": "Harp"
+   "title": "Harp",
+   "shelf": [
+    900,
+    -32.0
+   ]
   },
   "strings": {
    "src": "ensemble:strings",
@@ -406,6 +524,19 @@
    "r": 0.1,
    "vib": 18,
    "vibRate": 5.6,
+   "vibDelay": 0.25
+  },
+  "danbau": {
+   "src": "silk:danbau",
+   "role": "lead",
+   "note": 69,
+   "kind": "solo",
+   "rate": 16000,
+   "title": "\u0110\u00e0n b\u1ea7u",
+   "atk": 0.15,
+   "r": 0.12,
+   "vib": 22,
+   "vibRate": 5.2,
    "vibDelay": 0.25
   },
   "cello": {
@@ -452,7 +583,11 @@
    "r": 0.08,
    "vib": 8,
    "vibRate": 5,
-   "vibDelay": 0.45
+   "vibDelay": 0.45,
+   "shelf": [
+    1500,
+    -24.1
+   ]
   },
   "mute": {
    "src": "horns:harmon",
@@ -464,7 +599,11 @@
    "r": 0.06,
    "vib": 8,
    "vibRate": 5.5,
-   "vibDelay": 0.4
+   "vibDelay": 0.4,
+   "shelf": [
+    3000,
+    8
+   ]
   },
   "sax": {
    "src": "sampler:tenorsax",
@@ -476,7 +615,11 @@
    "r": 0.08,
    "vib": 12,
    "vibRate": 5.2,
-   "vibDelay": 0.35
+   "vibDelay": 0.35,
+   "shelf": [
+    2000,
+    7.7
+   ]
   },
   "clarinet": {
    "src": "blown:clarinet",
@@ -501,6 +644,22 @@
    "vib": 10,
    "vibRate": 5.5,
    "vibDelay": 0.3
+  },
+  "bassoon": {
+   "src": "silk:bassoon",
+   "role": "lead",
+   "note": 50,
+   "kind": "solo",
+   "rate": 11025,
+   "title": "Bassoon",
+   "r": 0.07,
+   "vib": 8,
+   "vibRate": 5.2,
+   "vibDelay": 0.35,
+   "shelf": [
+    2000,
+    -20.7
+   ]
   },
   "flute": {
    "src": "blown:flute",
@@ -554,7 +713,11 @@
    "loop": 0.4,
    "atk": 0.2,
    "a": 0.03,
-   "r": 0.2
+   "r": 0.2,
+   "excite": [
+    2800,
+    2
+   ]
   },
   "voice_m": {
    "src": "voice:tenor",
@@ -567,7 +730,11 @@
    "r": 0.1,
    "vib": 20,
    "vibRate": 5.5,
-   "vibDelay": 0.3
+   "vibDelay": 0.3,
+   "excite": [
+    2800,
+    5
+   ]
   },
   "voice_f": {
    "src": "voice:soul",

@@ -1,7 +1,7 @@
 // The 16-bit band: which sample of the console sampler (instruments/spc.js) stands for each instrument a style asks
 // for. The styles still say who is in the band (js/bands.js: an upright or a Precision bass, a Rhodes or a piano, a
 // koto or a sitar); this table says how each is voiced in the one sonic language everything now shares. About 240
-// instrument presets fold onto 68 samples, 51 drum kits onto 12.
+// instrument presets fold onto 78 samples, 51 drum kits onto 12.
 //
 // Each rule: a pattern over 'engine:preset', the sample, and optionally parameters (tune in semitones, decay as a
 // multiple of the sample's own ring, or any of the engine's envelope values).
@@ -19,8 +19,8 @@ const BASS = [
   [/^acid:(bass|acid|squelch|dirty)$/, 'bass_acid'],
   [/^wobbler:/, 'bass_reese'],
   [/^(monolith|juniper|vapoly|poly|chip|complexosc):bass$|^acid:|^monolith:brass$/, 'bass_synth'],
-  [/^horns:tuba$|^silk:dungchen$/, 'trombone'],
-  [/^silk:(basses|morin|celli)$|^ensemble:cellos$|^silk:bassoon$/, 'cello'],
+  [/^horns:tuba$|^silk:dungchen$/, 'trombone'], [/^silk:bassoon$/, 'bassoon'],
+  [/^silk:(basses|morin|celli)$|^ensemble:cellos$/, 'cello'],
   [/^(bronze:(kempul|gong|khong|basspan)|sampler:kempul)$/, 'gong'],
   [/^sampler:timpani$/, 'timpani'],
   [/^complexosc:drone$/, 'drone'],
@@ -33,28 +33,29 @@ const ANY = [
   [/^tonewheel:(rock|gospel)$/, 'organ'], [/^tonewheel:/, 'organ_soft'],
   [/^silk:(accordion|concertina|bandoneon|harmonium|sho|khaen)$/, 'reed'], [/^sampler:harmonica/, 'harmonica'],
   // mallets, bells, metal
-  [/^tapestry:vibes$/, 'vibes'], [/^bigmacro:marimba$|^sampler:(balafon|gambang)$|^bronze:(ranat|kulintang)$/, 'marimba'],
+  [/^tapestry:vibes$/, 'vibes'], [/^bigmacro:marimba$|^sampler:(balafon|gambang)$|^bronze:ranat$/, 'marimba'],
   [/^tine:bell$|^complexosc:bell$|^sampler:(glock|chimes)$/, 'bell'], [/^sampler:(kalimba|mbira)$/, 'kalimba'],
-  [/^(sampler|bronze):(saron|bonang|gangsa)$/, 'saron'], [/^(sampler|bronze):(gender|kenong|bowl)$/, 'gender'], [/^bronze:pan$/, 'steelpan'],
+  [/^(sampler|bronze):(saron|gangsa)$/, 'saron'], [/^(sampler|bronze):bonang$/, 'bonang'], [/^bronze:kulintang$/, 'kulintang'], [/^(sampler|bronze):(gender|kenong|bowl)$/, 'gender'], [/^bronze:pan$/, 'steelpan'],
   [/^(bronze:(kempul|gong|khong|basspan)|sampler:kempul)$/, 'gong'], [/^sampler:timpani$/, 'timpani'],
   // guitars and plucked strings
-  [/^pluck:(nylon|ukulele|tres)$|^acoustic:classical$/, 'gtr_nylon'],
-  [/^acoustic:|^pluck:(mandolin|dobro|twelve|clean)$/, 'gtr_steel'],
-  [/^guitar:(clean|jazz|funk|warm|trem|chorus|twang|surf)$|^pluck:(pedalsteel|lapsteel)$/, 'gtr_clean'],
+  [/^pluck:(nylon|ukulele)$|^acoustic:classical$/, 'gtr_nylon'],
+  [/^acoustic:|^pluck:(mandolin|dobro|twelve|clean|tres)$/, 'gtr_steel'],
+  [/^guitar:(jazz|warm)$/, 'gtr_jazz'],
+  [/^guitar:(clean|funk|trem|chorus|twang|surf)$|^pluck:(pedalsteel|lapsteel)$/, 'gtr_clean'],
   [/^guitar:mute$/, 'gtr_mute'], [/^guitar:(crunch|edge|blues)$/, 'gtr_drive'], [/^guitar:(dist|metal|fuzz)$/, 'gtr_dist'], [/^guitar:lead$/, 'gtr_lead'],
-  [/^banjo:|^pluck:(banjo|shamisen|dombra|rawap)$/, 'banjo'],
+  [/^banjo:|^pluck:banjo$/, 'banjo'], [/^pluck:(shamisen|rawap)$/, 'shamisen'], [/^pluck:dombra$/, 'dombra'],
   [/^pluck:(sitar|veena)$/, 'sitar'], [/^pluck:tanpura$/, 'tanpura'],
-  [/^pluck:(koto|gayageum|guqin|pipa|yangqin|santur|kora)$|^sampler:dantranh$/, 'koto'], [/^pluck:oud$/, 'oud'], [/^pluck:harp$/, 'harp'],
+  [/^pluck:(koto|gayageum|guqin|pipa)$/, 'koto'], [/^pluck:(yangqin|santur)$/, 'dulcimer'], [/^pluck:kora$/, 'kora'], [/^sampler:dantranh$/, 'dantranh'], [/^pluck:oud$/, 'oud'], [/^pluck:harp$/, 'harp'],
   // bowed strings
   [/^(ensemble:(strings|lush|dry)|silk:strings|tapestry:strings|juniper:strings|vapoly:strings)$/, 'strings'], [/^vapoly:solina$/, 'syn_strings'],
-  [/^(ensemble|silk):violins$|^silk:(violin|fiddle|erhu|haegeum|jinghu|sarangi|rebab|kamancheh|danbau)$/, 'violin'],
+  [/^(ensemble|silk):violins$|^silk:(violin|fiddle|erhu|haegeum|jinghu|sarangi|rebab|kamancheh)$/, 'violin'], [/^silk:danbau$/, 'danbau'],
   [/^silk:(basses|morin|celli)$|^ensemble:cellos$/, 'cello'],
   // brass
   [/^horns:(trumpet|trumpetlead|cornet|flugelhorn)$/, 'trumpet'], [/^horns:harmon$/, 'mute'], [/^horns:section$/, 'brass'],
   [/^horns:(trombone|bonesection|frenchhorn|tuba)$|^silk:dungchen$/, 'trombone'], [/^(juniper|vapoly|monolith):brass$/, 'syn_brass'],
   // reeds and flutes
   [/^sampler:(tenorsax|altosax|barisax|saxsection)$/, 'sax'], [/^blown:clarinet$/, 'clarinet'],
-  [/^silk:(oboe|bassoon|shehnai|suona|piri|hichiriki|pinai|bagpipe|uilleann)$/, 'oboe'],
+  [/^silk:bassoon$/, 'bassoon'], [/^silk:(oboe|shehnai|suona|piri|hichiriki|pinai|bagpipe|uilleann)$/, 'oboe'],
   [/^blown:flute$|^tapestry:flute$|^chip:flute$|^silk:(tinwhistle|bansuri|dizi|shinobue|ryuteki|daegeum|suling)$/, 'flute'],
   [/^blown:breathy$|^silk:(shakuhachi|ney)$/, 'shaku'],
   // voices

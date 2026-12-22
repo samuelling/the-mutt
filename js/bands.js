@@ -198,9 +198,9 @@ export const BANDS = {
   kulintang: { drums: 'studio:tight', perc: 'kulintang', bass: 'sampler:kempul*2|bronze:kempul', comp: 'bronze:kempul', lead: 'bronze:kulintang', pad: 'bronze:gender' },
   khaen: { drums: 'studio:tight', perc: 'none*2|thai', bass: 'sampler:ebass', comp: 'silk:khaen', lead: 'silk:khaen|voice:chant', pad: 'silk:khaen' },
   // centralasia
-  persian: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:santur', lead: 'silk:kamancheh|silk:ney', pad: 'complexosc:drone' },
-  muqam: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:rawap', lead: 'silk:kamancheh|pluck:rawap', pad: 'complexosc:drone' },
-  kazakh: { drums: 'studio:tight', perc: 'none', bass: 'pluck:oud', comp: 'pluck:dombra', lead: 'pluck:dombra', pad: 'complexosc:drone' },
+  persian: { drums: 'studio:tight', perc: 'darbuka', bass: 'pluck:oud', comp: 'pluck:santur', lead: 'voice:tenor*2|silk:kamancheh*2|silk:ney', pad: 'complexosc:drone' },
+  muqam: { drums: 'studio:tight', perc: 'frame', bass: 'pluck:dombra*2|silk:celli', comp: 'pluck:rawap*2|pluck:dombra', lead: 'voice:tenor*3|silk:kamancheh*3|voice:chant*2|pluck:rawap', pad: 'complexosc:drone' },
+  kazakh: { drums: 'studio:tight', perc: 'none', bass: 'pluck:dombra', comp: 'pluck:dombra', lead: 'pluck:dombra', pad: 'complexosc:drone' },
   // african
   kora: { drums: 'sampler:afro', perc: 'none*2|talking', bass: 'pluck:kora', comp: 'pluck:kora', lead: 'pluck:kora*2|voice:chant|voice:alto', pad: 'voice:aahs' },
   mbira: { drums: 'sampler:afro', perc: 'shaker', bass: 'sampler:mbira', comp: 'sampler:mbira', lead: 'sampler:mbira*2|voice:chant', pad: 'voice:aahs' },

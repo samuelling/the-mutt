@@ -683,18 +683,25 @@ g('kulintang', 'Kulintang (Philippines)', 'seasia', { tempo: 112, accel: 0.2, ha
 g('khaen', 'Lao khaen (lam)', 'seasia', { tempo: 112, dyn: 0.3, scale: 'minpent', modes: 'own|zhi', tuning: 'equal', hPower: 1, pColo: 0, pBell: 0.8, pHand: 0.5, bPres: 0, bColo: 0, cHet: 0.5, cHetDens: 0.5, c8: 1, cDown: 1,
   cLen: 0.95, cAnt: 0.1, cCluster: 0.3, cPad: 0.9, cPadReg: 0.8, mDens: 0.6, mRep: 0.4, mOrn: 0.35, mRange: 0.2, fArch: 'song|jam', fSolo: 0.5, fLayer: 0.3, fBreak: 0, fContrast: 0.25, fMinutes: 3.6 });
 
+// Central and West Asian: three traditions with little in common but one line of melody and no chords, so the family holds
+// only that. persian is a suite with a free middle (fArch suite), its tombak playing a cycle for each meter; muqam opens with
+// a free solo (fSolo) and quickens over the dap's cycles; kazakh is one player on a two-string lute, a low refrain between
+// verses that climb the neck (refrain with mClimb), with no drum at all. Checked against written sources:
+// docs/genome/centralasia.md.
 fam('centralasia', 'Central and West Asian', 147, {
   tempo: 100, human: 0.35, dyn: 0.7,
-  dPres: 0, pHand: 0.9, pTamb: 0.3, vPerc: 0.85,
+  dPres: 0, pHand: 0.9, vPerc: 0.85,
   bPres: 0.3, bPedal: 0.6, bLen: 0.8, b8: 0, bKick: 0.3,
-  scale: 'shur', tuning: 'shur', hDrone: 0.8, hChords: 1.5, hPerBar: 0.25, h7: 0, hDom: 0.3,
+  scale: 'dorian', hDrone: 0.8, hChords: 1, hPerBar: 0.25, h7: 0, hDom: 0.3, hPower: 1, hLift: 0,
   cPres: 0.8, cHet: 1, cHetDens: 0.7, cPad: 0.1,
-  mPres: 1, mDens: 0.6, mOrn: 0.9, mStepw: 0.85, mSeq: 0.5, mPenta: 0.1, mBlue: 0.3, xRev: 0.4, fArch: 'through|song', fThemes: 2, fLayer: 0.6, fContrast: 0.6, fMinutes: 2.8
+  mPres: 1, mDens: 0.6, mOrn: 0.9, mStepw: 0.85, mSeq: 0.5, mPenta: 0.1, mBlue: 0.3, xRev: 0.4, fArch: 'through|song', fThemes: 3, fLayer: 0.6, fContrast: 0.6, fBreak: 0, fFade: 0, fMinutes: 4
 });
-g('persian', 'Persian classical (dastgah-e shur)', 'centralasia', { tempo: 88, rubato: 0.3, meter: '6/8' });
-g('muqam', 'Uyghur muqam', 'centralasia', { tempo: 118, scale: 'hijaz', tuning: 'equal', pTamb: 0.8, fArch: 'song' });
-g('kazakh', 'Kazakh dombra (küy)', 'centralasia', { tempo: 132, meter: '6/8', scale: 'dorian', tuning: 'equal', bPres: 0, cHet: 0, c8: 1, c16: 0.4, cAnt: 0.5, cLen: 0.35,
-  cStrum: 0.6, hDrone: 0.5, hChords: 2, hPower: 1, mDens: 0.85, mRep: 0.4, mOrn: 0.3, mSeq: 0.6, fArch: 'song|jam' });
+g('persian', 'Persian classical (dastgah-e shur)', 'centralasia', { tempo: 132, rubato: 0.7, meter: '6/8*6|3/4*2|4/4*2|7/8r', hand: 'tombak68*3|tombak68b*2|tombak68c*2|tombak68old|zurkhaneh|tombak64*2|tombak34*2|tombak24*3|tombak78*2', pTamb: 0.15, timeline: 'sheshohasht',
+  bPedal: 1, bWalk: 0, bChrom: 0, scale: 'shur', tuning: 'shur', fArch: 'suite', fPeak: 0.8 });
+g('muqam', 'Uyghur muqam', 'centralasia', { tempo: 80, rubato: 0.5, accel: 0.5, meter: '4/4*6|7/8r*3|10/8e', kCyc: 1, sBack: 0, hand: 'jula|sanam|chongsaliqa|aqsaq', pTamb: 0.6,
+  modes: 'dorian*3|mixo*3|majpent', hContrast: 0.3, mSync: 0.5, mRep: 0.3, mRange: 0.65, mHold: 0.5, fArch: 'through*2|song', fSolo: 1, fPeak: 0.7, fRit: 0.5 });
+g('kazakh', 'Kazakh dombra (küy)', 'centralasia', { tempo: 98, rubato: 0.12, meter: '4/4*6|6/8*2|3/4', pHand: 0, bPres: 0, cPres: 1, cPad: 0, cHet: 0, c8: 1, c16: 0.85, cAnt: 0.5, cLen: 0.35,
+  cStrum: 0.6, modes: 'mixo*3|minor*2|major*2|own*2', hChords: 2, hClose: 0.7, mDens: 0.75, mRest: 0.12, mRep: 0.4, mRange: 0.35, mClimb: 1, mOrn: 0.3, mSeq: 0.6, fArch: 'refrain', fInter: 0, fBare: 1, fKick: 1, fLayer: 0, fMinutes: 2.1 });
 
 // a few more styles the newer instruments open up
 g('kora', 'Mande kora', 'african', { tempo: 104, meter: '12/8*3|4/4', sw8: 0.5, dPres: 0, pHand: 0.3, pShaker: 0, pEuc: 0.5, timeline: 'bell68', pConga: 0,

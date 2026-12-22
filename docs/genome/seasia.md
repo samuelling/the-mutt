@@ -23,7 +23,7 @@ Checked style by style against written sources (December 2026): Javanese gamelan
 
 ## Left open
 
-- **Kebyar's bass** still plays Javanese gong places: strokes on beats 7, 11 and 15 of the 16 that no Balinese source has. The percussion part has the Balinese places right.
+- **Kebyar's bass** first played Javanese gong places, with strokes on beats 7, 11 and 15 that no Balinese source has. It now falls only on the gong, the quarters and the half of the 16 beats, as the percussion part does.
 - **Irama.** In Java the core tune slows while the elaboration doubles. No gene does both at once.
 - **Mode, tempo and clapper are drawn separately** in the Vietnamese style, so a quick Bac mode can meet the slow eight-bar clapper pattern.
 - **Four minutes** is the generator's limit; pelog, kebyar, piphat and most Vietnamese and Lao performances run longer.

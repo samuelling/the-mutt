@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const errs = [];
-  const open = async (w, hgt, hash = '') => { const page = await browser.newPage({ viewport: { width: w, height: hgt } }); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message)); page.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); }); await page.goto('http://localhost:8787/index.html' + hash); await page.waitForSelector('.pin'); return page; };
+  const open = async (w, hgt, hash = '') => { const page = await browser.newPage({ viewport: { width: w, height: hgt } }); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message)); page.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); }); await page.goto('http://localhost:8787/index.html' + hash); await page.waitForSelector('.pin', { state: 'attached' }); return page; };
   const page = await open(1280, 1500);
   await page.screenshot({ path: '/tmp/ui-guided.png', fullPage: true });
   const info = await page.evaluate(() => ({ title: __mutt.song.title, breed: __mutt.song.breed, bpm: __mutt.song.bpm, secs: __mutt.song.sections.length, events: __mutt.song.events.length }));
@@ -40,6 +40,23 @@ const { chromium } = require('playwright');
   const p2 = await open(390, 844, hash); const t2 = await p2.evaluate(() => __mutt.song.title + __mutt.song.events.length);
   console.log('link round-trip', t1 === t2 ? 'same song' : 'DIFFERENT ' + t1 + ' vs ' + t2);
   await p2.screenshot({ path: '/tmp/ui-phone.png', fullPage: true });
+  // the radio: it plays on from leg to leg, goes where it is sent, and keeps playing through a change of pace and of band; its link is the
+  // same station; its blend becomes a song; leaving the view stops it
+  {
+    const p = await open(1280, 900, '#radio=00000007&pace=quick'), on = () => p.evaluate(() => ({ playing: __mutt.player.playing, chain: !!__mutt.player.chain, leg: __mutt.player.song.leg && __mutt.player.song.leg.i, title: document.querySelector('#airTitle').textContent }));
+    const live = () => p.waitForFunction(() => __mutt.player.playing && __mutt.player.chain, null, { timeout: 90000 });
+    await p.click('#dockPlay'); await live(); const a = await on();
+    await p.waitForFunction(() => __mutt.player.song.leg.i >= 1, null, { timeout: 60000 }); const c = await on();
+    await p.selectOption('#airTo', 'kora'); const sent = await p.evaluate(() => __mutt.station.stops.includes('kora')), said = await p.textContent('#dockSub');
+    await p.click('#pace button:nth-child(3)'); await live(); const d = await on(), kept = await p.evaluate(() => __mutt.station.stops.includes('kora') && __mutt.station.pace === 'slow');
+    await p.click('#radio [data-s="studio"]'); await p.waitForFunction(() => __mutt.player.rig.sound === 'studio', null, { timeout: 90000 }); await live(); const e = await on();
+    await p.click('#radio [data-s="16"]'); await p.waitForFunction(() => __mutt.player.rig.sound === '16', null, { timeout: 90000 }); await live();
+    const link = await p.evaluate(() => location.hash); await p.click('#airKeep'); await p.waitForTimeout(300);
+    const after = await p.evaluate(() => ({ playing: __mutt.player.playing, rows: __mutt.patch.rows.map((r) => r.genre), song: !!__mutt.song, hash: location.hash.slice(0, 12) }));
+    await p.click('#dockPlay'); await p.waitForFunction(() => __mutt.player.playing && !__mutt.player.chain && __mutt.player.beat > 1, null, { timeout: 60000 });
+    const ok = a.chain && c.leg >= 1 && sent && kept && d.playing && e.playing && !after.playing && after.rows.length && after.song && !after.hash.startsWith('#radio');
+    console.log('radio', ok ? 'ok' : 'WRONG', JSON.stringify({ a, c, sent, said, kept, d, e, link, after })); if (!ok) errs.push('radio'); await p.close();
+  }
   // on a phone: the whole matrix shows without sideways scrolling, a tap steps a pin, the slider tunes it, and a swipe that starts on a pin scrolls;
   // no view is wider than the screen, nothing in the header overlaps, and the player bar plays
   for (const [w, hgt] of [[320, 500], [375, 560], [393, 660], [430, 745], [844, 340], [744, 1000]]) {
@@ -56,7 +73,7 @@ const { chromium } = require('playwright');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(300);
     const moved = (await p.evaluate(() => scrollY)) - y0;
     const wide = []; await p.evaluate(() => scrollTo(0, 0));
-    for (const v of ['workshop', 'audition', 'guided']) { await p.tap(`[data-view="${v}"]`); await p.waitForTimeout(100); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(v); }
+    for (const v of ['workshop', 'audition', 'radio', 'guided']) { await p.tap(`[data-view="${v}"]`); await p.waitForTimeout(100); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(v); }
     const clash = await p.evaluate(() => { const r = [...document.querySelectorAll('.spine, .views button')].map((e) => e.getBoundingClientRect()); return r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); });
     if (w === 393) { await p.tap('#dockPlay'); await p.waitForFunction(() => __mutt.player.playing && __mutt.player.beat > 2, null, { timeout: 60000 }); console.log('player bar:', await p.textContent('#dockPlay'), '|', await p.textContent('#dockSub')); await p.tap('#dockPlay'); }
     if (wide.length || clash) errs.push(`touch ${w}: too wide ${wide.join(',') || 'none'}, header overlaps ${clash}`);

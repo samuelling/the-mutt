@@ -16,7 +16,7 @@ The only stored musical facts are some timelines (son and rumba clave, tresillo,
 
 ### One 16-bit band
 
-Every style plays through the same small sampler, built after the sound chip of a 1990s console (`instruments/spc.js`). The styles still say who is in their band (an upright or a Precision bass, a Rhodes or a piano, a koto or a sitar; `js/bands.js`), and `js/sixteen.js` voices each of those on one of 78 instrument samples, 12 drum kits and 13 percussion sets. So the styles differ in what is played and not in how it was recorded: one sonic language, 185 grammars. The sections below on instruments describe the studio instruments, which are still there: the Sound switch under Listen (16-bit or Studio) changes the band while the song plays on, and the choice is remembered (`?sound=studio` in the address does the same, for a link). Each band has its own loudness trims (`js/levels.js`, `js/levels_studio.js`) and its own per-style mix trims (`js/mixes.js`, `js/mixes_studio.js`). The studio set is frozen as last measured before the 16-bit band became the default, so families checked since then (breaks, techno / trance) are mixed approximately on the studio instruments.
+Every style plays through the same small sampler, built after the sound chip of a 1990s console (`instruments/spc.js`). The styles still say who is in their band (an upright or a Precision bass, a Rhodes or a piano, a koto or a sitar; `js/bands.js`), and `js/sixteen.js` voices each of those on one of 78 instrument samples, 12 drum kits and 13 percussion sets. So the styles differ in what is played and not in how it was recorded: one sonic language, 185 grammars. The other band is Studio: recorded players wherever a free recording exists, and synthesizers where the style itself uses them (`docs/studio.md`). The Sound switch under Listen (16-bit or Studio) changes the band while the song plays on, and the choice is remembered (`?sound=studio` in the address does the same, for a link). Each band has its own loudness trims (`js/levels.js`, `js/levels_studio.js`) and its own per-style mix trims (`js/mixes.js`, `js/mixes_studio.js`).
 
 What is kept from the console chip: each instrument is one short sample (the note as it was struck or blown, then a loop of a whole number of periods held for as long as the note lasts) played faster or slower for pitch; drums are one-shots; samples are stored in the chip's 4-bit codec (BRR, 16 samples in 9 bytes) at 8 to 32 kHz; voices are mixed at 32 kHz and read between sample points with a four-point Gaussian interpolation, a low-pass that moves with the note and gives the machine its warmth; each voice has a volume envelope and nothing else; the room is an echo with a low-pass in its feedback, where the studio band has a convolution reverb. What is not kept: the chip's eight voices and its 64 KB of memory (the bank is 1.4 MB, most of it the percussion of 185 styles).
 
@@ -29,6 +29,18 @@ The bank is made from this project's own instruments, with no samples taken from
 - **Brightness.** `tools/voicevet` compares each pitched voice with recordings of the real instrument at the pitches it plays. Plucked strings were 9 to 26 dB too bright, male voices and organs 11 to 21 dB too dull, and some unlike instruments shared a sample; after new shelves, an exciter for the dull models and ten more samples the typical error is 3.3 dB (5.2 before). [docs/brightness.md](docs/brightness.md) has the method and what is still off.
 - **Drums.** The 51 kits the styles name fold onto 12: acoustic, dry, brush, power, sampling drum machine, 808, 909, drum line, and four sets of Asian drums. `tools/drumvet` measures each voice of the eight Western kits against its snare and `tools/spc_balance.py` writes the correction into the palette; after two rounds every voice is within 0.1 dB of the mix target (one crash is 1.9 dB under). Snares were the reason for the change: they are now chosen per kit from the recordings that measured as snares (spectral centre 1.3 to 2.3 kHz, where the old funk and Linn-derived kits sat at 0.4 to 0.9 kHz), and the 808 and 909 snares get a treble shelf that brings their noise forward.
 - **Levels and mixes.** `tools/calibrate.cjs` sets a loudness trim for each instrument a style can ask for, through the sample that voices it (`js/levels.js`), and every style's mix was re-measured and re-solved on this sound, with the yardsticks retaken from it (`js/mixes.js`, `tools/mixref.json`). The mix as a whole tilts as the studio band's did (level above 3.5 kHz against 150 Hz to 1.5 kHz: a median of -12.1 dB over all styles, -11.8 before). On the check pass (two songs per style) the parts sit a median 0.1 dB from their targets, with none of 823 more than 3 dB out; brightness is a median 0.4 dB from target, with 45 of 185 styles more than 2 dB out. The brightness trim is held to 2 or 3 dB on purpose, so a style whose instruments are far from its family stays far: the Hindustani and Carnatic styles are about 10 dB brighter than their family's target because a sitar or veena solo is most of the mix (the studio sitar measured the same), and vaporwave, lo-fi and the mallet and gong ensembles are 8 to 12 dB darker.
+
+### Mutt radio
+
+The Radio view never ends. A seed draws a route around the planet through the 185 styles, each pinned to a place it is tied to (`js/atlas.js`), going one way round, mostly in hops of two or three thousand kilometres, and favouring a next style whose tempo and meter are close.
+
+- **One layer at a time.** Each style takes the eight columns from the one before it in an order of its own, rhythm columns together and note columns together, and each pin slides over about a third of a stop. So there are two or three styles in the matrix at any moment, and often one style's band is playing another's tune.
+- **Legs.** The composer writes about a quarter of a minute at a time. Every leg uses the station's one seed, and since every decision asks for its random number by name, the end of one leg and the start of the next agree: what changes is the odds. Tempo is laid out bar by bar along the blend.
+- **Changes of count.** When the lead passes to a style in another meter, or an octave away in tempo (172 to 86), the change waits for the start of a leg and the drums drop out in the leg before. The key moves when the Harmony column changes hands, mostly by a fourth or fifth.
+- **Steering.** Choosing a style, or tapping the map, makes it the first stop that has not been written yet. "Make a song from this blend" copies the matrix as it stands into the guided view.
+- **Running for hours.** Two legs are kept in hand so their instruments load early. Instruments nobody needs are let go with their recordings, and their audio processors are told to stop: disconnected ones otherwise go on computing (60 of them made a render about twenty times slower).
+
+A link carries the station's seed and pace, not where it was sent by hand.
 
 ### Instruments by style
 
@@ -62,7 +74,8 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `js/sixteen.js`, `js/voices.js` | which 16-bit voice stands for each instrument a style asks for; the voices' names (generated) |
 | `tools/spc_palette.json`, `tools/spc_render.cjs`, `tools/build_spc.py`, `tools/spc/brr.c`, `tools/spc_balance.py` | the 16-bit bank: the palette (source, note, rate, tone and balance of every sample), the recorder, the builder, the codec, the kit balancer |
 | `js/midi.js` | MIDI export |
-| `js/ui.js`, `css/style.css`, `index.html` | the interface: guided flow, workshop, audition |
+| `js/radio.js`, `js/atlas.js`, `js/planet.js` | Mutt radio: the route and the endless composer; where each style is at home; the map |
+| `js/ui.js`, `css/style.css`, `index.html` | the interface: guided flow, radio, workshop, audition |
 | `instruments/` | MEGAjam's instrument library, Acoustic, and the instruments written here: Pluck, Bronze, Silk & Bamboo, Skins, Horns (additive brass), Boxes (analog drum machines), VA Poly (analog and virtual-analog polysynth), Voice (formant singer), Sampler (recorded basses, piano, saxes, harmonica, guitars and kits, CC0) and Electric guitar (those guitars through a modelled amp) (see CREDITS.md) |
 | `instruments/samples/`, `tools/build_samples.py` | the recorded sets and the script that builds them from CC0 libraries; it also measures how far each bass, bari sax, kalimba, mbira and balafon file sits off its note and stores the cents, which the sampler takes out at playback (`python3 tools/build_samples.py retune`) |
 | `tools/vet.cjs`, `tools/vet.py` | vetting: render every instrument setting the styles use on a test phrase and measure it (broken samples, late attacks, tuning, uneven loudness, touch response, fizz, clicks, notes that never stop) |
@@ -71,7 +84,11 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `tools/voicevet.cjs`, `tools/voicevet.py` | how bright each pitched voice is against recordings of the instrument (`tools/brightref.json`) |
 | `tools/mixset.py` | the per-style mix: the brightness and balance targets for every style, and the solver that writes `js/mixes.js` from what `mixvet` measured |
 | `js/mixes.js` | each style's brightness and level genes and the measured trims that deliver them (generated) |
-| `js/mixes_studio.js` | the mix trims for the studio instruments, frozen as last measured on them |
+| `js/mixes_studio.js` | the same for the Studio band (`SOUND=studio` with `mixvet` and `mixset`) |
+| `js/recorded.js` | which recording plays each instrument in the Studio band |
+| `tools/build_band.py`, `tools/bandlib.py`, `tools/sf2.py` | cuts, tunes and loops the Studio band's recordings |
+| `tools/tunevet.py`, `tools/loopvet.py` | measures how far each part sits off its notes, and listens for clicks where loops join |
+| `docs/studio.md` | the Studio band: what was measured, how it is played, which instruments are stand-ins |
 | `docs/genome/` | the research record for each family whose genomes have been checked against sources, one file per family |
 | `tools/`, `tests/` | measurement and tests |
 
@@ -79,6 +96,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 
 ```
 node tests/all.mjs                 # composes every style and 300 random blends, checks the songs
+node tests/radio.mjs              # forty legs of thirty radio stations
 node tests/show.mjs bossa+dnb      # prints a song as text: form, chords, drum grid, notes
 node tools/serve.mjs &             # then, with Playwright available:
 NODE_PATH=$(npm root -g) node tests/audio.cjs roots salsa bossa+dnb   # offline-renders and checks the audio
@@ -109,7 +127,7 @@ The same pass is being run over every family, one research pass per style and on
 - The 16-bit band has one sample per instrument. A sample played far from the note it was recorded at carries its formants with it (brighter above, duller and slower to speak below), there are no velocity layers (a hard and a soft note differ only in level), and a sound whose character is a moving filter (an acid bass line, a wobble bass) is a still picture of it. The limits below that name an instrument (the electric guitars, Tapestry, the Acoustic guitar) apply to the studio instruments (Sound: Studio).
 - The electric guitars are single notes from a sample set, so there are no slides, bends, hammer-ons or string noise between notes, and the muted set has one dynamic.
 
-- One meter and one tempo per song (the dominant style in the Feel column picks them). No polymeter yet.
+- One meter and one tempo per song outside the radio (the dominant style in the Feel column picks them). No polymeter yet.
 - Audio runs at 48 kHz on purpose: Tapestry's flute and vibes voices render silence (NaN) at 44.1 kHz.
-- The Acoustic guitar's strumming hand runs on a live clock, so WAV export substitutes the plucked-string model for it.
+- The Acoustic guitar's strumming hand runs on a live clock, so WAV export uses a recorded steel-string guitar instead.
 - Non-Western styles are sketches "inspired by": a parameter card cannot hold a raga, a jangdan or a gamelan tradition. Sung leads are a synthesized voice singing vowels, not words.

@@ -1,6 +1,9 @@
 // The composer: patch (seed + matrix + modulation) -> a whole song as timed notes.
 // Pure and deterministic: the same patch always gives the same song, and nudging a pin changes only the
 // notes whose odds it actually tips.
+//
+// With a second argument it writes one leg of the radio (js/radio.js) instead of a whole song: the caller gives the meter,
+// key, tempo and form, the speed at every bar line, and gets no ending, so that the next leg can follow without a seam.
 import { u, n, clamp, pickMap } from './rng.js';
 import { METERS, stepTime, skeleton, chordName, roman, PERC, KIT, noteName, TIMELINES, TUNINGS } from './theory.js';
 import { SCALES } from './genes.js';
@@ -18,15 +21,15 @@ function scaleLabel(sk) {
   return sk.scale.length + '-note blend';
 }
 
-export function compose(patch) {
+export function compose(patch, leg = null) {
   if (!patch.rows.length) return null;
   const seed = patch.seed >>> 0;
   const rest = genomeAt(patch, null);
   const base = rest.G;
-  const m = METERS[pickMap(seed, ['meter'], base.meter)] || METERS['4/4'];
-  const bpm = clamp(Math.round(base.tempo), 40, 220);
-  const key = Math.floor(u(seed, 'key') * 12);
-  const form = buildForm(base, seed, m, bpm);
+  const m = METERS[leg ? leg.meter : pickMap(seed, ['meter'], base.meter)] || METERS['4/4'];
+  const bpm = leg ? leg.bpm : clamp(Math.round(base.tempo), 40, 220);
+  const key = leg ? leg.key : Math.floor(u(seed, 'key') * 12);
+  const form = leg ? leg.form : buildForm(base, seed, m, bpm);
   const totalBars = form.bars, N = m.steps, spb = 60 / bpm;
   const events = [], tracks = {}, sections = [];
   const cache = new Map();
@@ -124,8 +127,8 @@ export function compose(patch) {
   // a last chord to land on, unless the song fades
   const endBeat = totalBars * m.beats, last = sections[sections.length - 1];
   // music counted by gongs ends on the great gong
-  if (endGong && last && !last.fade) events.push({ t: endBeat, d: 3, n: endGong[1], v: 0.92, tr: track('perc', endGong[0], { set: last.inst.perc }), gm: endGong[2] });
-  if (last && !last.fade) {
+  if (endGong && last && !last.fade && !leg) events.push({ t: endBeat, d: 3, n: endGong[1], v: 0.92, tr: track('perc', endGong[0], { set: last.inst.perc }), gm: endGong[2] });
+  if (last && !last.fade && !leg) {
     const tr = Object.values(tracks);
     const kTr = tr.find((x) => x.role === 'drums' && x.id === 'drums|' + last.inst.drums), bTr = tr.find((x) => x.id === 'bass|' + last.inst.bass), cTr = tr.find((x) => x.id === 'comp|' + last.inst.comp) || tr.find((x) => x.id === 'pad|' + last.inst.pad);
     const k = (key + last.lift) % 12, sk = skeleton(SCALES[pickMap(seed, ['mode'], last.G.modes)] || last.G.scale, seed), third = sk.third > 0 ? sk.third : 7;
@@ -155,21 +158,22 @@ export function compose(patch) {
     const cyc = Object.entries(base.hand || {}).some(([k, v]) => k !== 'none' && v > (base.hand.none || 0)) && base.pHand > 0.05;
     const mids = sections.map((s) => [s.beat0, cyc && s.on.perc && !s.free ? 0.2 : 1]), slope = 2 * m.beats;
     const env = (t) => { let k = 0; while (k + 1 < mids.length && mids[k + 1][0] <= t) k++; const a = mids[Math.max(0, k - 1)][1], b = mids[k][1]; return a + (b - a) * clamp((t - mids[k][0]) / slope); };
-    for (const e of events) { const t1 = e.t + w(e.t) * env(e.t), t2 = e.t + e.d + w(e.t + e.d) * env(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
+    const shut = (t) => (leg ? clamp((endBeat - t) / slope) * clamp(t / slope) : 1);      // a leg starts and ends on the beat
+    for (const e of events) { const t1 = e.t + w(e.t) * env(e.t) * shut(e.t), t2 = e.t + e.d + w(e.t + e.d) * env(e.t + e.d) * shut(e.t + e.d); e.t = Math.max(0, t1); e.d = Math.max(0.03, t2 - t1); }
   }
   // speeding up. Many traditions start slow and end fast (a sanjo, a raga, a qawwali), so the beats themselves are laid out
   // on a curve: the first at about half the tempo and the last at one and a half when the gene is 1. Everything downstream
   // still counts in even beats of the song's tempo; tempoMap says which bar fell where, for the bar counter and the MIDI file.
   // A section may have a speed of its own (rate), and fRit slows the last bars into the final note.
   let tempoMap = null, endAt = endBeat;
-  const rit = last && !last.fade ? base.fRit : 0;
-  if (base.accel > 0.02 || rit > 0.05 || sections.some((x) => x.rate !== 1)) {
-    const R = 1 + 2 * (base.accel > 0.02 ? base.accel : 0), s0 = 2 / (1 + R), s1 = (2 * R) / (1 + R), pts = [0], SLOW = [0.55, 0.36, 0.2, 0.08];
+  const rit = last && !last.fade && !leg ? base.fRit : 0;
+  if (leg || base.accel > 0.02 || rit > 0.05 || sections.some((x) => x.rate !== 1)) {
+    const R = 1 + 2 * (!leg && base.accel > 0.02 ? base.accel : 0), s0 = 2 / (1 + R), s1 = (2 * R) / (1 + R), pts = [0], SLOW = [0.55, 0.36, 0.2, 0.08];
     let lo = 9, hi = 0, k = 0;
     for (let b = 0; b < totalBars; b++) {
       while (k + 1 < sections.length && sections[k + 1].bar <= b) k++;
-      const v = (s0 + ((s1 - s0) * (b + 0.5)) / totalBars) * sections[k].rate;
-      const e0 = (s0 + ((s1 - s0) * b) / totalBars) * sections[k].rate, e1 = (s0 + ((s1 - s0) * (b + 1)) / totalBars) * sections[k].rate;
+      const v = leg ? (leg.speed[b] + leg.speed[b + 1]) / 2 : (s0 + ((s1 - s0) * (b + 0.5)) / totalBars) * sections[k].rate;
+      const e0 = leg ? leg.speed[b] : (s0 + ((s1 - s0) * b) / totalBars) * sections[k].rate, e1 = leg ? leg.speed[b + 1] : (s0 + ((s1 - s0) * (b + 1)) / totalBars) * sections[k].rate;
       lo = Math.min(lo, e0); hi = Math.max(hi, e1);
       pts.push(pts[b] + m.beats / (v * (1 - rit * (SLOW[totalBars - 1 - b] || 0))));
     }

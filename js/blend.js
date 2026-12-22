@@ -43,6 +43,7 @@ export function modValue(mod, bar, totalBars, patch) {
 
 // pins at a bar: base + every modulation routed to that pin. bar === null gives the resting matrix.
 export function pinsAt(patch, bar, totalBars) {
+  if (patch.path) return patch.path(bar === null ? 0 : bar);       // the radio lays its own path through the matrix (js/radio.js)
   const pins = patch.rows.map((r) => ({ ...r.w }));
   if (bar !== null) {
     for (const mod of patch.mods || []) {

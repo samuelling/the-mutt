@@ -10,6 +10,9 @@ import { sixteen } from './sixteen.js';
 import { VOICES } from './voices.js';
 import { midiFile } from './midi.js';
 import { hex8, clamp, u } from './rng.js';
+import { Station, PACES } from './radio.js';
+import { PLACES } from './atlas.js';
+import { Planet } from './planet.js';
 
 const APP = 'The Mutt';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -47,6 +50,7 @@ function buildMods() {
 
 // ---------------------------------------------------------------- state <-> URL
 function save() {
+  if (view === 'radio') { try { history.replaceState(null, '', '#radio=' + station.code + (station.pace === 'steady' ? '' : '&pace=' + station.pace)); } catch (e) { /* as below */ } return; }
   const x = [motion.type, motion.from, motion.to, motion.period, GROUP_IDS.map((g) => (motion.layers.includes(g) ? 1 : 0)).join('')].join('.');
   const ov = Object.entries(patch.overrides).filter(([, v]) => typeof v === 'number').map(([k, v]) => k + ':' + (+v.toFixed(3))).join(',');
   try { history.replaceState(null, '', '#' + encodePatch({ ...patch, mods: [] }) + '&x=' + x + (ov ? '&v=' + ov : '')); } catch (e) { /* a sandboxed frame may refuse; the song still plays */ }
@@ -68,7 +72,7 @@ function refresh() {
   buildMods(); save();
   song = patch.rows.length ? compose(patch) : null;
   renderDeck(); renderTimeline(); renderShares(); renderGenes(); renderModTable();
-  if (song && player.playing) { status(''); player.load(song).catch(fail); }
+  if (song && player.playing && !onAir) { status(''); player.load(song).catch(fail); }
 }
 let note = '';
 function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); note = msg; renderDock(); }
@@ -224,6 +228,8 @@ function renderNow(si) {
 }
 // the phone's player bar: in the Audition view it is there only while a style plays, and names that style
 function renderDock() {
+  if (view === 'radio') return radioDock();
+  $('#dockNew').textContent = 'New seed';
   const d = $('#dock'), aud = view === 'audition', on = player.playing;
   d.hidden = aud && !audPlaying;
   for (const b of [$('#play'), $('#dockPlay')]) { b.textContent = on ? 'Stop' : 'Play'; b.classList.toggle('on', on); b.disabled = !song && !audPlaying; }
@@ -234,6 +240,7 @@ function renderDock() {
   $('#dockLine').style.setProperty('--x', on && song && !audPlaying ? clamp(curBar / song.bars).toFixed(4) : 0);
 }
 player.onTick = (beat, si) => {
+  if (onAir) return radioTick(beat);
   if (!song) return;
   curBar = barAt(song, beat);
   const head = $('#head'), tl = $('#timeline');
@@ -250,7 +257,7 @@ async function start(beat = 0) {
   try { status('Loading instruments…'); audPlaying = null; await player.load(song); status(''); warnFailed(song); await player.play(beat); } catch (e) { fail(e); }
 }
 function warnFailed(s) { const bad = Object.values(s.tracks).filter((t) => { const x = player.rig.tracks.get(t.id); return x && x.failed; }).map((t) => t.inst.replace(':', ' ')); if (bad.length) status(`Could not load: ${bad.join(', ')}. Those parts are silent.`, true); }
-function stop() { player.stop(); audPlaying = null; renderAudition(); renderShares(); renderDock(); }
+function stop() { if (onAir) return radioStop(); player.stop(); audPlaying = null; renderAudition(); renderShares(); renderDock(); }
 function download(blob, name) { const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 const fileBase = () => `${song.title.replace(/[^\w]+/g, '-')}-${hex8(song.seed)}`;
 
@@ -300,22 +307,117 @@ async function audition(id) {
   try { const s = compose(p); audPlaying = id; renderAudition(); await player.load(s); warnFailed(s); const first = s.sections.find((x) => x.role !== 'intro') || s.sections[0]; await player.play(first.beat0); } catch (e) { fail(e); }
 }
 
+// ---------------------------------------------------------------- radio (js/radio.js): an endless mix, with the map and the matrix as they are now
+let station = new Station((Math.random() * 2 ** 32) >>> 0), onAir = false, planet = null, airKey = '', airAt = 0, airMap = -1;
+const airColor = (k) => { const g = GENRE[station.stop(k)]; let d = 0; for (let j = Math.max(0, k - 3); j < k; j++) if (GENRE[station.stop(j)].family === g.family) d++; return `hsl(${(g.hue + d * 28) % 360} ${68 - (d % 3) * 6}% ${62 + (d % 2) * 10}%)`; };
+const place = (k) => PLACES[station.stop(k)][0], airLeg = () => (onAir && player.chain && player.song && player.song.leg ? player.song : null);
+const airPhi = () => { const s = airLeg(); return s ? station.phiAt(s, barAt(s, player.beat)) : airAt || station.plan(0).phi0; };
+function renderRadio() {
+  if (!planet) {
+    planet = new Planet($('#planet'));
+    $('#planet').onclick = (e) => { const id = planet.near(e.clientX, e.clientY); if (id) sendTo(id); };
+    $('#airTo').onchange = (e) => { if (e.target.value) sendTo(e.target.value); };
+  }
+  $('#pace').replaceChildren(...Object.entries(PACES).map(([id, [name, sec]]) => h('button', { class: station.pace === id ? 'on' : '', 'aria-pressed': station.pace === id, title: `A new style about every ${sec} seconds`, onclick: () => setPace(id) }, name)));
+  $('#airTo').replaceChildren(h('option', { value: '' }, 'wherever it likes'), ...FAMILIES.map((f) => h('optgroup', { label: f.name }, GENRES.filter((g) => g.family === f.id).map((g) => h('option', { value: g.id }, g.name)))));
+  airKey = ''; airMap = -1; renderAir();
+}
+// everything that moves: called on every tick, but the map only a few times a second and the rows only when they change
+function renderAir() {
+  const phi = airPhi(), rows = station.matrix(phi), key = rows.map((r) => r.k).join();
+  if (key !== airKey) {
+    airKey = key;
+    const b = $('#airBoard'); b.style.setProperty('--cols', GROUP_IDS.length);
+    b.replaceChildren(h('div'), ...GROUPS.map(([, name]) => h('div', { class: 'colHead' }, h('span', {}, name))),
+      ...rows.flatMap((r) => [h('div', { class: 'rowHead', style: `--c:${airColor(r.k)}` }, h('span', { class: 'dot' }), h('span', {}, GENRE[r.genre].name)), ...GROUP_IDS.map((g) => h('div', { class: 'cell' }, h('span', { class: 'pin', style: `--c:${airColor(r.k)}`, 'data-k': r.k, 'data-g': g })))]));
+    const been = []; for (let k = rows[0].k - 1; k >= 0 && been.length < 12; k--) been.push(k);
+    $('#airBeen').replaceChildren(...(been.length ? ['Came through ', ...been.flatMap((k, i) => [i ? ', ' : '', h('span', { style: `--c:${airColor(k)}` }, h('span', { class: 'dot' }), ` ${place(k)}`)])] : []));
+  }
+  for (const r of rows) for (const g of GROUP_IDS) { const el = $(`#airBoard .pin[data-k="${r.k}"][data-g="${g}"]`); if (el) { el.style.setProperty('--a', r.w[g].toFixed(3)); el.classList.toggle('live', onAir && r.w[g] > 0.02 && r.w[g] < 0.98); } }
+  const top = rows.reduce((a, r) => (r.share >= a.share ? r : a)), young = rows[rows.length - 1], nx = young.k + 1;
+  const title = young.k > top.k ? `${place(top.k)}, on the way to ${place(young.k)}` : rows.length > 1 && top.share < 0.7 ? `${place(top.k)}, just in from ${place(top.k - 1)}` : place(top.k);
+  if ($('#airTitle').textContent !== title) $('#airTitle').textContent = title;
+  const s = airLeg(), sub = rows.filter((r) => r.share >= 0.005).sort((a, b) => b.share - a.share).map((r) => `${GENRE[r.genre].name} ${Math.round(r.share * 100)}%`).join(', ') + '. ' + (s ? `${Math.round(s.bpm * barSpeed(s))} BPM, ${s.meterLabel}, ${s.keyName}. ` : '') + `Next stop: ${place(nx)}, ${GENRE[station.stop(nx)].name}.`;
+  if ($('#airSub').textContent !== sub) $('#airSub').textContent = sub;
+  const tick = Math.round(phi * 400);
+  if (tick !== airMap) {
+    airMap = tick;
+    const trail = []; for (let k = Math.max(0, young.k - 12); k <= young.k; k++) trail.push({ id: station.stop(k), color: airColor(k) });
+    planet.draw({ homes: HOMES, trail, next: { id: station.stop(nx), color: airColor(nx) }, rows: rows.map((r) => ({ id: r.genre, share: r.share, color: airColor(r.k) })) });
+  }
+  onCard(title, sub);
+}
+const HOMES = GENRES.map((g) => ({ id: g.id, color: famColor(g) }));
+const barSpeed = (s) => { const b = clamp(barAt(s, player.beat), 0, s.bars), i = Math.min(s.bars - 1, Math.floor(b)); return s.leg.speed[i] + (s.leg.speed[i + 1] - s.leg.speed[i]) * (b - i); };
+function radioDock() {
+  $('#dock').hidden = false;
+  for (const b of [$('#play'), $('#dockPlay')]) { b.textContent = onAir ? 'Stop' : 'Play'; b.classList.toggle('on', onAir); b.disabled = false; }
+  $('#dockNew').hidden = false; $('#dockNew').disabled = false; $('#dockNew').textContent = 'New route';
+  const rows = station.matrix(airPhi()), nx = rows[rows.length - 1].k + 1;
+  $('#dockTitle').textContent = rows.length > 1 ? `${place(nx - 2)} to ${place(nx - 1)}` : place(nx - 1);
+  $('#dockSub').textContent = note || (onAir ? `Next stop: ${place(nx)}` : 'Mutt radio, an endless mix');
+  $('#dockLine').style.setProperty('--x', onAir ? (airPhi() % 1).toFixed(4) : 0);
+}
+let airDraw = 0;
+function radioTick() { if (view !== 'radio' || document.hidden) return; const t = performance.now(); if (t - airDraw < 90) return; airDraw = t; renderAir(); radioDock(); }
+async function radioStart() {
+  if (player.playing) stop();
+  // carry on from the leg that was playing when it stopped
+  station.i = Math.max(0, station.plans.findIndex((p) => p.phi1 > (airAt || 0) + 1e-9)); if (!airAt) station.i = 0;
+  const mine = station; onAir = true;
+  try { status('Loading instruments…'); await player.tune(() => mine.next()); if (!onAir || mine !== station) return; status(''); stayAwake(true); radioDock(); } catch (e) { onAir = false; fail(e); }
+}
+function radioStop() { airAt = airPhi(); onAir = false; player.stop(true); stayAwake(false); status(''); if (view === 'radio') { airKey = ''; renderAir(); radioDock(); } }
+async function retune(s, at) { const go = onAir; if (go) radioStop(); station = s; airAt = at; save(); renderRadio(); radioDock(); if (go) await radioStart(); }
+const newStation = () => retune(new Station((Math.random() * 2 ** 32) >>> 0, station.pace), 0);
+// a new pace keeps the route and the place on it: the legs from here on are laid out again
+function setPace(id) { if (id === station.pace) return; const at = airPhi(), leg = airLeg(), s = new Station(station.seed, id, at, leg ? leg.key : (station.plans[0] || {}).key); s.stops = station.stops; s.entries = station.entries; retune(s, at).catch(fail); }
+function sendTo(id) {
+  const k = station.stops.indexOf(id, Math.max(0, Math.floor(airPhi()) - 1));
+  if (k >= 0 && k <= airPhi()) status(`${GENRE[id].name} is in the mix already.`);
+  else { const at = station.steer(id); status(`${PLACES[id][0]} is ${at - Math.floor(airPhi()) > 1 ? 'the stop after next' : 'the next stop'}: ${GENRE[id].name}.`); }
+  setTimeout(() => status(''), 6000);
+  $('#airTo').value = ''; airKey = ''; airMap = -1; renderAir(); radioDock();
+}
+// what the lock screen and the media keys show, and a phone that does not go to sleep in the middle of a song
+let wake = null;
+function stayAwake(on) {
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) { /* not on this browser */ }
+  if (on && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then((w) => { if (onAir) { wake = w; w.addEventListener('release', () => { wake = null; }); } else w.release(); }).catch(() => {});
+  if (!on && wake) { wake.release().catch(() => {}); wake = null; }
+  if (navigator.mediaSession) { navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; for (const a of ['play', 'pause', 'stop']) { try { navigator.mediaSession.setActionHandler(a, () => (a === 'play' ? !onAir && radioStart() : onAir && radioStop())); } catch (e) { /* an action it does not know */ } } }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && onAir) { stayAwake(true); airKey = ''; } });
+let card = ''; function onCard(title, sub) { if (!onAir || !navigator.mediaSession || card === title || typeof MediaMetadata === 'undefined') return; card = title; navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Mutt radio', album: sub.split('.')[0] }); }
+// what is in the matrix now, as a patch of its own
+function keepBlend() {
+  const rows = station.matrix(airPhi());
+  patch = newPatch(station.seed); for (const r of rows) { addRow(patch, r.genre, 0); for (const g of GROUP_IDS) patch.rows[patch.rows.length - 1].w[g] = Math.round(r.w[g] * 9) / 9; }
+  patch.rows = patch.rows.filter((r) => GROUP_IDS.some((g) => r.w[g] > 0));
+  motion.type = 'still'; family = GENRE[patch.rows[0].genre].family; $('#mode').value = patch.mode; $('#sharp').value = patch.sharp;
+  setView('guided'); all(); status('This is the blend that was on the radio. Press Play for a whole song of it.');
+}
+
 // ---------------------------------------------------------------- wiring
 function setView(v) {
-  view = v;
+  if (view === 'radio' && v !== 'radio' && onAir) radioStop();
+  const was = view; view = v;
   for (const b of $$('.views [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   for (const el of $$('[data-views]')) el.hidden = !el.dataset.views.split(' ').includes(v);
   if (v === 'audition') renderAudition(); else if (audPlaying) stop();
+  if (v === 'radio') { if (player.playing) stop(); renderRadio(); }
+  if (v === 'radio' || was === 'radio') save();
   renderDock();
   renderGenes();
 }
 function all() { renderPick(); renderBoard(); renderMotion(); changed(true); }
 
 // ---------------------------------------------------------------- the band: 16-bit or studio
-function renderSound() { for (const b of $$('#sound button')) { const on = b.dataset.s === SOUND; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+function renderSound() { for (const b of $$('[data-sound] button')) { const on = b.dataset.s === SOUND; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
 async function switchSound(mode) {
   if (mode === SOUND) return;
   if (audPlaying) stop();
+  const air = onAir; if (air) radioStop();
   setSound(mode); renderSound();
   try { const q = new URLSearchParams(location.search); if (mode === '16') q.delete('sound'); else q.set('sound', mode); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* the choice is kept in storage anyway */ }
   // the trims each band needs are part of the genome (js/genres.js), so the song is written again before it plays on
@@ -323,6 +425,7 @@ async function switchSound(mode) {
   song = patch.rows.length ? compose(patch) : null;
   renderDeck(); renderTimeline(); renderShares(); renderGenes(); renderModTable();
   status(mode === '16' ? 'Switching to the 16-bit band…' : 'Switching to the studio instruments…');
+  if (air) { try { await player.resound(null); await radioStart(); } catch (e) { fail(e); } return; }
   try { await player.resound(song); status(''); if (song && player.rig) warnFailed(song); } catch (e) { fail(e); }
 }
 
@@ -333,9 +436,12 @@ for (const b of $$('#quick button')) b.onclick = () => quick(b.dataset.q);
 for (const b of $$('#motionType button')) b.onclick = () => { motion.type = b.dataset.m; renderMotion(); changed(true); };
 $('#mode').onchange = (e) => { patch.mode = e.target.value; changed(true); };
 $('#sharp').oninput = (e) => { patch.sharp = +e.target.value; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1); renderShares(); changed(); };
-for (const b of [$('#play'), $('#dockPlay')]) b.onclick = () => (player.playing ? stop() : start(0));
+const toggle = () => (player.playing || onAir ? stop() : view === 'radio' ? radioStart() : start(0));
+for (const b of [$('#play'), $('#dockPlay')]) b.onclick = toggle;
 $('#seed').onchange = (e) => { const v = parseInt(e.target.value, 16); if (isFinite(v)) patch.seed = v >>> 0; changed(true); };
-for (const b of [$('#reroll'), $('#dockNew')]) b.onclick = () => { patch.seed = (Math.random() * 2 ** 32) >>> 0; changed(true); };
+for (const b of [$('#reroll'), $('#dockNew')]) b.onclick = () => {
+  if (view === 'radio') return newStation();
+  patch.seed = (Math.random() * 2 ** 32) >>> 0; changed(true); };
 $('#midi').onclick = () => download(new Blob([midiFile(song)], { type: 'audio/midi' }), fileBase() + '.mid');
 $('#wav').onclick = async () => {
   try {
@@ -346,14 +452,20 @@ $('#wav').onclick = async () => {
     status(guitar ? 'Saved. The Acoustic guitar only plays live, so the file uses the plucked-string model in its place.' : 'Saved.');
   } catch (e) { fail(e); } finally { $('#wav').disabled = false; }
 };
-for (const b of $$('#sound button')) b.onclick = () => switchSound(b.dataset.s);
+for (const b of $$('[data-sound] button')) b.onclick = () => switchSound(b.dataset.s);
 $('#link').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the whole song.'); } };
+$('#airKeep').onclick = keepBlend;
+$('#airLink').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the station.'); } };
 $('#copyFlags').onclick = async () => { const t = [...flags].join(', ') || '(nothing flagged)'; try { await navigator.clipboard.writeText(t); status('Copied.'); } catch (e) { prompt('Flagged styles', t); } };
-window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); player.playing ? stop() : start(0); } });
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
 
 document.title = `${APP}: a pin matrix for breeding genres`; $('#appName').textContent = APP;
 if (!load()) { addRow(patch, 'bossa'); addRow(patch, 'dnb'); quick('split', true); family = 'latin'; }
 else family = GENRE[patch.rows[0].genre].family;
 $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').textContent = '×' + patch.sharp.toFixed(1);
-setView('guided'); renderSound(); all();
-window.__mutt = { get song() { return song; }, get patch() { return patch; }, player };
+{
+  const q = new URLSearchParams(location.hash.slice(1)), r = parseInt(q.get('radio'), 16);
+  if (isFinite(r)) { station = new Station(r, q.get('pace') || 'steady'); view = 'radio'; }
+  renderSound(); all(); setView(isFinite(r) ? 'radio' : 'guided');
+}
+window.__mutt = { get song() { return song; }, get patch() { return patch; }, get station() { return station; }, player };

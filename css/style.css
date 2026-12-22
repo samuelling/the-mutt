@@ -171,6 +171,18 @@ select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radiu
 .gene .free { border: 0; background: none; padding: 0; color: #9c2b12; text-decoration: underline; text-underline-offset: 3px; }
 .gene .cat { grid-column: 2 / 4; color: var(--ink-2); }
 
+/* radio */
+.planet { display: block; width: 100%; aspect-ratio: 120 / 45.5; background: var(--board); border-radius: 14px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.onair { margin: 0.9rem 0 0.8rem; min-height: 5.2rem; }
+.onair .title { text-wrap: balance; }
+#airBoard { min-height: 15.5rem; align-content: start; }
+#airBoard .colHead { padding-bottom: 0.4rem; }
+#airBoard .pin { display: block; }
+.airSeg { display: inline-flex; align-items: center; gap: 0.5em; }
+.been { color: var(--ink-2); font-size: 0.9rem; line-height: 1.7; }
+.been > span { white-space: nowrap; }
+.been .dot { display: inline-block; width: 0.6em; height: 0.6em; }
+
 /* audition */
 .fam { margin: 1rem 0 0.3rem; font: 500 1rem var(--head); }
 .aud { display: flex; flex-wrap: wrap; gap: 0.35rem; }
@@ -205,7 +217,7 @@ dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
     padding: calc(0.8rem + env(safe-area-inset-top, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)) 1rem max(var(--gut), env(safe-area-inset-left, 0px)); }
   .spine { writing-mode: horizontal-tb; transform: none; font-size: 2.3rem; justify-self: start; }
   .sideBody { display: contents; }
-  .side .views { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sheet); padding: 2px; }
+  .side .views { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sheet); padding: 2px; }
   .side .views button { writing-mode: horizontal-tb; transform: none; text-align: center; border: 0; background: none; min-height: 2.6rem; padding: 0 0.4em; }
   .side .views button.on { background: var(--ink); }
   .side .views #howBtn { position: absolute; right: max(var(--gut), env(safe-area-inset-right, 0px)); top: calc(0.8rem + env(safe-area-inset-top, 0px)); min-height: 2.75rem; padding: 0; }
@@ -252,6 +264,8 @@ dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
   .head { bottom: 0; }
   .now { min-height: 4.6rem; align-content: start; }
   .exports { display: grid; grid-template-columns: 1fr 1fr; }
+  .onair { min-height: 7.4rem; }
+  #airBoard { min-height: 19.4rem; }
   #link, #copyFlags { grid-column: 1 / -1; }
 
   .gene { padding: 0.35rem 0; }

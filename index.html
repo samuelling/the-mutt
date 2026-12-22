@@ -17,6 +17,7 @@
     <p class="tag">Patch genres into a pin matrix. One seed writes the whole song from rules.</p>
     <nav class="views" aria-label="View">
       <button data-view="guided" class="on">Guided</button>
+      <button data-view="radio">Radio</button>
       <button data-view="workshop">Workshop</button>
       <button data-view="audition">Audition</button>
       <button id="howBtn" class="plain">How it works</button>
@@ -85,9 +86,9 @@
       </div>
       <div class="seedBox">
         <span>Sound</span>
-        <div class="seg" id="sound" role="group" aria-label="Sound">
+        <div class="seg" id="sound" data-sound role="group" aria-label="Sound">
           <button data-s="16" title="Every style on one small sampler, after a 1990s game console's sound chip">16-bit</button>
-          <button data-s="studio" title="The instruments the project began with: recorded sample sets and synthesis models">Studio</button>
+          <button data-s="studio" title="Recorded players where there are recordings, synthesizers where the style uses them">Studio</button>
         </div>
       </div>
     </div>
@@ -108,6 +109,28 @@
     <div id="geneTable"></div>
   </section>
 
+  <!-- ============================== radio ============================== -->
+  <section class="step" id="radio" data-views="radio" hidden>
+    <h2>Mutt radio</h2>
+    <p class="hint">An endless mix that wanders the planet. Each style takes over the matrix one layer at a time, then hands it on to the next place.</p>
+    <canvas class="planet" id="planet" role="img" aria-label="Map of the route"></canvas>
+    <div class="onair">
+      <div class="title" id="airTitle"></div>
+      <div class="sub" id="airSub"></div>
+    </div>
+    <div class="boardWrap"><div class="board" id="airBoard" aria-label="The matrix now"></div></div>
+    <div class="ws">
+      <label>Send it to <select id="airTo"></select></label>
+      <span class="airSeg"><span id="paceLabel">Pace</span> <span class="seg" id="pace" role="group" aria-labelledby="paceLabel"></span></span>
+      <span class="airSeg"><span>Sound</span> <span class="seg" data-sound role="group" aria-label="Sound"><button data-s="16">16-bit</button><button data-s="studio">Studio</button></span></span>
+    </div>
+    <div class="exports">
+      <button id="airKeep">Make a song from this blend</button>
+      <button id="airLink">Copy link to this station</button>
+    </div>
+    <p class="been" id="airBeen"></p>
+  </section>
+
   <!-- ============================== audition ============================== -->
   <section class="step" id="audition" data-views="audition" hidden>
     <h2>Audition every style</h2>
@@ -117,7 +140,7 @@
   </section>
 </main>
 
-<!-- the player that stays in reach on a phone, where Listen is a screen or two below the pins -->
+<!-- the player, always in reach along the bottom -->
 <div class="dock" id="dock" role="group" aria-label="Player">
   <i class="dockLine" id="dockLine"></i>
   <button id="dockPlay" class="play">Play</button>
@@ -130,7 +153,8 @@
   <p>Nothing here is a stored pattern, loop or chord chart. Each of the 185 styles is a genome: about 150 rule settings such as "kick on every beat", "roots fall by fifths" or "lead stays pentatonic". A shared composer reads the settings and a 32-bit seed and writes the song: form, chords, drums, bass, comping, lead.</p>
   <p>The matrix decides whose settings each layer reads. Pins in a column share a fixed total, so adding a third style takes weight from the other two. Numbers are averaged; choices such as instruments or meter are drawn by weight.</p>
   <p>Every decision asks for a random number by name, so the same decision always gets the same number. A drum hit sounds when its number is under the odds the genome gives it. Slide a pin and hits switch on and off one at a time; nothing reshuffles.</p>
-  <p>By default every style plays through one 16-bit band: a small sampler after a 1990s game console's sound chip, so the styles share one sound and differ in what they play. The Sound switch under Listen brings back the studio instruments: the MEGAjam library, Acoustic and the models written for this project, with CC0 drum and percussion samples (Versilian Studios, Sample Pi, Meadowlark). Details are in the repo.</p>
+  <p>By default every style plays through one 16-bit band: a small sampler after a 1990s game console's sound chip, so the styles share one sound and differ in what they play. The Sound switch under Listen changes to the Studio band: recordings of real players wherever free ones exist (strings, brass, winds, singers, pianos, guitars, drums and more), synthesizers where the style uses synthesizers, and Acoustic and BanJo. The recordings come from Versilian Studios, Karoryfer, FreePats, VocalSet, Jeff Learman, Greg Sullivan, the OLPC library, FluidR3 and others; the <a href="https://github.com/samuelling/the-mutt/blob/main/CREDITS.md">credits</a> list them all. Details are in the repo.</p>
+  <p>Radio never ends. It travels from one style's home town to the next, and each style takes over the matrix a column at a time. All its music asks for the same random numbers, so one blend turns into the next without a cut.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 

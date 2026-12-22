@@ -196,14 +196,15 @@ export function drumCell(S, c, G, TL, kick) {
       if (shaker) { if (G.pShaker > 0.55 || lvl <= 2) ph(lvl % 2 === 0 || !P.shake2 ? 'shake' : 'shake2', i, lvl === 2 ? 0.75 : lvl === 3 ? 0.42 : 0.6); }
       if (cyc) {
         // the drum plays its cycle whole; the empty places are filled lightly, more as the section rises
-        const x = cyc[i % cyc.length];
+        const x = cyc[(c * L2 + i) % cyc.length];
         if (x === 'D') ph('low', i, 0.94); else if (x === 'd') ph('low', i, 0.66); else if (x === 'T') ph('mid', i, 0.84); else if (x === 't') ph('mid', i, 0.56);
         else if (x === 'k' ? U('hc', i) < 0.35 + 0.6 * G.pHand * E : x === '.' && U('hc', i) < rec(G.pHand * (0.4 + 0.6 * E), 0.35 + 0.65 * u(seed, 'hand', T, s), 0.3) * 0.6) ph('high', i, x === 'k' ? 0.46 : 0.32);
         // the jingles go with the drum's strokes, not with a backbeat it does not have
-        if (tamb && (x === 'T' || x === 'D' || (G.pTamb > 0.7 && lvl <= 2))) ph('tamb', i, x === 'T' ? 0.78 : x === 'D' ? 0.6 : 0.4);
+        if (tamb && cyc.length <= 8) { if (i % cyc.length === 0) ph('tamb', i, 0.7); }        // in a cycle this short they mark its first stroke
+        else if (tamb && (x === 'T' || x === 'D' || (G.pTamb > 0.7 && lvl <= 2))) ph('tamb', i, x === 'T' ? 0.78 : x === 'D' ? 0.6 : 0.4);
       }
       if (tamb && !cyc && (m.back[s] || (G.pTamb > 0.7 && lvl === 2))) ph('tamb', i, m.back[s] ? 0.8 : 0.45);
-      if (TL[i] && G.pEuc > u(seed, 'ptl', T) * 0.8) ph('time', i, 0.8);
+      if (G.pEuc > u(seed, 'ptl', T) * 0.8) { if (TL[i]) ph('time', i, 0.8); else if (m.id === 'buleria') ph('time', i, 0.3); }      // palmas mark all twelve counts, the accents louder
       if (bell && lvl <= 1) ph('bell', i, s === 0 ? 0.8 : 0.62);
       if (conga && m.fine) {
         // tumbao: slap on the backbeat, open tones on the last beat and its offbeat, soft touches between

@@ -86,6 +86,7 @@ export const TIMELINES = {
   gutgeori: { n: 12, on: [0, 2, 3, 5, 6, 9, 11], label: 'gutgeori jangdan' },
   // Hindustani theka of teentaal heard as where the bass stroke falls: dha dhin dhin dha (×2), then the empty khali
   teentaal: { n: 32, on: [0, 2, 4, 6, 8, 10, 12, 14, 24, 26, 28, 30], label: 'teentaal (khali in the third quarter)' },
+  buleria7: { n: 12, on: [0, 3, 7, 8, 10], label: 'bulerías accents, the modern way (12 3 7 8 10)' },
   euclid: { label: 'evenly spread (Euclidean)' },
   groups: { label: 'the meter\'s own accents' },
 };
@@ -98,6 +99,8 @@ export const CYCLES = {
   chaal: { in: ['4/4'], s: 'DTTtTDDT', label: 'chaal' },
   keherwa: { in: ['4/4'], s: 'D.d.T.t.T.k.D.T.', label: 'keherwa' },
   dadra: { in: ['6/8'], s: 'D.D.T.t.T.T.', label: 'dadra' },
+  // sixteen beats of a quarter note each, so four bars: dha and dhin with the bass drum, tin and ta without it (the khali)
+  tintal: { in: ['4/4'], s: 'D..kd.k.d.k.D.kkD..kd.k.d.k.D.kkD..kT.k.T.k.t.kkt..kd.k.d.k.D.kk', label: 'tintal' },
   roman9: { in: ['9/8'], s: 'D...D.k.T.k.k.T.--', label: 'Roman 9/8' },
   karsilama: { in: ['9/8'], s: 'D...T...D...T.T.T.', label: 'karşılama' },
 };

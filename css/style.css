@@ -45,7 +45,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   .views button.plain { padding: 0.5em 0.3em; }
 }
 
-main { max-width: 1180px; margin: 0 auto; padding: 1.3rem clamp(0.8rem, 3vw, 3rem) 4rem clamp(0.4rem, 2vw, 1.5rem); }
+main { max-width: 1180px; margin: 0 auto; padding: 1.3rem clamp(0.8rem, 3vw, 3rem) 7rem clamp(0.4rem, 2vw, 1.5rem); }
 .step { border-top: 1.5px solid var(--ink); padding: 1.1rem 0 1.5rem; }
 .step h2 { font: 500 1.35rem/1.2 var(--head); margin: 0 0 0.15rem; display: flex; align-items: center; gap: 0.6rem; }
 .num { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: 0.8em; }
@@ -184,7 +184,14 @@ select, input[type="text"], #seed { border: 1.5px solid var(--ink); border-radiu
 dialog { border: 1.5px solid var(--ink); border-radius: 14px; max-width: 38rem; background: var(--sheet); color: var(--ink); padding: 1.4rem 1.6rem; }
 dialog::backdrop { background: rgba(24, 33, 31, 0.5); }
 dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
-.dock { display: none; }
+/* the player: always at the bottom edge, beside the rail on a wide screen and full width on a phone */
+.dock { position: fixed; z-index: 3; inset: auto 0 0 calc(var(--rail) + env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; background: var(--sheet); border-top: 1.5px solid var(--ink);
+  padding: 0.55rem clamp(0.8rem, 3vw, 3rem) calc(0.55rem + env(safe-area-inset-bottom, 0px)) clamp(0.4rem, 2vw, 1.5rem); }
+.dock .play { width: 3.5rem; height: 3.5rem; padding: 0; font-size: 0.95rem; }
+.dockLine { position: absolute; left: 0; top: -1.5px; width: 100%; height: 4px; background: var(--signal); transform: scaleX(var(--x, 0)); transform-origin: left; pointer-events: none; }
+.dockTitle { font: 500 1.1rem/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dockSub { font-size: 0.82rem; line-height: 1.3; min-height: 1.3em; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.deck > .play, #reroll { display: none; }
 [hidden] { display: none !important; }
 @media (max-width: 640px) { .gene { grid-template-columns: 1fr 3.5rem; } .gene .track { grid-column: 1 / 3; grid-row: 2; } }
 
@@ -234,7 +241,6 @@ dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
   .ws input[type="range"] { flex: 1; min-width: 6rem; height: 2.75rem; }
 
   .deck { gap: 0.8rem; }
-  .deck > .play, #reroll { display: none; }
   .titles { flex-basis: 100%; }
   .title { font-size: 1.7rem; }
   .seedBox { flex: 1 1 100%; justify-content: space-between; }
@@ -257,12 +263,7 @@ dialog h2 { font: 500 1.4rem var(--head); margin: 0 0 0.6rem; outline: none; }
   .aud .a button:first-child { flex: 1; min-width: 0; padding-right: 0; text-align: left; line-height: 1.15; }
   .aud .a .f { flex: none; min-width: 2.6rem; justify-content: center; padding: 0; }
 
-  .dock { position: fixed; z-index: 3; inset: auto 0 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; background: var(--sheet); border-top: 1.5px solid var(--ink);
-    padding: 0.55rem max(var(--gut), env(safe-area-inset-right, 0px)) calc(0.55rem + env(safe-area-inset-bottom, 0px)) max(var(--gut), env(safe-area-inset-left, 0px)); }
-  .dock .play { width: 3.5rem; height: 3.5rem; padding: 0; font-size: 0.95rem; }
-  .dockLine { position: absolute; left: 0; top: -1.5px; width: 100%; height: 4px; background: var(--signal); transform: scaleX(var(--x, 0)); transform-origin: left; pointer-events: none; }
-  .dockTitle { font: 500 1.1rem/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dockSub { font-size: 0.82rem; line-height: 1.3; min-height: 1.3em; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .dock { padding-block: 0.55rem calc(0.55rem + env(safe-area-inset-bottom, 0px)); padding-inline: max(var(--gut), env(safe-area-inset-left, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)); }
 
   dialog { width: calc(100vw - 1.5rem); max-width: 38rem; max-height: calc(100dvh - 2rem); padding: 1.2rem 1.2rem 0; overscroll-behavior: contain; }
   dialog form { position: sticky; bottom: 0; margin: 0 -1.2rem; padding: 0.7rem 1.2rem 1rem; background: var(--sheet); }

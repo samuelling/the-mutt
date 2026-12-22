@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await page.screenshot({ path: '/tmp/ui-guided.png', fullPage: true });
   const info = await page.evaluate(() => ({ title: __mutt.song.title, breed: __mutt.song.breed, bpm: __mutt.song.bpm, secs: __mutt.song.sections.length, events: __mutt.song.events.length }));
   console.log('song', JSON.stringify(info));
-  await page.click('#play');
+  await page.click('#dockPlay');
   await page.waitForFunction(() => __mutt.player.playing && __mutt.player.beat > 6, null, { timeout: 60000 });
   console.log('playing, beat', await page.evaluate(() => __mutt.player.beat.toFixed(1)), 'status:', await page.textContent('#status'), '| now:', (await page.textContent('#now')).slice(0, 120));
   // change a pin while playing (hot swap), then motion
@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   await page.click('#sound [data-s="16"]'); await page.waitForFunction(() => __mutt.player.rig.sound === '16' && __mutt.player.playing, null, { timeout: 60000 }); await page.waitForTimeout(1500);
   const b2 = await band();
   console.log('sound switch', `${b0.sound}@${b0.beat} -> ${b1.sound}@${b1.beat} (url ${b1.url}, button ${b1.on}, playing ${b1.playing}, engines ${b1.ids.split(',')[0]}) -> ${b2.sound}@${b2.beat} (url '${b2.url}', playing ${b2.playing}, engines ${b2.ids.split(',')[0]}) | studio now: ${now1}`);
-  await page.click('#play');
+  await page.click('#dockPlay');
   await page.click('[data-view="workshop"]'); await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/ui-workshop.png', fullPage: true });
   await page.click('[data-view="audition"]'); await page.waitForTimeout(200);
   await page.click('#auditionList .a button'); await page.waitForFunction(() => __mutt.player.playing, null, { timeout: 60000 }); await page.waitForTimeout(800);
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   // surprise a few times: every result must compose and start
   await page.click('[data-view="guided"]');
   for (let i = 0; i < 6; i++) { await page.click('#surprise'); await page.waitForTimeout(150); const s = await page.evaluate(() => (__mutt.song ? __mutt.song.breed + ' / ' + __mutt.song.events.length : 'NO SONG')); console.log('surprise', s); }
-  await page.click('#play'); await page.waitForFunction(() => __mutt.player.playing && __mutt.player.beat > 2, null, { timeout: 60000 }); await page.click('#play');
+  await page.click('#dockPlay'); await page.waitForFunction(() => __mutt.player.playing && __mutt.player.beat > 2, null, { timeout: 60000 }); await page.click('#dockPlay');
   // reload from the link: same song?
   const hash = await page.evaluate(() => location.hash), t1 = await page.evaluate(() => __mutt.song.title + __mutt.song.events.length);
   const p2 = await open(390, 844, hash); const t2 = await p2.evaluate(() => __mutt.song.title + __mutt.song.events.length);

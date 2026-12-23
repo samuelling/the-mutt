@@ -46,6 +46,8 @@ A Workshop view opens up the genome: every rule in force, and how the pins move 
 
 No account, no ads, no tracking. Everything happens on your device, and it works in airplane mode.
 
+A MEGAzine production.
+
 ## Keywords (100)
 
 generator,genre,procedural,radio,ambient,beats,composer,world,blend,16-bit,chiptune,midi,mix,maker

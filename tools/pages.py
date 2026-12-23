@@ -16,12 +16,14 @@ body {{ padding: 0; }}
 main {{ max-width: 44rem; margin: 0 auto; padding: 1.4rem max(1.1rem, env(safe-area-inset-right)) calc(3rem + env(safe-area-inset-bottom)) max(1.1rem, env(safe-area-inset-left)); overflow-wrap: anywhere; }}
 h1 {{ font: 500 2.2rem/1.1 var(--head); letter-spacing: -0.02em; margin: 1rem 0 1rem; }}
 h2 {{ font: 500 1.3rem/1.2 var(--head); margin: 1.8rem 0 0.4rem; }}
+.mega {{ margin-top: 1.6rem; }}
 li {{ margin: 0.35rem 0; }}
 .back {{ display: inline-block; padding: 0.7rem 0; }}
 </style>
 <main>
 <a class="back" href="index.html">Back to The Mutt</a>
 {body}
+<p><a class="mega" href="https://megazine.org/" target="_blank" rel="noopener" aria-label="A MEGAzine production"><span>a <img src="css/megazine.svg" alt=""> production</span></a></p>
 </main>
 </html>
 """

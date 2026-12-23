@@ -1,0 +1,38 @@
+name: Screenshots
+
+# Takes the store's screenshots from the app itself, in the simulator: AppStore/scenes.json says what to show.
+# They come out as an artifact; AppStore/frame.py captions them.
+on: { workflow_dispatch: {}, push: { branches: [ios], paths: ['AppStore/scenes.json', '.github/workflows/screenshots.yml'] } }
+jobs:
+  shoot:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { device: [iphone, ipad] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -project ios/Mutt.xcodeproj -scheme Mutt -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || true
+          grep -E "error:|BUILD" sim.log | sort -u | head; grep -q "BUILD SUCCEEDED" sim.log
+      - name: Shoot
+        env: { DEVICE: '${{ matrix.device }}' }
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess as sp, time
+          run = lambda *a, **k: sp.run(['xcrun', 'simctl', *a], check=False, text=True, capture_output=True, **k)
+          want = os.environ['DEVICE']; d = json.loads(run('list', 'devices', 'available', '-j').stdout)['devices']
+          sims = [x for k, v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v]
+          sim = next(x for x in sims if (x['name'].endswith('Pro Max') if want == 'iphone' else 'iPad Pro 13' in x['name'])); u = sim['udid']; print(sim['name'])
+          run('boot', u); run('bootstatus', u, '-b'); run('ui', u, 'appearance', 'light')
+          run('status_bar', u, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3', '--cellularMode', 'active', '--cellularBars', '4')
+          run('install', u, os.environ['RUNNER_TEMP'] + '/dd/Build/Products/Debug-iphonesimulator/Mutt.app'); os.makedirs('shots', exist_ok=True)
+          for i, s in enumerate(json.load(open('AppStore/scenes.json')), 1):
+              run('terminate', u, 'com.samuelling.themutt'); time.sleep(2)
+              r = run('launch', u, 'com.samuelling.themutt', '-open', s['open'], '-js', s['js'].replace('$DEVICE', want)); print(s['name'], r.stdout.strip(), r.stderr.strip()[:200])
+              time.sleep(s.get('wait', 30)); run('io', u, 'screenshot', f"shots/{i}-{s['name']}.png")
+          PY
+          sips -g pixelWidth -g pixelHeight shots/*.png | grep pixel | sort | uniq -c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'raw-${{ matrix.device }}', path: shots }

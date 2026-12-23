@@ -1,0 +1,32 @@
+[
+ {
+  "name": "radio",
+  "open": "#radio=00000007&pace=slow",
+  "js": "const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)); while(!(window.__mutt&&__mutt.song)) await wait(100); await wait(800); const $=(q)=>document.querySelector(q), play=async()=>{$('#dockPlay').click(); for(let i=0;i<400&&!__mutt.player.playing;i++) await wait(100);}, at=(q,gap)=>scrollTo(0,$(q).getBoundingClientRect().top+scrollY-gap); __mutt.stand(2.75); await play(); scrollTo(0,0); return 1;",
+  "wait": 50
+ },
+ {
+  "name": "matrix",
+  "open": "#s=1d&r=klezmer:90099900,dnb:09900000,raga:00000099&m=m&g=10&k=50",
+  "js": "const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)); while(!(window.__mutt&&__mutt.song)) await wait(100); await wait(800); const $=(q)=>document.querySelector(q), play=async()=>{$('#dockPlay').click(); for(let i=0;i<400&&!__mutt.player.playing;i++) await wait(100);}, at=(q,gap)=>scrollTo(0,$(q).getBoundingClientRect().top+scrollY-gap); await play(); at('#step2',14); return 1;",
+  "wait": 50
+ },
+ {
+  "name": "song",
+  "open": "#s=2f&r=gamelan:00090990,deephouse:99900009&m=m&g=10&k=50",
+  "js": "const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)); while(!(window.__mutt&&__mutt.song)) await wait(100); await wait(800); const $=(q)=>document.querySelector(q), play=async()=>{$('#dockPlay').click(); for(let i=0;i<400&&!__mutt.player.playing;i++) await wait(100);}, at=(q,gap)=>scrollTo(0,$(q).getBoundingClientRect().top+scrollY-gap); await play(); at('#step4',14); return 1;",
+  "wait": 50
+ },
+ {
+  "name": "styles",
+  "open": "#s=2a&r=tango:90090000,trap:09900000,qawwali:00009999&m=m&g=10&k=50",
+  "js": "const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)); while(!(window.__mutt&&__mutt.song)) await wait(100); await wait(800); const $=(q)=>document.querySelector(q), play=async()=>{$('#dockPlay').click(); for(let i=0;i<400&&!__mutt.player.playing;i++) await wait(100);}, at=(q,gap)=>scrollTo(0,$(q).getBoundingClientRect().top+scrollY-gap); scrollTo(0,0); return 1;",
+  "wait": 50
+ },
+ {
+  "name": "genome",
+  "open": "#s=2a&r=tango:90090000,trap:09900000,qawwali:00009999&m=m&g=10&k=50",
+  "js": "const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)); while(!(window.__mutt&&__mutt.song)) await wait(100); await wait(800); const $=(q)=>document.querySelector(q), play=async()=>{$('#dockPlay').click(); for(let i=0;i<400&&!__mutt.player.playing;i++) await wait(100);}, at=(q,gap)=>scrollTo(0,$(q).getBoundingClientRect().top+scrollY-gap); $('[data-view=workshop]').click(); await wait(500); await play(); at('#genePanel',14); return 1;",
+  "wait": 50
+ }
+]

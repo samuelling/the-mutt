@@ -503,7 +503,10 @@ $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').t
   renderSound(); all(); setView(isFinite(r) ? 'radio' : 'guided');
 }
 if (native) {
-  $('#link').textContent = 'Share this song'; $('#airLink').textContent = 'Share this station';
+  document.documentElement.classList.add('app');
+  $('#link').textContent = 'Share this song'; $('#airLink').textContent = 'Share this station'; $('#midi').textContent = 'Save MIDI'; $('#wav').textContent = 'Save WAV';
   window.MuttNative = { stop() { if (player.playing || onAir) stop(); }, resume() { if (player.ctx && player.playing) player.ctx.resume(); } };
 }
-window.__mutt = { get song() { return song; }, get patch() { return patch; }, get station() { return station; }, player };
+window.__mutt = { get song() { return song; }, get patch() { return patch; }, get station() { return station; }, player,
+  // stand the radio at a point on its route (for screenshots)
+  stand(phi) { while (!station.plans.length || station.plans[station.plans.length - 1].phi1 < phi) station.plan(station.plans.length); airAt = phi; airKey = ''; airMap = -1; renderAir(); radioDock(); } };

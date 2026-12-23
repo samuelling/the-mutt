@@ -1,0 +1,77 @@
+name: iOS app
+
+# 1. Compiles the app for a device, unsigned.
+# 2. Runs it in the simulator with -selftest (ios/Mutt/App/SelfTest.swift): it plays a song in both bands and the radio, then
+#    another app is brought to the front and the radio has to go on playing behind it.
+on:
+  push:
+    paths: ['ios/**', 'js/**', 'css/**', 'index.html', 'instruments/*.js', '.github/workflows/ios.yml']
+  workflow_dispatch:
+concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a device, unsigned
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"; xcodebuild -version
+          xcodebuild -project ios/Mutt.xcodeproj -scheme Mutt -destination 'generic/platform=iOS' -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:|warning:.*swift|BUILD" build.log | sort -u | head -30
+          grep -E "\.swift:[0-9]+:[0-9]+: (warning|error):" build.log | sort -u | head -20 | sed -E 's#^.*/(ios/[^:]+):([0-9]+):[0-9]+: (warning|error): (.*)$#::\3 file=\1,line=\2::\4#' || true
+          grep -q "BUILD SUCCEEDED" build.log
+          du -sh "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/Mutt.app; ls "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/Mutt.app/Web
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -project ios/Mutt.xcodeproj -scheme Mutt -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || true
+          grep -E "error:|BUILD" sim.log | sort -u | head; grep -q "BUILD SUCCEEDED" sim.log
+      - name: Play it
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Mutt.app"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(c[0]['udid'])")
+          xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl install "$UDID" "$APP"; mkdir -p shots
+          xcrun simctl launch --stdout="$PWD/selftest.out" --stderr="$PWD/selftest.err" "$UDID" com.samuelling.themutt -selftest
+          for i in $(seq 1 100); do sleep 3; [ $((i % 5)) -eq 0 ] && xcrun simctl io "$UDID" screenshot "shots/$i.png" >/dev/null 2>&1; grep -q "ready for the background" selftest.out 2>/dev/null && break; done
+          sleep 5; xcrun simctl io "$UDID" screenshot shots/radio.png >/dev/null 2>&1 || true
+          echo "SELFTEST {\"step\":\"to the background\"}" >> selftest.out
+          xcrun simctl launch "$UDID" com.apple.Preferences; sleep 60; xcrun simctl io "$UDID" screenshot shots/behind.png >/dev/null 2>&1 || true
+          echo "SELFTEST {\"step\":\"back again\"}" >> selftest.out
+          xcrun simctl launch "$UDID" com.samuelling.themutt; sleep 6; xcrun simctl io "$UDID" screenshot shots/back.png >/dev/null 2>&1 || true
+          grep SELFTEST selftest.out | cut -c1-400
+          grep "SELFTEST" selftest.out | head -40 | while read -r l; do echo "::notice::$(echo "$l" | cut -c1-380)"; done
+          tail -5 selftest.err || true
+          python3 - <<'PY'
+          import json, sys
+          rows = [json.loads(l.split('SELFTEST ', 1)[1]) for l in open('selftest.out') if 'SELFTEST {' in l]
+          bad = [r['error'] for r in rows if 'error' in r]
+          for r in rows:
+              if r.get('step') in ('song in 16-bit', 'song in studio', 'radio') and not (r['playing'] and r['loudest'] > -45 and not r['failed']): bad.append(json.dumps(r))
+          names = [r.get('step') for r in rows]
+          for s in ('song in 16-bit', 'song in studio', 'radio'):
+              if s not in names: bad.append('never got to: ' + s)
+          behind = [r for r in rows if r.get('step') == 'beat' and r['hidden']]
+          span = behind[-1]['t'] - behind[0]['t'] if len(behind) > 1 else 0
+          print('behind another app:', len(behind), 'beats over', round(span, 1), 's of sound')
+          if span < 45: bad.append(f'the radio went on for only {span:.0f} s of 60 behind another app')
+          for b in bad: print('::error::' + str(b)[:300])
+          sys.exit(1 if bad else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator, path: "shots/\nselftest.out\nselftest.err", if-no-files-found: ignore }

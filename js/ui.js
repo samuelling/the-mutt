@@ -13,6 +13,7 @@ import { hex8, clamp, u } from './rng.js';
 import { Station, PACES } from './radio.js';
 import { breed, fromPatch, flatten, lineage, placeOf } from './mutts.js';
 import { Planet } from './planet.js';
+import { native, giveLink, giveFile, tick } from './native.js';
 
 const APP = 'The Mutt';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -125,7 +126,7 @@ function renderBoard() {
   renderTune(); renderShares();
 }
 function setPin(i, g, v) {
-  const w = patch.rows[i].w; w[g] = Math.round(clamp(v) * 9) / 9;   // ninths: the resolution of a shared link, so a link replays exactly this song
+  const w = patch.rows[i].w, was = w[g]; w[g] = Math.round(clamp(v) * 9) / 9; if (w[g] !== was) tick();   // ninths: the resolution of a shared link, so a link replays exactly this song
   const el = $(`.pin[data-r="${i}"][data-g="${g}"]`); el.style.setProperty('--a', w[g]); el.setAttribute('aria-valuenow', w[g].toFixed(2));
   renderShares(); changed();
 }
@@ -254,11 +255,10 @@ player.onEnd = () => { audPlaying = null; renderAudition(); renderShares(); rend
 player.onLoad = (done, total, name) => status(done < total ? `Loading instruments: ${done} of ${total} (${name.replace(':', ' ')})` : '');
 async function start(beat = 0) {
   if (!song) return;
-  try { status('Loading instruments…'); audPlaying = null; await player.load(song); status(''); warnFailed(song); await player.play(beat); } catch (e) { fail(e); }
+  try { status('Loading instruments…'); audPlaying = null; await player.load(song); status(''); warnFailed(song); await player.play(beat); stayAwake(true); onCard(song.title, song.breed, APP); } catch (e) { fail(e); }
 }
 function warnFailed(s) { const bad = Object.values(s.tracks).filter((t) => { const x = player.rig.tracks.get(t.id); return x && x.failed; }).map((t) => t.inst.replace(':', ' ')); if (bad.length) status(`Could not load: ${bad.join(', ')}. Those parts are silent.`, true); }
-function stop() { if (onAir) return radioStop(); player.stop(); audPlaying = null; renderAudition(); renderShares(); renderDock(); }
-function download(blob, name) { const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+function stop() { if (onAir) return radioStop(); player.stop(); stayAwake(false); audPlaying = null; renderAudition(); renderShares(); renderDock(); }
 const fileBase = () => `${song.title.replace(/[^\w]+/g, '-')}-${hex8(song.seed)}`;
 
 // ---------------------------------------------------------------- workshop: the genome in force
@@ -362,7 +362,7 @@ function renderAir() {
     const trail = []; for (let k = Math.max(0, young.k - 12); k <= young.k; k++) trail.push({ id: station.stop(k), color: airColor(k) });
     planet.draw({ homes: HOMES, trail, next: { id: station.stop(nx), color: airColor(nx) }, rows: rows.map((r) => ({ id: r.genre, share: r.share, parts: coat(r.k).parts })) });
   }
-  onCard(title, sub);
+  onCard(title, sub.split('.')[0]);
 }
 const HOMES = GENRES.map((g) => ({ id: g.id, color: famColor(g) }));
 const barSpeed = (s) => { const b = clamp(barAt(s, player.beat), 0, s.bars), i = Math.min(s.bars - 1, Math.floor(b)); return s.leg.speed[i] + (s.leg.speed[i + 1] - s.leg.speed[i]) * (b - i); };
@@ -415,13 +415,14 @@ function sendTo(id) {
 // what the lock screen and the media keys show, and a phone that does not go to sleep in the middle of a song
 let wake = null;
 function stayAwake(on) {
-  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) { /* not on this browser */ }
-  if (on && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then((w) => { if (onAir) { wake = w; w.addEventListener('release', () => { wake = null; }); } else w.release(); }).catch(() => {});
+  try { if (navigator.audioSession) navigator.audioSession.type = on || native ? 'playback' : 'auto'; } catch (e) { /* not on this browser */ }
+  if (on && onAir && !native && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then((w) => { if (onAir) { wake = w; w.addEventListener('release', () => { wake = null; }); } else w.release(); }).catch(() => {});
   if (!on && wake) { wake.release().catch(() => {}); wake = null; }
-  if (navigator.mediaSession) { navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; for (const a of ['play', 'pause', 'stop']) { try { navigator.mediaSession.setActionHandler(a, () => (a === 'play' ? !onAir && radioStart() : onAir && radioStop())); } catch (e) { /* an action it does not know */ } } }
+  if (navigator.mediaSession) { navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; for (const a of ['play', 'pause', 'stop']) { try { navigator.mediaSession.setActionHandler(a, () => { const on = onAir || player.playing; if ((a === 'play') !== on) toggle(); }); } catch (e) { /* an action it does not know */ } } }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && onAir) { stayAwake(true); airKey = ''; } });
-let card = ''; function onCard(title, sub) { if (!onAir || !navigator.mediaSession || card === title || typeof MediaMetadata === 'undefined') return; card = title; navigator.mediaSession.metadata = new MediaMetadata({ title, artist: station.breeds === 'pure' ? 'Purebred radio' : 'Mutt radio', album: sub.split('.')[0] }); }
+let card = ''; const ART = new URL('css/icon-512.png', location.href).href;
+function onCard(title, sub, artist = station.breeds === 'pure' ? 'Purebred radio' : 'Mutt radio') { if (!(onAir || player.playing) || !navigator.mediaSession || card === title || typeof MediaMetadata === 'undefined') return; card = title; navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: sub, artwork: [{ src: ART, sizes: '512x512', type: 'image/png' }] }); }
 // what is in the matrix now, as a patch of its own
 function keepBlend() {
   const rows = station.matrix(airPhi());
@@ -474,21 +475,21 @@ $('#seed').onchange = (e) => { const v = parseInt(e.target.value, 16); if (isFin
 for (const b of [$('#reroll'), $('#dockNew')]) b.onclick = () => {
   if (view === 'radio') return newStation();
   patch.seed = (Math.random() * 2 ** 32) >>> 0; changed(true); };
-$('#midi').onclick = () => download(new Blob([midiFile(song)], { type: 'audio/midi' }), fileBase() + '.mid');
+$('#midi').onclick = () => giveFile(new Blob([midiFile(song)], { type: 'audio/midi' }), fileBase() + '.mid');
 $('#wav').onclick = async () => {
   try {
     const guitar = SOUND !== '16' && Object.values(song.tracks).some((t) => t.inst.startsWith('acoustic'));
     status('Rendering the whole song…'); $('#wav').disabled = true;
     const buf = await renderSong(song, { onProgress: (d, t) => status(`Rendering: instruments ${d} of ${t}`) });
-    download(wavBlob(buf), fileBase() + '.wav');
-    status(guitar ? 'Saved. The Acoustic guitar only plays live, so the file uses the plucked-string model in its place.' : 'Saved.');
+    await giveFile(wavBlob(buf), fileBase() + '.wav');
+    status(guitar ? 'Saved. The Acoustic guitar only plays live, so in the file a recorded guitar stands in for it.' : 'Saved.');
   } catch (e) { fail(e); } finally { $('#wav').disabled = false; }
 };
 for (const b of $$('[data-sound] button')) b.onclick = () => switchSound(b.dataset.s);
-$('#link').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the whole song.'); } };
+$('#link').onclick = async () => { save(); const r = await giveLink(); if (r !== 'shared') status(r === 'copied' ? 'Link copied.' : 'Copy the address bar: it holds the whole song.'); };
 $('#airKeep').onclick = keepBlend; $('#toRadio').onclick = putOnAir;
 for (const b of $$('#breeds button')) b.onclick = () => setBreeds(b.dataset.b);
-$('#airLink').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); status('Link copied.'); } catch (e) { status('Copy the address bar: it holds the station.'); } };
+$('#airLink').onclick = async () => { save(); const r = await giveLink(); if (r !== 'shared') status(r === 'copied' ? 'Link copied.' : 'Copy the address bar: it holds the station.'); };
 $('#copyFlags').onclick = async () => { const t = [...flags].join(', ') || '(nothing flagged)'; try { await navigator.clipboard.writeText(t); status('Copied.'); } catch (e) { prompt('Flagged styles', t); } };
 window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
 
@@ -500,5 +501,9 @@ $('#mode').value = patch.mode; $('#sharp').value = patch.sharp; $('#sharpOut').t
   const q = new URLSearchParams(location.hash.slice(1)), r = parseInt(q.get('radio'), 16);
   if (isFinite(r)) { station = new Station(r, q.get('pace') || 'steady', { breeds: q.get('breeds') }); for (const x of (q.get('to') || '').split('|').slice(0, 60)) { const i = x.indexOf('*'); if (i > 0) station.put(parseInt(x, 10), x.slice(i + 1)); } view = 'radio'; }
   renderSound(); all(); setView(isFinite(r) ? 'radio' : 'guided');
+}
+if (native) {
+  $('#link').textContent = 'Share this song'; $('#airLink').textContent = 'Share this station';
+  window.MuttNative = { stop() { if (player.playing || onAir) stop(); }, resume() { if (player.ctx && player.playing) player.ctx.resume(); } };
 }
 window.__mutt = { get song() { return song; }, get patch() { return patch; }, get station() { return station; }, player };

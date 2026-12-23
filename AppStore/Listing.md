@@ -81,8 +81,8 @@ To try it:
 2. In step 2, drag the pins of the matrix while it plays. The song changes as you move them.
 3. Open Radio and press Play. The music moves from style to style without end. Tap the map to send it to another place.
 4. Lock the screen or switch apps: the radio plays on. This is why the app declares the audio background mode.
-5. Under Listen in Guided, Download WAV or MIDI opens the share sheet.
+5. Under Listen in Guided, Save WAV and Save MIDI open the share sheet.
 
-How it is built: the composer, the instruments and the interface run locally inside the app. No code or content is downloaded. The native app adds background playback, sound with the silent switch on, handling of calls and unplugged headphones, the share sheet for songs and links, and haptics.
+How it is built: the composer, the instruments and the interface run locally inside the app. No code or content is downloaded. The credit line "a MEGAzine production" and the links in the credits open in Safari. The native app adds background playback, sound with the silent switch on, handling of calls and unplugged headphones, the share sheet for songs and links, and haptics.
 
 The instrument sounds are recordings of single notes under open licences (credits are in the app under How it works), or are synthesized. All songs are generated; none is a recording of an existing work.

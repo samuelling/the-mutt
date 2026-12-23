@@ -50,3 +50,6 @@ for device in SIZES:
     files = sorted(glob.glob(os.path.join(RAW, device, "*.png"))); os.makedirs(os.path.join(HERE, "screenshots", device), exist_ok=True)
     for p in files:
         name = os.path.basename(p)[2:-4]; frame(p, device, name, os.path.join(HERE, "screenshots", device, os.path.basename(p))); print(device, name)
+        if device == "iphone":   # the 6.3" set, which App Store Connect asks for first: the same shape to within 0.1%
+            small = os.path.join(HERE, "screenshots", "iphone-63"); os.makedirs(small, exist_ok=True)
+            Image.open(os.path.join(HERE, "screenshots", device, os.path.basename(p))).resize((1206, 2622), Image.LANCZOS).save(os.path.join(small, os.path.basename(p)))

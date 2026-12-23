@@ -14,6 +14,7 @@ enum SelfTest {
         const say = (o) => webkit.messageHandlers.mutt.postMessage({ cmd: 'log', text: 'SELFTEST ' + JSON.stringify(o) });
         window.addEventListener('error', (e) => say({ error: String(e.message) })); window.addEventListener('unhandledrejection', (e) => say({ error: 'rejected ' + String(e.reason) }));
         const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f, ms) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await wait(100); return f(); };
+        await until(() => window.__mutt, 60000);
         say({ step: 'page', href: location.href, secure: isSecureContext, worklet: typeof AudioWorkletNode, styles: !!window.__mutt });
         const pl = __mutt.player, click = (q) => document.querySelector(q).click();
         const level = () => { const r = pl.rig; if (!r) return null; if (!r.tap) { r.tap = pl.ctx.createAnalyser(); r.tap.fftSize = 8192; r.master.connect(r.tap); } const d = new Float32Array(8192); r.tap.getFloatTimeDomainData(d); let s = 0; for (const x of d) s += x * x; return +(10 * Math.log10(s / 8192 + 1e-12)).toFixed(1); };

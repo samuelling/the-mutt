@@ -30,6 +30,10 @@ The bank is made from this project's own instruments, with no samples taken from
 - **Drums.** The 51 kits the styles name fold onto 12: acoustic, dry, brush, power, sampling drum machine, 808, 909, drum line, and four sets of Asian drums. `tools/drumvet` measures each voice of the eight Western kits against its snare and `tools/spc_balance.py` writes the correction into the palette; after two rounds every voice is within 0.1 dB of the mix target (one crash is 1.9 dB under). Snares were the reason for the change: they are now chosen per kit from the recordings that measured as snares (spectral centre 1.3 to 2.3 kHz, where the old funk and Linn-derived kits sat at 0.4 to 0.9 kHz), and the 808 and 909 snares get a treble shelf that brings their noise forward.
 - **Levels and mixes.** `tools/calibrate.cjs` sets a loudness trim for each instrument a style can ask for, through the sample that voices it (`js/levels.js`), and every style's mix was re-measured and re-solved on this sound, with the yardsticks retaken from it (`js/mixes.js`, `tools/mixref.json`). The mix as a whole tilts as the studio band's did (level above 3.5 kHz against 150 Hz to 1.5 kHz: a median of -12.1 dB over all styles, -11.8 before). On the check pass (two songs per style) the parts sit a median 0.1 dB from their targets, with none of 823 more than 3 dB out; brightness is a median 0.4 dB from target, with 45 of 185 styles more than 2 dB out. The brightness trim is held to 2 or 3 dB on purpose, so a style whose instruments are far from its family stays far: the Hindustani and Carnatic styles are about 10 dB brighter than their family's target because a sitar or veena solo is most of the mix (the studio sitar measured the same), and vaporwave, lo-fi and the mallet and gong ensembles are 8 to 12 dB darker.
 
+### The glue
+
+Before the limiter the drums go through a compressor of their own, blended with the untouched drums, and then the whole band goes through another (`js/glue.js`). Both set their threshold from the song's own running level, so a quiet style is held as firmly as a loud one; both listen above the kick's range, let the front of a hit through, and let go in two stages. Measured on ten styles in both bands: the band compressor takes off 2.5 to 3 dB on average and 5 to 8 at most, peaks stand about 12 to 13 dB over the average level (15 before), and the limiter now has little left to do. The tools that weigh one part alone switch it off (`flat`).
+
 ### Mutt radio
 
 The Radio view never ends. A seed draws a route around the planet through the 185 styles, each pinned to a place it is tied to (`js/atlas.js`), going one way round, mostly in hops of two or three thousand kilometres, and favouring a next style whose tempo and meter are close.
@@ -78,6 +82,8 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `js/midi.js` | MIDI export |
 | `js/mutts.js` | crosses that stand beside the purebreds: their ids, inheritance, homes and names |
 | `js/radio.js`, `js/atlas.js`, `js/planet.js` | Mutt radio: the route and the endless composer; where each style is at home; the map |
+| `js/native.js`, `ios/` | the iPhone and iPad app: the site inside a SwiftUI shell (`ios/README.md`) |
+| `tools/pages.py`, `docs/pages/` | writes the credits, privacy and support pages |
 | `js/ui.js`, `css/style.css`, `index.html` | the interface: guided flow, radio, workshop, audition |
 | `instruments/` | MEGAjam's instrument library, Acoustic, and the instruments written here: Pluck, Bronze, Silk & Bamboo, Skins, Horns (additive brass), Boxes (analog drum machines), VA Poly (analog and virtual-analog polysynth), Voice (formant singer), Sampler (recorded basses, piano, saxes, harmonica, guitars and kits, CC0) and Electric guitar (those guitars through a modelled amp) (see CREDITS.md) |
 | `instruments/samples/`, `tools/build_samples.py` | the recorded sets and the script that builds them from CC0 libraries; it also measures how far each bass, bari sax, kalimba, mbira and balafon file sits off its note and stores the cents, which the sampler takes out at playback (`python3 tools/build_samples.py retune`) |
@@ -88,6 +94,7 @@ The Javanese gamelan is recorded: saron, gender and slenthem, bonang, gambang, k
 | `tools/mixset.py` | the per-style mix: the brightness and balance targets for every style, and the solver that writes `js/mixes.js` from what `mixvet` measured |
 | `js/mixes.js` | each style's brightness and level genes and the measured trims that deliver them (generated) |
 | `js/mixes_studio.js` | the same for the Studio band (`SOUND=studio` with `mixvet` and `mixset`) |
+| `js/glue.js` | the bus compressors that tie the band together: one on the drums, one on everything |
 | `js/recorded.js` | which recording plays each instrument in the Studio band |
 | `tools/build_band.py`, `tools/bandlib.py`, `tools/sf2.py` | cuts, tunes and loops the Studio band's recordings |
 | `tools/tunevet.py`, `tools/loopvet.py` | measures how far each part sits off its notes, and listens for clicks where loops join |

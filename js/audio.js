@@ -6,6 +6,7 @@ import { LEVELS as LEVELS_STUDIO } from './levels_studio.js';
 import { sixteen } from './sixteen.js';
 import { recorded } from './recorded.js';
 import { mulberry } from './rng.js';
+import { GLUE, DRUMS, BAND, MAKEUP, glue } from './glue.js';
 
 export const SR = 48000;
 // The band plays through the 16-bit console sampler (instruments/spc.js, mapped by js/sixteen.js). The instruments
@@ -66,7 +67,8 @@ const made = [];
 if (typeof AudioWorkletNode !== 'undefined') { const Node = AudioWorkletNode; globalThis.AudioWorkletNode = class extends Node { constructor(...a) { super(...a); made.push(this); } }; }
 const mortal = new WeakMap();
 function prepare(ctx) {
-  if (!mortal.has(ctx)) { const url = URL.createObjectURL(new Blob([MORTAL], { type: 'text/javascript' })); mortal.set(ctx, (ctx.audioWorklet ? ctx.audioWorklet.addModule(url).catch(() => {}) : Promise.resolve())); }
+  const add = (code) => ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+  if (!mortal.has(ctx)) mortal.set(ctx, ctx.audioWorklet ? add(MORTAL).then(() => add(GLUE)).then(() => true, () => false) : Promise.resolve(false));
   return mortal.get(ctx);
 }
 
@@ -97,8 +99,9 @@ function crushCurve(levels) {
 
 // One Rig per AudioContext per song family: tracks (instrument instances), role buses, effects, master.
 export class Rig {
-  constructor(ctx, { offline = false } = {}) {
-    this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.coming = new Set(); this.held = new Map();      // held: how many tracks play each loaded set
+  // flat: without the glue (js/glue.js), which goes by a song's own level; the tools that weigh one part alone need this
+  constructor(ctx, { offline = false, flat = false } = {}) {
+    this.flat = flat; this.ctx = ctx; this.offline = offline; this.tracks = new Map(); this.coming = new Set(); this.held = new Map();      // held: how many tracks play each loaded set
     this.bpm = 120; this.t0 = 0;
     this.sound = SOUND;                                            // a rig plays one band for its whole life (js/sound.js)
     const c = ctx;
@@ -108,7 +111,9 @@ export class Rig {
     // that is a straight wire below 0.8 and rounds the rest off under 1.0 catches what the limiter is late for.
     const clip = c.createWaveShaper(); { const n = 2049, k = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 4 - 2, a = Math.abs(x); k[i] = a < 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2)); } clip.curve = k; clip.oversample = '2x'; }
     const drive2 = c.createGain(); drive2.gain.value = 0.5; const back = c.createGain(); back.gain.value = 1;
-    const glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 12; glue.ratio.value = 2.5; glue.attack.value = 0.02; glue.release.value = 0.25;
+    // a plain compressor stands where the glue will go until its worklet has loaded, and for good where there are no worklets
+    const plain = c.createDynamicsCompressor(); plain.threshold.value = -16; plain.knee.value = 12; plain.ratio.value = 2.5; plain.attack.value = 0.02; plain.release.value = 0.25;
+    this.kit = c.createGain(); this.busIn = c.createGain(); this.busOut = c.createGain(); this.plain = plain;
     this.shelf = c.createBiquadFilter(); this.shelf.type = 'highshelf'; this.shelf.frequency.value = 3500; this.shelf.gain.value = 0;
     this.lofiLP = c.createBiquadFilter(); this.lofiLP.type = 'lowpass'; this.lofiLP.frequency.value = 20000; this.lofiLP.Q.value = 0.5;
     this.lofiHP = c.createBiquadFilter(); this.lofiHP.type = 'highpass'; this.lofiHP.frequency.value = 28;
@@ -116,11 +121,12 @@ export class Rig {
     this.drive = c.createWaveShaper(); this.drive.curve = driveCurve(0.35); this.drive.oversample = '2x';
     this.driveWet = c.createGain(); this.driveWet.gain.value = 0; this.driveDry = c.createGain();
     this.pre = c.createGain(); this.pre.gain.value = 0.5;      // headroom, so the limiter catches peaks instead of flattening everything
-    // pre -> drive (wet/dry) -> crush (wet/dry) -> lofi filters -> shelf -> glue -> limiter -> soft clip -> master
+    this.kit.connect(this.pre);
+    // pre -> drive (wet/dry) -> crush (wet/dry) -> lofi filters -> shelf -> glue -> limiter; the drums go through a glue of their own first -> soft clip -> master
     const afterDrive = c.createGain(), afterCrush = c.createGain();
     this.pre.connect(this.driveDry).connect(afterDrive); this.pre.connect(this.drive).connect(this.driveWet).connect(afterDrive);
     afterDrive.connect(this.crushDry).connect(afterCrush); afterDrive.connect(this.crush).connect(this.crushWet).connect(afterCrush);
-    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(glue).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.fader).connect(this.master).connect(c.destination);
+    afterCrush.connect(this.lofiLP).connect(this.lofiHP).connect(this.shelf).connect(this.busIn).connect(plain).connect(this.busOut).connect(lim).connect(drive2).connect(clip).connect(back).connect(this.fader).connect(this.master).connect(c.destination);
     this.out = this.master;
     // effects
     this.revOut = c.createGain(); this.revOut.gain.value = 0.9;
@@ -146,7 +152,7 @@ export class Rig {
     for (const role of Object.keys(ROLE_GAIN)) {
       const g = c.createGain(); g.gain.value = ROLE_GAIN[role];
       const rs = c.createGain(); rs.gain.value = 0; const ds = c.createGain(); ds.gain.value = 0;
-      g.connect(role === 'drums' || role === 'perc' ? this.pre : this.pump); g.connect(rs).connect(this.rev); g.connect(ds).connect(this.dly);
+      g.connect(role === 'drums' || role === 'perc' ? this.kit : this.pump); g.connect(rs).connect(this.rev); g.connect(ds).connect(this.dly);
       this.bus[role] = { g, rs, ds };
     }
     this.env = { audioTime: (ms) => ms / 1000, roomTime: (t) => t * 1000, bpm: () => this.bpm, beatAt: (ms) => (ms / 1000 - this.t0) * this.bpm / 60, timeOf: (beat) => (this.t0 + beat * 60 / this.bpm) * 1000 };
@@ -161,7 +167,11 @@ export class Rig {
   // make sure every track of the song has a live instrument; returns when all are ready. ahead: it plays later, so only load
   async ensure(song, onProgress, ahead = false) {
     if (!ahead) this.use(song);
-    await prepare(this.ctx);
+    const able = await prepare(this.ctx);
+    if (able && !this.flat && !this.glued) {
+      this.glued = [glue(this.ctx, DRUMS[this.sound]), glue(this.ctx, BAND[this.sound])]; const [d, b] = this.glued;
+      this.kit.disconnect(); this.kit.connect(d).connect(this.pre); this.busIn.disconnect(); this.plain.disconnect(); this.busIn.connect(b).connect(this.busOut); this.busOut.gain.value = MAKEUP;
+    }
     const want = Object.values(song.tracks).filter((t) => !this.tracks.has(t.id) && !this.coming.has(t.id));
     want.forEach((t) => this.coming.add(t.id));
     let done = 0;
@@ -255,7 +265,7 @@ export class Rig {
     const left = this.held.get(tr.key) - 1; this.held.set(tr.key, left);
     if (left <= 0) { this.held.delete(tr.key); if (tr.def.forget && tr.def.forget(this.ctx, tr.params)) inited.get(this.ctx).delete(tr.key); }
   }
-  dispose() { this.gone = true; for (const id of [...this.tracks.keys()]) this.drop(id); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
+  dispose() { this.gone = true; for (const id of [...this.tracks.keys()]) this.drop(id); for (const g of this.glued || []) g.port.postMessage('end'); try { this.master.disconnect(); } catch (e) { /* ignore */ } }
 }
 
 // a tick every 40 ms, from a worker: a page's own timers slow to one a second when it is out of sight. Returns its off switch.
@@ -389,10 +399,10 @@ export class Player {
 }
 
 // ---- offline render -> AudioBuffer (and WAV)
-export async function renderSong(song, { sampleRate = SR, seconds, onProgress } = {}) {
+export async function renderSong(song, { sampleRate = SR, seconds, onProgress, flat = false } = {}) {
   const dur = Math.min(seconds || song.seconds, 600);
   const ctx = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
-  const rig = new Rig(ctx, { offline: true });
+  const rig = new Rig(ctx, { offline: true, flat });
   await rig.ensure(song, onProgress);
   const spb = 60 / song.bpm, t0 = 0.05;
   rig.t0 = t0;

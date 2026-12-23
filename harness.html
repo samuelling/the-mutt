@@ -55,18 +55,18 @@ window.H = {
     const sec = s.sections.reduce((a, x) => (parts(x) > parts(a) || (parts(x) === parts(a) && dens(x) > dens(a)) ? x : a), s.sections[0]), b0 = sec.beat0;
     const out = { section: sec.name || '', bpm: s.bpm, tracks: Object.keys(s.tracks), rms: {}, peak: {}, loud: {} };
     const all = { ...s, events: s.events.filter((e) => e.t >= b0).map((e) => ({ ...e, t: e.t - b0 })), sections: s.sections.filter((x) => x.beat0 >= b0).map((x) => ({ ...x, beat0: x.beat0 - b0 })) };
-    out.tilt = tilt(await renderSong(all, { seconds }));
+    out.tilt = tilt(await renderSong(all, { seconds, flat: true }));
     for (const role of ['drums', 'perc', 'bass', 'comp', 'lead', 'pad']) {
       const keys = Object.keys(s.tracks).filter((k) => s.tracks[k].role === role); if (!keys.length) continue;
       const ev = s.events.filter((e) => e.t >= b0 && keys.includes(e.tr)).map((e) => ({ ...e, t: e.t - b0 })); if (!ev.length) { out.rms[role] = 0; continue; }
       const song = { ...s, events: ev, tracks: Object.fromEntries(keys.map((k) => [k, s.tracks[k]])), sections: s.sections.filter((x) => x.beat0 >= b0).map((x) => ({ ...x, beat0: x.beat0 - b0 })) };
-      const buf = await renderSong(song, { seconds }), st = stats(buf); (out.bands ||= {})[role] = tilt(buf).db; out.rms[role] = +st.rms.toFixed(4); out.peak[role] = +st.peak.toFixed(3); out.loud[role] = +gated(buf).toFixed(4);
+      const buf = await renderSong(song, { seconds, flat: true }), st = stats(buf); (out.bands ||= {})[role] = tilt(buf).db; out.rms[role] = +st.rms.toFixed(4); out.peak[role] = +st.peak.toFixed(3); out.loud[role] = +gated(buf).toFixed(4);
     }
     return out;
   },
   // one instrument preset on a standard phrase -> loudness
   async preset(key, role) {
-    const sr = 48000, ctx = new OfflineAudioContext(2, sr * 4, sr), rig = new Rig(ctx, { offline: true });
+    const sr = 48000, ctx = new OfflineAudioContext(2, sr * 4, sr), rig = new Rig(ctx, { offline: true, flat: true });
     const tr = { id: role + '|' + key, role, inst: key };
     await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
     const T = rig.tracks.get(tr.id); if (T.failed) return { failed: true };
@@ -95,7 +95,7 @@ window.H = {
     return { f32: btoa(str) };
   },
   async phrase(key, role, events, seconds) {
-    const sr = 48000, ctx = new OfflineAudioContext(2, Math.ceil(sr * seconds), sr), rig = new Rig(ctx, { offline: true });
+    const sr = 48000, ctx = new OfflineAudioContext(2, Math.ceil(sr * seconds), sr), rig = new Rig(ctx, { offline: true, flat: true });
     const tr = { id: role + '|' + key, role, inst: key };
     await rig.ensure({ bpm: 120, tracks: { [tr.id]: tr } });
     const T = rig.tracks.get(tr.id); if (!T || T.failed) return { failed: true };

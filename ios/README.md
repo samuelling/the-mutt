@@ -9,4 +9,6 @@ repository into the app, so there is nothing to keep in step by hand and it runs
 
 Workflows: **iOS app** compiles it and runs the self-test in the simulator, with another app in front for a minute; **TestFlight** archives, signs and uploads (needs the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`).
 
+`tools/mini.sh` does the same on the Mac mini, through the build runner Gold Infinity uses: `mu-build-sim`, `mu-sim`, `mu-build-phone`, `mu-phone`, `mu-archive`, `mu-upload`.
+
 Bundle id `com.samuelling.themutt`. The store listing is in `AppStore/Listing.md`.

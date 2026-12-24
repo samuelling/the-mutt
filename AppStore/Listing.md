@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Name** (30) | The Mutt: World Breeder |
-| **Subtitle** (30) | Breed genres, hear new songs |
+| **Subtitle** (30) | Endless music from 185 styles |
 | **Bundle ID** | com.samuelling.themutt |
 | **SKU** | themutt |
 | **Primary category** | Music |
